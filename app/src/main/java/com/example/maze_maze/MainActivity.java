@@ -1,6 +1,7 @@
 package com.example.maze_maze;
 
 import android.content.Intent;
+import android.content.pm.ApplicationInfo;
 import android.os.Bundle;
 
 import androidx.activity.EdgeToEdge;
@@ -9,6 +10,7 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.firebase.firestore.FirebaseFirestore;
 
 /**
  * [첫 화면] 하단 탭(홈 · 검색 · 등록 · 마이)이 있는 화면 (activity_main.xml)
@@ -35,6 +37,12 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
+
+        // [디버그 실행에서만] Firestore 가 서버와 주고받는 기록을 Logcat 에 남김 (태그 'Firestore')
+        // 연결이 끊기는 까닭을 확인하기 위한 임시 설정: 문제를 찾으면 지워도 됨
+        if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+            FirebaseFirestore.setLoggingEnabled(true);
+        }
         // 아래쪽 여백은 주지 않음: 하단 탭(BottomNavigationView)이 스스로 내비게이션 바만큼 올라감
         Ui.fitSystemBars(this, false);
 

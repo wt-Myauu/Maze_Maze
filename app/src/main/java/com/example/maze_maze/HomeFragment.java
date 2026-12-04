@@ -14,6 +14,7 @@ import androidx.fragment.app.Fragment;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.ListenerRegistration;
 
 import java.util.List;
 
@@ -41,8 +42,8 @@ public class HomeFragment extends Fragment {
         }
     };
 
-    /** 목록 불러오기를 몇 번까지 다시 시도할지 */
-    private static final int MAX_TRY = 3;
+    /** 조합 목록 실시간 구독 (화면을 떠날 때 끊기 위해 보관) */
+    private ListenerRegistration combosListener;
 
     /** 지금 정렬 기준 (인기순: saveCount / 최신순: createdAt) */
     private String sortField = Db.SORT_POPULAR;
@@ -93,7 +94,7 @@ public class HomeFragment extends Fragment {
         refreshAll();
     }
 
-    /** 로그인 전 / 후 모습, 저장한 조합 칸, 조합 목록을 모두 다시 맞춤 */
+    /** 로그인 전 / 후 모습과 저장한 조합 칸을 다시 맞춤 (조합 목록은 실시간 구독이 알아서 갱신) */
     private void refreshAll() {
         // 로그인 화면에서 돌아왔을 때 로그인 전 / 후 모습을 다시 맞춤
         boolean loggedIn = AppState.isLoggedIn();
@@ -101,67 +102,66 @@ public class HomeFragment extends Fragment {
         root.findViewById(R.id.layout_saved_logged_out).setVisibility(loggedIn ? View.GONE : View.VISIBLE);
         root.findViewById(R.id.layout_saved_logged_in).setVisibility(loggedIn ? View.VISIBLE : View.GONE);
 
-        // onResume 에서 다시 그림: 상세 화면에서 저장 · 취소하고 돌아오면 책갈피 모양과 저장한 조합을 맞추기 위해
+        // 상세 화면에서 저장 · 취소하고 돌아오면 책갈피 모양과 저장한 조합을 맞추기 위해
         refreshCards();
-        // 조합 목록도 다시 불러옴: 다른 사람이 새로 올렸거나 저장 수가 바뀌었을 수 있음
-        loadCombos();
     }
 
     @Override
     public void onStart() {
         super.onStart();
         AppState.auth().addAuthStateListener(authListener);
+        loadCombos();
     }
 
     @Override
     public void onStop() {
         super.onStop();
         AppState.auth().removeAuthStateListener(authListener);
+        stopListening();
     }
 
-    /** Firestore combos 를 정렬 기준대로 불러와 '조합 둘러보기' 카드로 그림 */
+    /**
+     * Firestore combos 를 정렬 기준대로 '실시간 구독' (addSnapshotListener)
+     * - 한 번 받아 오고 끝나는 get() 과 달리, 연결이 잠깐 끊겼다 다시 이어지면 자동으로 다시 채워짐
+     * - 누가 새 조합을 올리거나 저장 수가 바뀌어도 화면이 바로 바뀜
+     * - 화면을 떠나면(onStop) 구독을 끊음
+     */
     private void loadCombos() {
-        loadCombos(1);
+        stopListening();
+        combosListener = Db.combosQuery(sortField).addSnapshotListener((snapshot, e) -> {
+            if (!isAdded() || getView() == null) {
+                return;
+            }
+            if (e != null) {
+                // Logcat 에서 'MazeHome' 으로 검색하면 실패한 까닭을 볼 수 있음
+                Log.w("MazeHome", "조합 목록 불러오기 실패", e);
+                showCombosMessage("조합을 불러오지 못했어요. 인터넷 연결을 확인해 주세요");
+                return;
+            }
+            ViewGroup list = root.findViewById(R.id.list_home_combos);
+            list.removeAllViews();
+            for (DocumentSnapshot doc : snapshot.getDocuments()) {
+                View card = getLayoutInflater().inflate(R.layout.item_combo_card, list, false);
+                Ui.fillComboCard(card, Db.cardOf(doc));
+                list.addView(card);
+            }
+            if (!snapshot.isEmpty()) {
+                showCombosMessage(null);
+            } else if (snapshot.getMetadata().isFromCache()) {
+                // 서버 연결 전 기기 캐시가 비어 있는 상태: 연결되면 이 구독이 다시 불림
+                showCombosMessage("조합을 불러오는 중이에요");
+            } else {
+                showCombosMessage("아직 등록된 조합이 없어요.\n첫 조합을 올려 보세요!");
+            }
+            refreshCards();
+        });
     }
 
-    /** attempt: 몇 번째 시도인지. 실패하면 1.5초 뒤 다시 (최대 MAX_TRY 번) */
-    private void loadCombos(int attempt) {
-        Db.loadCombos(sortField)
-                .addOnSuccessListener(snapshot -> {
-                    if (!isAdded() || getView() == null) {
-                        return;   // 불러오는 사이에 다른 탭으로 옮겨 간 경우
-                    }
-                    ViewGroup list = root.findViewById(R.id.list_home_combos);
-                    list.removeAllViews();
-                    for (DocumentSnapshot doc : snapshot.getDocuments()) {
-                        View card = getLayoutInflater().inflate(R.layout.item_combo_card, list, false);
-                        Ui.fillComboCard(card, Db.cardOf(doc));
-                        list.addView(card);
-                    }
-                    if (snapshot.isEmpty()) {
-                        showCombosMessage("아직 등록된 조합이 없어요.\n첫 조합을 올려 보세요!");
-                    } else {
-                        showCombosMessage(null);
-                    }
-                    refreshCards();
-                })
-                .addOnFailureListener(e -> {
-                    if (!isAdded() || getView() == null) {
-                        return;
-                    }
-                    // 로그인 · 로그아웃 직후에는 Firebase 가 서버에 다시 연결하는 중이라 잠깐 실패할 수 있음 → 다시 시도
-                    if (attempt < MAX_TRY) {
-                        root.postDelayed(() -> {
-                            if (isAdded() && getView() != null) {
-                                loadCombos(attempt + 1);
-                            }
-                        }, 1500);
-                        return;
-                    }
-                    // Logcat 에서 'MazeHome' 으로 검색하면 실패한 까닭을 볼 수 있음
-                    Log.w("MazeHome", "조합 목록 불러오기 실패", e);
-                    showCombosMessage("조합을 불러오지 못했어요. 인터넷 연결을 확인해 주세요");
-                });
+    private void stopListening() {
+        if (combosListener != null) {
+            combosListener.remove();
+            combosListener = null;
+        }
     }
 
     /** 목록 아래 안내 글자 (null 이면 숨김) */
@@ -182,9 +182,6 @@ public class HomeFragment extends Fragment {
                     SeedData.upload(app, ok -> {
                         Ui.toast(app, ok ? "예시 조합 5개를 등록했어요"
                                 : "등록하지 못했어요. Storage 와 Firestore 규칙을 확인해 주세요");
-                        if (ok && isAdded() && getView() != null) {
-                            loadCombos();
-                        }
                     });
                 });
     }
