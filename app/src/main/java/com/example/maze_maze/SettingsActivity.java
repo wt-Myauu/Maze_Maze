@@ -15,9 +15,14 @@ import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.android.gms.tasks.Task;
+import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.UserProfileChangeRequest;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * [설정] activity_settings.xml  (와이어프레임: 마이페이지 흐름 ⑨ ~ ⑬)
@@ -73,8 +78,10 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     /**
-     * 회원 탈퇴: ① Firestore users/{uid} 문서 삭제 → ② Firebase 계정 삭제 → 홈
-     * (문서를 먼저 지우는 이유: 계정을 먼저 지우면 로그인이 풀려서 보안 규칙상 문서를 지울 수 없음)
+     * 회원 탈퇴: ① 저장한 조합(users/{uid}/saved) 삭제 → ② users/{uid} 문서 삭제 → ③ Firebase 계정 삭제
+     *          → ④ 이 휴대폰의 SQLite 사본 삭제 → 홈
+     * (Firestore 를 먼저 지우는 이유: 계정을 먼저 지우면 로그인이 풀려서 보안 규칙상 문서를 지울 수 없음.
+     *  하위 컬렉션 saved 는 users 문서를 지워도 자동으로 지워지지 않아서 하나씩 지움)
      * 로그인한 지 오래됐으면 Firebase 가 계정 삭제를 거절하므로 다시 로그인하도록 안내
      */
     private void withdraw() {
@@ -83,9 +90,21 @@ public class SettingsActivity extends AppCompatActivity {
             finish();
             return;
         }
-        Db.user(user.getUid()).delete()
+        String uid = user.getUid();
+        Db.fetchSaved(uid)
+                .continueWithTask(task -> {
+                    List<Task<Void>> deletes = new ArrayList<>();
+                    if (task.isSuccessful()) {
+                        for (SavedCombo combo : task.getResult()) {
+                            deletes.add(Db.deleteSaved(uid, combo.comboId));
+                        }
+                    }
+                    return Tasks.whenAll(deletes);
+                })
+                .continueWithTask(task -> Db.user(uid).delete())
                 .continueWithTask(task -> user.delete())
                 .addOnSuccessListener(unused -> {
+                    LocalDb.get(this).clearSavedCombos(uid);
                     Ui.toast(this, "탈퇴했어요. 그동안 고마웠어요");
                     startActivity(MainActivity.goHomeIntent(this));
                     finish();
@@ -93,7 +112,7 @@ public class SettingsActivity extends AppCompatActivity {
                 .addOnFailureListener(e -> {
                     Ui.toast(this, AppState.errorMessage(e));
                     if (e instanceof FirebaseAuthRecentLoginRequiredException) {
-                        AppState.logout();
+                        AppState.logout(this);
                         startActivity(new Intent(this, LoginActivity.class));
                         finish();
                     }

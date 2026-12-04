@@ -47,6 +47,15 @@ public class MainActivity extends AppCompatActivity {
 
         if (savedInstanceState == null) {
             bottomNav.setSelectedItemId(R.id.tab_home);
+            // 로그인된 채로 앱을 켰으면: 다른 휴대폰에서 저장 · 취소한 것까지 Firestore 원본에서 받아 SQLite 사본을 맞춤
+            // → 다 받으면 지금 탭을 다시 그려서 새 목록을 보여 줌
+            if (AppState.isLoggedIn()) {
+                AppState.syncSavedCombos(this, () -> {
+                    if (!isFinishing() && !isDestroyed()) {
+                        openTab(bottomNav.getSelectedItemId());
+                    }
+                });
+            }
         }
     }
 

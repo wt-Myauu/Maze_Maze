@@ -1,27 +1,34 @@
 package com.example.maze_maze;
 
+import com.google.android.gms.tasks.Task;
+import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
  * [데이터베이스] Cloud Firestore 컬렉션 이름과 문서 만들기를 한곳에 모은 클래스
  *
- * 온라인(모든 사용자가 같이 보는) 데이터만 여기에 둡니다.
- * 이 휴대폰에서만 쓰는 '저장한 조합', '최근 검색어'는 SQLite(LocalDb) 에 있습니다.
+ * 계정에 남아야 하는 데이터와 다른 사용자도 보는 데이터를 여기에 둡니다.
+ * '저장한 조합'은 원본이 users/{uid}/saved 에 있고, SQLite(LocalDb) 에 사본을 둡니다.
+ * '최근 검색어'는 SQLite 에만 있습니다.
  * 자세한 필드 설명: docs/database.md,  보안 규칙: firestore.rules
  *
  *   users/{uid}                          회원 정보
+ *     └ saved/{comboId}                  저장한 조합 (원본, SQLite saved_combos 는 사본)
  *   combos/{comboId}                     조합 게시글
  *     └ ratings/{uid}                    평가 (한 사람이 한 조합에 하나)
  *   products/{productId}                 제품 (다른 사용자가 올린 제품을 다시 고를 수 있음)
  *     ├ foundStores/{자동 id}             발견 매장 제보
  *     └ reports/{uid}                    단종 · 품절 신고 (한 사람이 한 제품에 하나)
  *
- * 지금은 users 와 combos 의 saveCount 만 사용합니다. 나머지는 이후 기능에서 같은 이름으로 씁니다.
+ * 지금은 users, users/{uid}/saved, combos 의 saveCount 만 사용합니다. 나머지는 이후 기능에서 같은 이름으로 씁니다.
  */
 public final class Db {
 
@@ -30,6 +37,7 @@ public final class Db {
 
     // ----- 컬렉션 이름 -----
     public static final String USERS = "users";
+    public static final String SAVED = "saved";
     public static final String COMBOS = "combos";
     public static final String RATINGS = "ratings";
     public static final String PRODUCTS = "products";
@@ -53,6 +61,60 @@ public final class Db {
         data.put("language", "ko");                          // 설정 > 언어 (ko / ja)
         data.put("createdAt", FieldValue.serverTimestamp()); // 가입 시각 (서버 시간)
         return data;
+    }
+
+    // =====================================================================
+    // users/{uid}/saved : 저장한 조합 (원본)
+    // =====================================================================
+
+    public static CollectionReference savedOf(String uid) {
+        return user(uid).collection(SAVED);
+    }
+
+    /** 문서 id 에는 '/' 를 쓸 수 없어서 바꿔 줌 (예시 조합 "demo:이름" 대비) */
+    private static String savedDocId(String comboId) {
+        return comboId.replace('/', '_');
+    }
+
+    /** 저장한 조합 원본 쓰기: 목록을 그릴 글자도 같이 저장해 두어, 다른 휴대폰에서도 그대로 사본을 만들 수 있게 함 */
+    public static Task<Void> putSaved(String uid, SavedCombo combo) {
+        Map<String, Object> data = new HashMap<>();
+        data.put("comboId", combo.comboId);
+        data.put("title", combo.title);
+        data.put("info", combo.info);
+        data.put("tags", combo.tags);
+        data.put("photoUrl", combo.photoUrl);
+        data.put("ratingAvg", combo.ratingAvg);
+        data.put("ratingCount", combo.ratingCount);
+        data.put("savedAt", combo.savedAt);   // 밀리초 (SQLite saved_at 과 같은 값)
+        return savedOf(uid).document(savedDocId(combo.comboId)).set(data);
+    }
+
+    public static Task<Void> deleteSaved(String uid, String comboId) {
+        return savedOf(uid).document(savedDocId(comboId)).delete();
+    }
+
+    /** 이 계정이 저장한 조합 원본 전체 읽기 */
+    public static Task<List<SavedCombo>> fetchSaved(String uid) {
+        return savedOf(uid).get().continueWith(task -> {
+            List<SavedCombo> list = new ArrayList<>();
+            for (DocumentSnapshot doc : task.getResult().getDocuments()) {
+                SavedCombo combo = new SavedCombo(doc.getString("comboId"), doc.getString("title"));
+                combo.info = doc.getString("info");
+                combo.tags = doc.getString("tags");
+                combo.photoUrl = doc.getString("photoUrl");
+                Double avg = doc.getDouble("ratingAvg");
+                Long count = doc.getLong("ratingCount");
+                Long savedAt = doc.getLong("savedAt");
+                combo.ratingAvg = avg == null ? 0 : avg;
+                combo.ratingCount = count == null ? 0 : count.intValue();
+                combo.savedAt = savedAt == null ? 0 : savedAt;
+                if (combo.comboId != null && combo.title != null) {
+                    list.add(combo);
+                }
+            }
+            return list;
+        });
     }
 
     /**

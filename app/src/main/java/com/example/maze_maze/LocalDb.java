@@ -10,13 +10,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * [로컬 데이터베이스] 이 휴대폰에만 저장하는 SQLite (docs/database.md 의 'SQLite' 부분)
+ * [로컬 데이터베이스] 이 휴대폰 안의 SQLite (docs/database.md 의 'SQLite' 부분)
  *
- *   saved_combos     저장한 조합 (즐겨찾기) : 누가(uid) 어떤 조합(combo_id)을 저장했는지 + 목록에 보여 줄 글자 복사본
- *   recent_searches  최근 검색어           : 최근 10개만 유지
- *
- * 다른 사용자가 볼 필요가 없는 데이터라서 서버(Firebase)가 아니라 기기에 둡니다.
- * 앱을 지우거나 휴대폰을 바꾸면 사라지는 것이 로컬 저장의 한계입니다.
+ *   saved_combos     저장한 조합의 사본 : 원본은 Firestore users/{uid}/saved.
+ *                    인터넷이 없어도 목록을 바로 보여 주려고 기기에 한 벌 더 둠.
+ *                    로그인할 때 원본으로 새로 채우고, 로그아웃하면 지움.
+ *   recent_searches  최근 검색어       : 기기에만 저장, 최근 10개만 유지
  *
  * 사용법:  LocalDb db = LocalDb.get(context);  db.saveCombo(uid, combo);
  */
@@ -87,6 +86,10 @@ public class LocalDb extends SQLiteOpenHelper {
 
     /** 저장 (이미 있으면 새 내용으로 덮어씀) */
     public void saveCombo(String uid, SavedCombo combo) {
+        getWritableDatabase().insertWithOnConflict(T_SAVED, null, valuesOf(uid, combo), SQLiteDatabase.CONFLICT_REPLACE);
+    }
+
+    private static ContentValues valuesOf(String uid, SavedCombo combo) {
         ContentValues values = new ContentValues();
         values.put("uid", uid);
         values.put("combo_id", combo.comboId);
@@ -96,8 +99,31 @@ public class LocalDb extends SQLiteOpenHelper {
         values.put("photo_url", combo.photoUrl);
         values.put("rating_avg", combo.ratingAvg);
         values.put("rating_count", combo.ratingCount);
-        values.put("saved_at", System.currentTimeMillis());
-        getWritableDatabase().insertWithOnConflict(T_SAVED, null, values, SQLiteDatabase.CONFLICT_REPLACE);
+        values.put("saved_at", combo.savedAt > 0 ? combo.savedAt : System.currentTimeMillis());
+        return values;
+    }
+
+    /**
+     * 사본 전체 교체: Firestore 원본에서 받아 온 목록으로 이 사람의 줄을 모두 바꿈 (로그인 · 앱 시작 때)
+     * 지우기와 넣기를 트랜잭션 하나로 묶어서, 중간에 실패하면 원래대로 남음
+     */
+    public void replaceSavedCombos(String uid, List<SavedCombo> combos) {
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            db.delete(T_SAVED, "uid = ?", new String[]{uid});
+            for (SavedCombo combo : combos) {
+                db.insertWithOnConflict(T_SAVED, null, valuesOf(uid, combo), SQLiteDatabase.CONFLICT_REPLACE);
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    /** 이 사람의 사본 모두 지우기 (로그아웃 · 탈퇴 때: 같은 휴대폰을 쓰는 다른 사람에게 남지 않도록) */
+    public void clearSavedCombos(String uid) {
+        getWritableDatabase().delete(T_SAVED, "uid = ?", new String[]{uid});
     }
 
     /** 저장 취소 */

@@ -63,7 +63,7 @@ public final class Ui {
     }
 
     // =====================================================================
-    // 2. 조합 카드 · 저장하기 (저장한 조합은 SQLite saved_combos 에 저장)
+    // 2. 조합 카드 · 저장하기 (원본: Firestore users/{uid}/saved, 사본: SQLite saved_combos)
     // =====================================================================
 
     /** 조합 상세로 넘길 때 쓰는 이름표 (SavedCombo 를 통째로 넘김) */
@@ -175,7 +175,10 @@ public final class Ui {
 
     /**
      * 저장 / 저장 취소 (조합 카드와 조합 상세의 책갈피에서 같이 씀)
-     * ① SQLite saved_combos 에 넣거나 지우고 ② Firestore combos 의 저장 수(saveCount)를 ±1
+     * ① SQLite 사본에 넣거나 지움 → 화면이 바로 바뀜
+     * ② Firestore users/{uid}/saved 원본에 넣거나 지움 → 앱을 지우거나 휴대폰을 바꿔도 계정에 남음
+     *    (인터넷이 끊겨 있으면 Firestore 가 기기에 모아 두었다가 연결되면 올림)
+     * ③ Firestore combos 의 저장 수(saveCount)를 ±1
      */
     public static void toggleSave(Activity activity, SavedCombo combo, ImageButton button, Runnable onChanged) {
         requireLogin(activity, () -> {
@@ -183,9 +186,12 @@ public final class Ui {
             LocalDb db = LocalDb.get(activity);
             boolean nowSaved = !db.isSaved(uid, combo.comboId);
             if (nowSaved) {
+                combo.savedAt = System.currentTimeMillis();
                 db.saveCombo(uid, combo);
+                Db.putSaved(uid, combo);
             } else {
                 db.unsaveCombo(uid, combo.comboId);
+                Db.deleteSaved(uid, combo.comboId);
             }
             Db.changeSaveCount(combo, nowSaved ? 1 : -1);
             showSaved(button, nowSaved);

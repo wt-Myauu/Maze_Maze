@@ -1,5 +1,7 @@
 package com.example.maze_maze;
 
+import android.content.Context;
+
 import com.google.firebase.FirebaseNetworkException;
 import com.google.firebase.FirebaseTooManyRequestsException;
 import com.google.firebase.auth.FirebaseAuth;
@@ -54,8 +56,37 @@ public final class AppState {
         return user == null || user.getEmail() == null ? "" : user.getEmail();
     }
 
-    public static void logout() {
+    /** 로그아웃: 이 휴대폰에 남은 저장한 조합 사본도 지움 (원본은 Firestore 에 그대로 있음) */
+    public static void logout(Context context) {
+        FirebaseUser user = user();
+        if (user != null) {
+            LocalDb.get(context).clearSavedCombos(user.getUid());
+        }
         auth().signOut();
+    }
+
+    /**
+     * 저장한 조합 동기화: Firestore users/{uid}/saved (원본) → SQLite saved_combos (사본)
+     * 로그인했을 때와 앱을 켰을 때 실행. 인터넷이 안 돼서 실패하면 기존 사본을 그대로 둠.
+     */
+    public static void syncSavedCombos(Context context, Runnable onDone) {
+        FirebaseUser user = user();
+        if (user == null) {
+            if (onDone != null) {
+                onDone.run();
+            }
+            return;
+        }
+        String uid = user.getUid();
+        Context appContext = context.getApplicationContext();
+        Db.fetchSaved(uid).addOnCompleteListener(task -> {
+            if (task.isSuccessful()) {
+                LocalDb.get(appContext).replaceSavedCombos(uid, task.getResult());
+            }
+            if (onDone != null) {
+                onDone.run();
+            }
+        });
     }
 
     /**
