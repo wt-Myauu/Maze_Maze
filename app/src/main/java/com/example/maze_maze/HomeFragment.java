@@ -11,6 +11,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentSnapshot;
 
 import java.util.List;
@@ -31,6 +32,13 @@ import java.util.List;
 public class HomeFragment extends Fragment {
 
     private View root;
+
+    /** 로그인 · 로그아웃되면 목록과 '저장한 조합' 칸을 다시 그림 */
+    private final FirebaseAuth.AuthStateListener authListener = auth -> {
+        if (isAdded() && getView() != null) {
+            refreshAll();
+        }
+    };
 
     /** 지금 정렬 기준 (인기순: saveCount / 최신순: createdAt) */
     private String sortField = Db.SORT_POPULAR;
@@ -78,6 +86,11 @@ public class HomeFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+        refreshAll();
+    }
+
+    /** 로그인 전 / 후 모습, 저장한 조합 칸, 조합 목록을 모두 다시 맞춤 */
+    private void refreshAll() {
         // 로그인 화면에서 돌아왔을 때 로그인 전 / 후 모습을 다시 맞춤
         boolean loggedIn = AppState.isLoggedIn();
         root.findViewById(R.id.btn_home_login).setVisibility(loggedIn ? View.GONE : View.VISIBLE);
@@ -88,6 +101,18 @@ public class HomeFragment extends Fragment {
         refreshCards();
         // 조합 목록도 다시 불러옴: 다른 사람이 새로 올렸거나 저장 수가 바뀌었을 수 있음
         loadCombos();
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        AppState.auth().addAuthStateListener(authListener);
+    }
+
+    @Override
+    public void onStop() {
+        super.onStop();
+        AppState.auth().removeAuthStateListener(authListener);
     }
 
     /** Firestore combos 를 정렬 기준대로 불러와 '조합 둘러보기' 카드로 그림 */

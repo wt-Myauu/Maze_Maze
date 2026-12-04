@@ -9,6 +9,7 @@ import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QuerySnapshot;
+import com.google.firebase.firestore.Source;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -81,10 +82,17 @@ public final class Db {
 
     /** 홈 '조합 둘러보기' 목록: sortField(saveCount / createdAt) 큰 순서로 최대 30개 */
     public static Task<QuerySnapshot> loadCombos(String sortField) {
-        return store().collection(COMBOS)
+        Query query = store().collection(COMBOS)
                 .orderBy(sortField, Query.Direction.DESCENDING)
-                .limit(30)
-                .get();
+                .limit(30);
+        return query.get().continueWithTask(task -> {
+            // 로그인 · 로그아웃 직후에는 Firestore 가 연결을 새 사용자로 바꾸는 중이라
+            // 서버 대신 기기 캐시(비어 있을 수 있음)로 답할 때가 있음 → 비어 있으면 서버에 한 번 더 물어봄
+            if (task.isSuccessful() && task.getResult().isEmpty() && task.getResult().getMetadata().isFromCache()) {
+                return query.get(Source.SERVER);
+            }
+            return task;
+        });
     }
 
     /** 마이 > 올린 조합: 작성자가 uid 인 조합 */
