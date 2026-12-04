@@ -150,6 +150,17 @@
                     android:maxLines="1"
                     android:text="example@email.com" />
             </FrameLayout>
+
+            <!--
+                ⋮ 더 보기 → 옵션 메뉴(menu_my_option: 설정 / 로그아웃)
+                - 맨 위 제목 줄을 없앴으므로 프로필 줄 오른쪽 끝에 둠 (로그인 후에만 보임)
+            -->
+            <ImageButton
+                android:id="@+id/btn_my_more"
+                style="@style/MazeIconButton"
+                android:layout_marginEnd="-8dp"
+                android:contentDescription="더 보기"
+                android:src="@drawable/ic_more_vert" />
         </LinearLayout>
 
         <!-- 숫자 요약 상자: 올린 조합 | 저장 | 남긴 평가 (세 칸을 weight 1 씩 똑같이 나눔) -->

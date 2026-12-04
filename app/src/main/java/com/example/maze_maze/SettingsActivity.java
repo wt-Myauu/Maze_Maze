@@ -1,0 +1,161 @@
+package com.example.maze_maze;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.View;
+import android.widget.CheckBox;
+import android.widget.CompoundButton;
+import android.widget.EditText;
+import android.widget.RadioButton;
+import android.widget.TextView;
+
+import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+
+/**
+ * [설정] activity_settings.xml  (와이어프레임: 마이페이지 흐름 ⑨ ~ ⑬)
+ *
+ * 줄 → 이동
+ * - 닉네임         → 닉네임 변경 대화상자 (⑩, 직접 만든 레이아웃 대화상자)
+ * - 비밀번호 변경    → 비밀번호 찾기 화면 재사용
+ * - 언어 (beta)     → 언어 선택 대화상자 (⑪)
+ * - 알림 받을 항목   → 알림 대화상자 (⑫)
+ * - 다크 모드 (beta) → 토스트 (준비 중)
+ * - 이용약관 · 개인정보처리방침 → 웹 화면 (⑬, WebView)
+ * - 회원 탈퇴        → 확인 대화상자 → 홈
+ */
+public class SettingsActivity extends AppCompatActivity {
+
+    private static final int NICKNAME_MAX = 10;
+
+    private TextView tvNickname;
+    private TextView tvLanguage;
+    private TextView tvNotification;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
+        setContentView(R.layout.activity_settings);
+        Ui.fitSystemBars(this, true);
+
+        findViewById(R.id.btn_settings_back).setOnClickListener(v -> finish());
+
+        tvNickname = findViewById(R.id.tv_setting_nickname);
+        tvLanguage = findViewById(R.id.tv_setting_language);
+        tvNotification = findViewById(R.id.tv_setting_notification);
+        tvNickname.setText(AppState.nickname);
+        ((TextView) findViewById(R.id.tv_setting_email)).setText(AppState.email);
+
+        findViewById(R.id.row_nickname).setOnClickListener(v -> showNicknameDialog());
+        findViewById(R.id.row_change_password).setOnClickListener(v ->
+                startActivity(new Intent(this, FindPasswordActivity.class)));
+        findViewById(R.id.row_language).setOnClickListener(v -> showLanguageDialog());
+        findViewById(R.id.row_notification).setOnClickListener(v -> showNotificationDialog());
+
+        CompoundButton darkMode = findViewById(R.id.switch_dark_mode);
+        darkMode.setOnCheckedChangeListener((button, isChecked) ->
+                Ui.toast(this, "다크 모드는 준비 중이에요 (beta)"));
+
+        findViewById(R.id.row_terms).setOnClickListener(v -> openWeb("이용약관"));
+        findViewById(R.id.row_privacy).setOnClickListener(v -> openWeb("개인정보처리방침"));
+
+        findViewById(R.id.btn_withdraw).setOnClickListener(v ->
+                Ui.showConfirm(this, "정말 탈퇴할까요?",
+                        "올린 조합과 평가, 저장한 조합이 모두 사라지고 되돌릴 수 없어요.", "탈퇴하기", () -> {
+                            AppState.loggedIn = false;
+                            Ui.toast(this, "탈퇴했어요");
+                            startActivity(MainActivity.goHomeIntent(this));
+                            finish();
+                        }));
+    }
+
+    private void openWeb(String title) {
+        Intent intent = new Intent(this, WebActivity.class);
+        intent.putExtra(WebActivity.EXTRA_TITLE, title);
+        startActivity(intent);
+    }
+
+    /** ⑩ 닉네임 변경: 비었거나 그대로면 '변경' 버튼을 누를 수 없음 (수업 4장 enabled 속성) */
+    private void showNicknameDialog() {
+        View view = Ui.inflate(this, R.layout.dialog_nickname);
+        AlertDialog dialog = Ui.centerDialog(this, view);
+
+        EditText input = view.findViewById(R.id.et_new_nickname);
+        TextView counter = view.findViewById(R.id.tv_nickname_count);
+        View change = view.findViewById(R.id.btn_nickname_change);
+        input.setText(AppState.nickname);
+        input.setSelection(input.length());
+
+        TextWatcher watcher = new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                String text = s.toString().trim();
+                counter.setText(s.length() + " / " + NICKNAME_MAX);
+                change.setEnabled(!text.isEmpty() && !text.equals(AppState.nickname));
+            }
+        };
+        input.addTextChangedListener(watcher);
+        watcher.afterTextChanged(input.getText());
+
+        view.findViewById(R.id.btn_nickname_cancel).setOnClickListener(v -> dialog.dismiss());
+        // 변경 → 2차에서 Firestore users 문서의 nickname 을 바꿀 부분
+        change.setOnClickListener(v -> {
+            AppState.nickname = input.getText().toString().trim();
+            tvNickname.setText(AppState.nickname);
+            dialog.dismiss();
+            Ui.toast(this, "닉네임을 바꿨어요");
+        });
+        dialog.show();
+    }
+
+    /** ⑪ 언어 선택 (한국어 / 日本語) + 게시글 실시간 번역 스위치 */
+    private void showLanguageDialog() {
+        View view = Ui.inflate(this, R.layout.dialog_language);
+        AlertDialog dialog = Ui.centerDialog(this, view);
+
+        RadioButton korean = view.findViewById(R.id.rb_lang_ko);
+        RadioButton japanese = view.findViewById(R.id.rb_lang_ja);
+        boolean isJapanese = tvLanguage.getText().toString().equals(japanese.getText().toString());
+        korean.setChecked(!isJapanese);
+        japanese.setChecked(isJapanese);
+
+        view.findViewById(R.id.btn_lang_cancel).setOnClickListener(v -> dialog.dismiss());
+        view.findViewById(R.id.btn_lang_ok).setOnClickListener(v -> {
+            tvLanguage.setText(japanese.isChecked() ? japanese.getText() : korean.getText());
+            dialog.dismiss();
+        });
+        dialog.show();
+    }
+
+    /** ⑫ 알림 받을 항목 (여러 개 고르기) → 고른 개수를 설정 줄에 표시 */
+    private void showNotificationDialog() {
+        View view = Ui.inflate(this, R.layout.dialog_notification);
+        AlertDialog dialog = Ui.centerDialog(this, view);
+        int[] ids = {R.id.cb_noti_review, R.id.cb_noti_saved, R.id.cb_noti_report};
+
+        view.findViewById(R.id.btn_noti_cancel).setOnClickListener(v -> dialog.dismiss());
+        view.findViewById(R.id.btn_noti_ok).setOnClickListener(v -> {
+            int count = 0;
+            for (int id : ids) {
+                if (((CheckBox) view.findViewById(id)).isChecked()) {
+                    count++;
+                }
+            }
+            tvNotification.setText(count + "개");
+            dialog.dismiss();
+        });
+        dialog.show();
+    }
+}
