@@ -2,12 +2,13 @@
 // Firebase 콘솔 > Firestore Database > 규칙(Rules) 탭에 그대로 붙여 넣고 '게시'를 누르면 됩니다.
 //
 //   users/{uid}                  회원 정보          본인만 쓰기
-//     └ saved/{comboId}          저장한 조합        본인만 읽기 · 쓰기
 //   combos/{comboId}             조합 게시글        누구나 읽기, 작성자만 수정 · 삭제
 //     └ ratings/{uid}            평가              누구나 읽기, 본인 평가만 쓰기
 //   products/{productId}         제품              누구나 읽기, 로그인하면 추가
 //     ├ foundStores/{id}         발견 매장 제보     로그인하면 추가
 //     └ reports/{uid}            단종 · 품절 신고   본인 신고만 쓰기
+//
+// '저장한 조합'과 '최근 검색어'는 휴대폰 안의 SQLite 에 저장하므로 여기에는 없습니다. (docs/database.md)
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -26,10 +27,6 @@ service cloud.firestore {
     match /users/{uid} {
       allow read: if signedIn();
       allow create, update, delete: if isMe(uid);
-
-      match /saved/{comboId} {
-        allow read, write: if isMe(uid);
-      }
     }
 
     match /combos/{comboId} {

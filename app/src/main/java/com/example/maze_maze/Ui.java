@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
+import android.text.Html;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -20,6 +21,12 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * [여러 화면에서 같이 쓰는 도우미 모음]
@@ -56,41 +63,149 @@ public final class Ui {
     }
 
     // =====================================================================
-    // 2. 조합 카드
+    // 2. 조합 카드 · 저장하기 (저장한 조합은 SQLite saved_combos 에 저장)
     // =====================================================================
+
+    /** 조합 상세로 넘길 때 쓰는 이름표 (SavedCombo 를 통째로 넘김) */
+    public static final String EXTRA_COMBO = "combo";
+
+    /** 별점 글자 "4.5 (3)" 에서 숫자 두 개를 꺼내는 규칙 */
+    private static final Pattern RATING = Pattern.compile("([0-9.]+)\\s*\\((\\d+)\\)");
+
+    public static void bindComboCards(Activity activity, View root) {
+        bindComboCards(activity, root, null);
+    }
 
     /**
      * root 안에 있는 조합 카드(item_combo_card / item_my_combo_card)를 모두 찾아서
-     * - 카드 누르기      → 조합 상세 화면
-     * - 책갈피(저장) 누르기 → 로그인했으면 저장 / 해제, 안 했으면 로그인 안내
+     * - 카드 누르기         → 조합 상세 화면 (카드 내용을 같이 넘김)
+     * - 책갈피(저장) 누르기  → 로그인했으면 SQLite 에 저장 / 삭제, 안 했으면 로그인 안내
      * 를 연결합니다. 카드는 <include> 로 여러 장 들어 있어서 id 가 같기 때문에 하나씩 찾아 돕니다.
+     *
+     * @param onSaveChanged 저장 · 취소한 뒤 실행할 일 (저장한 조합 탭에서 목록 새로 그리기), 없으면 null
      */
-    public static void bindComboCards(Activity activity, View root) {
+    public static void bindComboCards(Activity activity, View root, Runnable onSaveChanged) {
         if (root.getId() == R.id.card_combo || root.getId() == R.id.card_my_combo) {
-            root.setOnClickListener(v -> openComboDetail(activity));
+            root.setOnClickListener(v -> openComboDetail(activity, comboOf(root)));
 
             ImageButton save = root.findViewById(R.id.btn_combo_save);
             if (save != null) {
-                save.setOnClickListener(v -> requireLogin(activity, () -> {
-                    boolean nowSaved = !save.isSelected();
-                    save.setSelected(nowSaved);
-                    save.setImageResource(nowSaved ? R.drawable.ic_bookmark : R.drawable.ic_bookmark_border);
-                    toast(activity, nowSaved ? "저장한 조합에 담았어요" : "저장을 취소했어요");
-                }));
+                showSaved(save, isSaved(activity, comboOf(root).comboId));
+                save.setOnClickListener(v -> toggleSave(activity, comboOf(root), save, onSaveChanged));
             }
             return;
         }
         if (root instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) root;
             for (int i = 0; i < group.getChildCount(); i++) {
-                bindComboCards(activity, group.getChildAt(i));
+                bindComboCards(activity, group.getChildAt(i), onSaveChanged);
             }
         }
     }
 
-    /** 조합 상세 화면 열기 (2차에서는 어떤 조합인지 id 를 putExtra 로 넘김) */
+    /**
+     * 카드에 적힌 글자로 SavedCombo 만들기.
+     * Firestore 에서 불러온 카드는 setTag(SavedCombo) 로 진짜 id 를 달아 두고,
+     * 아직 레이아웃에 적힌 예시 카드는 "demo:조합 이름" 을 id 로 씁니다.
+     */
+    public static SavedCombo comboOf(View card) {
+        if (card.getTag() instanceof SavedCombo) {
+            return (SavedCombo) card.getTag();
+        }
+        String title = textOf(card, R.id.tv_combo_name);
+        SavedCombo combo = new SavedCombo(SavedCombo.DEMO_PREFIX + title, title);
+        combo.info = textOf(card, R.id.tv_combo_info);
+
+        Matcher m = RATING.matcher(textOf(card, R.id.tv_combo_rating));
+        if (m.find()) {
+            combo.ratingAvg = Double.parseDouble(m.group(1));
+            combo.ratingCount = Integer.parseInt(m.group(2));
+        }
+
+        ViewGroup tagBox = card.findViewById(R.id.layout_combo_tags);
+        if (tagBox != null) {
+            List<String> tags = new ArrayList<>();
+            for (int i = 0; i < tagBox.getChildCount(); i++) {
+                View tag = tagBox.getChildAt(i);
+                if (tag instanceof TextView && tag.getVisibility() == View.VISIBLE) {
+                    tags.add(((TextView) tag).getText().toString());
+                }
+            }
+            combo.tags = String.join(",", tags);
+        }
+        return combo;
+    }
+
+    /** SavedCombo 내용을 카드(item_combo_card)에 채우기 → 저장한 조합 탭에서 사용 */
+    public static void fillComboCard(View card, SavedCombo combo) {
+        card.setTag(combo);
+        ((TextView) card.findViewById(R.id.tv_combo_name)).setText(combo.title);
+        ((TextView) card.findViewById(R.id.tv_combo_info)).setText(combo.info);
+        ((TextView) card.findViewById(R.id.tv_combo_rating)).setText(Html.fromHtml(
+                String.format(Locale.KOREA, "<b>%.1f</b> (%d)", combo.ratingAvg, combo.ratingCount),
+                Html.FROM_HTML_MODE_LEGACY));
+
+        // 태그 칸은 레이아웃에 2개 있음: 저장된 태그 수만큼 글자를 넣고 남는 칸은 숨김
+        ViewGroup tagBox = card.findViewById(R.id.layout_combo_tags);
+        String[] tags = combo.tags == null || combo.tags.isEmpty() ? new String[0] : combo.tags.split(",");
+        for (int i = 0; i < tagBox.getChildCount(); i++) {
+            TextView tag = (TextView) tagBox.getChildAt(i);
+            tag.setVisibility(i < tags.length ? View.VISIBLE : View.GONE);
+            if (i < tags.length) {
+                tag.setText(tags[i]);
+            }
+        }
+    }
+
+    private static String textOf(View card, int id) {
+        TextView view = card.findViewById(id);
+        return view == null ? "" : view.getText().toString();
+    }
+
+    /** 로그인한 사용자가 이 조합을 저장했는지 (로그인 안 했으면 false) */
+    public static boolean isSaved(Context context, String comboId) {
+        return AppState.isLoggedIn() && LocalDb.get(context).isSaved(AppState.user().getUid(), comboId);
+    }
+
+    /** 책갈피 아이콘 모양 바꾸기 (저장됨: 채운 모양 / 아님: 테두리만) */
+    public static void showSaved(ImageButton button, boolean saved) {
+        button.setSelected(saved);
+        button.setImageResource(saved ? R.drawable.ic_bookmark : R.drawable.ic_bookmark_border);
+    }
+
+    /**
+     * 저장 / 저장 취소 (조합 카드와 조합 상세의 책갈피에서 같이 씀)
+     * ① SQLite saved_combos 에 넣거나 지우고 ② Firestore combos 의 저장 수(saveCount)를 ±1
+     */
+    public static void toggleSave(Activity activity, SavedCombo combo, ImageButton button, Runnable onChanged) {
+        requireLogin(activity, () -> {
+            String uid = AppState.user().getUid();
+            LocalDb db = LocalDb.get(activity);
+            boolean nowSaved = !db.isSaved(uid, combo.comboId);
+            if (nowSaved) {
+                db.saveCombo(uid, combo);
+            } else {
+                db.unsaveCombo(uid, combo.comboId);
+            }
+            Db.changeSaveCount(combo, nowSaved ? 1 : -1);
+            showSaved(button, nowSaved);
+            toast(activity, nowSaved ? "저장한 조합에 담았어요" : "저장을 취소했어요");
+            if (onChanged != null) {
+                onChanged.run();
+            }
+        });
+    }
+
+    /** 조합 상세 화면 열기 (넘길 조합 정보가 없을 때: 등록 완료 · 내 평가 등) */
     public static void openComboDetail(Context context) {
         context.startActivity(new Intent(context, ComboDetailActivity.class));
+    }
+
+    /** 조합 상세 화면 열기 (카드에서 누른 조합을 같이 넘김) */
+    public static void openComboDetail(Context context, SavedCombo combo) {
+        Intent intent = new Intent(context, ComboDetailActivity.class);
+        intent.putExtra(EXTRA_COMBO, combo);
+        context.startActivity(intent);
     }
 
     // =====================================================================

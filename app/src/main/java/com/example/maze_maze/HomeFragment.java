@@ -48,9 +48,6 @@ public class HomeFragment extends Fragment {
 
         TextView sort = view.findViewById(R.id.btn_home_sort);
         sort.setOnClickListener(v -> Ui.showSortMenu(v, sort));
-
-        // 조합 카드(저장한 조합 · 조합 둘러보기 모두) → 조합 상세
-        Ui.bindComboCards(requireActivity(), view);
     }
 
     @Override
@@ -61,6 +58,10 @@ public class HomeFragment extends Fragment {
         root.findViewById(R.id.btn_home_login).setVisibility(loggedIn ? View.GONE : View.VISIBLE);
         root.findViewById(R.id.layout_saved_logged_out).setVisibility(loggedIn ? View.GONE : View.VISIBLE);
         root.findViewById(R.id.layout_saved_logged_in).setVisibility(loggedIn ? View.VISIBLE : View.GONE);
+
+        // 조합 카드(저장한 조합 · 조합 둘러보기 모두) → 조합 상세, 책갈피 → 저장
+        // onResume 에서 연결: 상세 화면에서 저장 · 취소하고 돌아오면 책갈피 모양을 다시 맞추기 위해
+        Ui.bindComboCards(requireActivity(), root);
     }
 
     /** 필터를 count 개 적용했을 때의 모습 (0 이면 원래대로) */
