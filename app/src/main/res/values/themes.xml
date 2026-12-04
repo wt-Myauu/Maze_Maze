@@ -47,7 +47,7 @@
 
     <!-- 구역 제목 (예: "조합 둘러보기", "필요한 제품") -->
     <style name="MazeSectionTitle">
-        <item name="android:textSize">15sp</item>
+        <item name="android:textSize">16sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/text_main</item>
     </style>
@@ -59,7 +59,8 @@
         <item name="android:layout_marginTop">16dp</item>
         <item name="android:layout_marginBottom">6dp</item>
         <item name="android:textSize">13sp</item>
-        <item name="android:textStyle">bold</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textFontWeight">500</item>
         <item name="android:textColor">@color/text_main</item>
     </style>
 
@@ -74,11 +75,11 @@
     <!-- 흰 바탕 + 연한 테두리의 입력칸 (EditText) -->
     <style name="MazeInput">
         <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_height">52dp</item>
         <item name="android:background">@drawable/bg_input</item>
-        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingStart">16dp</item>
         <item name="android:paddingEnd">14dp</item>
-        <item name="android:textSize">14sp</item>
+        <item name="android:textSize">15sp</item>
         <item name="android:textColor">@color/text_main</item>
         <item name="android:textColorHint">@color/text_hint</item>
     </style>
@@ -124,12 +125,12 @@
     <!-- 작고 둥근 알약 모양 버튼 (필터, 인기순, 오른쪽 위 로그인 등) -->
     <style name="MazePill">
         <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">32dp</item>
+        <item name="android:layout_height">36dp</item>
         <item name="android:background">@drawable/bg_pill_outline</item>
         <item name="android:gravity">center</item>
-        <item name="android:paddingStart">12dp</item>
-        <item name="android:paddingEnd">12dp</item>
-        <item name="android:textSize">12sp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:textSize">13sp</item>
         <item name="android:textColor">@color/text_main</item>
         <item name="android:drawablePadding">4dp</item>
         <item name="android:clickable">true</item>
@@ -147,11 +148,11 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginEnd">4dp</item>
         <item name="android:background">@drawable/bg_tag_green</item>
-        <item name="android:paddingStart">7dp</item>
-        <item name="android:paddingEnd">7dp</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
         <item name="android:paddingTop">2dp</item>
         <item name="android:paddingBottom">2dp</item>
-        <item name="android:textSize">10sp</item>
+        <item name="android:textSize">11sp</item>
         <item name="android:textColor">@color/green</item>
     </style>
 
@@ -160,6 +161,7 @@
         - 누르면 바로 검색 결과로 이동하는 용도입니다.
     -->
     <style name="MazeTagButton" parent="MazeTag">
+        <item name="android:background">@drawable/bg_tag_green_outline</item>
         <item name="android:layout_marginEnd">6dp</item>
         <item name="android:layout_marginBottom">8dp</item>
         <item name="android:paddingStart">12dp</item>
@@ -180,7 +182,7 @@
     -->
     <style name="MazeChip">
         <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">34dp</item>
+        <item name="android:layout_height">36dp</item>
         <item name="android:layout_marginEnd">6dp</item>
         <item name="android:layout_marginBottom">8dp</item>
         <item name="android:button">@null</item>
@@ -188,8 +190,8 @@
         <item name="android:background">@drawable/selector_chip</item>
         <item name="android:drawableStart">@drawable/selector_chip_check</item>
         <item name="android:drawablePadding">2dp</item>
-        <item name="android:paddingStart">12dp</item>
-        <item name="android:paddingEnd">12dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
         <item name="android:gravity">center</item>
         <item name="android:textSize">13sp</item>
         <item name="android:textColor">@color/selector_chip_text</item>
@@ -260,7 +262,7 @@
     <!-- 설정 화면의 한 줄 항목 (예: "닉네임   오사카먹방러  >") -->
     <style name="MazeSettingRow">
         <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">50dp</item>
+        <item name="android:layout_height">52dp</item>
         <item name="android:orientation">horizontal</item>
         <item name="android:gravity">center_vertical</item>
         <item name="android:paddingStart">16dp</item>

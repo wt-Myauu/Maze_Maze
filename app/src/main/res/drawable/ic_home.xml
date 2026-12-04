@@ -1,12 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-    [아이콘: 집] 하단 탭 '홈'
-    ※ 아이콘 파일들(ic_로 시작)은 "벡터 그림"입니다. 점과 선의 좌표(pathData)로 그림을 그려서
-      화면 크기가 달라도 흐려지지 않습니다. 좌표 숫자는 수정할 필요가 없습니다.
--->
+<!-- [홈 아이콘] 하단 탭 '홈' (와이어프레임과 같은 선 아이콘, 선 굵기 2) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
     android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="@color/text_main"
-        android:pathData="M10,20v-6h4v6h5v-8h3L12,3 2,12h3v8z" />
+    <path android:strokeColor="@color/text_main" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M4,11L12,4L20,11" />
+    <path android:strokeColor="@color/text_main" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M6,10v10h12V10" />
 </vector>

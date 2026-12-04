@@ -5,9 +5,10 @@
     - 아래 쪽 2dp 만 분홍 막대가 보이도록 위쪽을 비워(top) 두었습니다.
 -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:gravity="bottom" android:height="2dp">
+    <item android:gravity="bottom" android:height="3dp" android:left="20dp" android:right="20dp">
         <shape android:shape="rectangle">
             <solid android:color="@color/primary" />
+            <corners android:radius="2dp" />
         </shape>
     </item>
 </layer-list>
