@@ -81,7 +81,7 @@
         android:layout_marginTop="4dp"
         android:text="좋아요 (4점)"
         android:textColor="@color/primary"
-        android:textSize="13sp" />
+        android:textSize="14sp" />
 
     <!-- 한 줄 평 (선택) -->
     <LinearLayout
@@ -96,7 +96,7 @@
             android:layout_height="wrap_content"
             android:text="한 줄 평"
             android:textColor="@color/text_main"
-            android:textSize="13sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <TextView
@@ -128,7 +128,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="닉네임과 함께 조리 순서 아래에 보여요"
-            android:textSize="11sp" />
+            android:textSize="12sp" />
 
         <TextView
             android:id="@+id/tv_rating_count"
@@ -136,7 +136,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="0 / 50"
-            android:textSize="11sp" />
+            android:textSize="12sp" />
     </LinearLayout>
 
     <TextView
@@ -145,7 +145,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
         android:text="계정당 한 번 · 내가 올린 조합에는 평가할 수 없어요"
-        android:textSize="11sp" />
+        android:textSize="12sp" />
 
     <!-- 평가 등록하기 -->
     <Button

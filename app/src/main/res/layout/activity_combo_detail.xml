@@ -85,13 +85,6 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:background="@color/photo_placeholder"
-                        android:contentDescription="조합 사진 1"
-                        android:scaleType="centerCrop" />
-
-                    <ImageView
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:background="@color/photo_placeholder"
                         android:contentDescription="조합 사진 2"
                         android:scaleType="centerCrop" />
 
@@ -117,10 +110,14 @@
                     android:paddingBottom="2dp"
                     android:text="1 / 3"
                     android:textColor="@color/white"
-                    android:textSize="11sp" />
+                    android:textSize="12sp" />
             </FrameLayout>
 
-            <!-- ===================== ③ 조합 기본 정보 ===================== -->
+            <!--
+                ===================== ③ 조합 기본 정보 =====================
+                - 글자끼리 붙어 보이도록 includeFontPadding="false" (글꼴 위아래 여분 공간 없앰)
+                - 줄 사이 간격: 이름 → 작성자 4dp, 작성자 → 별점 6dp, 별점 → 태그 6dp
+            -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -132,9 +129,11 @@
                     android:id="@+id/tv_detail_name"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
                     android:text="조합 이름"
+                    android:layout_marginBottom="1dp"
                     android:textColor="@color/text_main"
-                    android:textSize="20sp"
+                    android:textSize="22sp"
                     android:textStyle="bold" />
 
                 <!-- 작성자 · 등록 날짜 -->
@@ -144,6 +143,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
+                    android:includeFontPadding="false"
                     android:text="작성자 닉네임 · 11.06" />
 
                 <!-- 별점 (평균 점수와 평가 개수) -->
@@ -155,9 +155,10 @@
                     android:drawableStart="@drawable/ic_star"
                     android:drawablePadding="4dp"
                     android:gravity="center_vertical"
+                    android:includeFontPadding="false"
                     android:text="4.5 (2)"
                     android:textColor="@color/text_main"
-                    android:textSize="13sp"
+                    android:textSize="14sp"
                     android:textStyle="bold" />
 
                 <!-- 태그 -->
@@ -165,18 +166,18 @@
                     android:id="@+id/layout_detail_tags"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="6dp"
                     android:orientation="horizontal">
 
                     <TextView
                         style="@style/MazeTag"
                         android:text="@string/taste_spicy"
-                        android:textSize="11sp" />
+                        android:textSize="12sp" />
 
                     <TextView
                         style="@style/MazeTag"
                         android:text="@string/situation_korean"
-                        android:textSize="11sp" />
+                        android:textSize="12sp" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -339,7 +340,7 @@
                     android:padding="6dp"
                     android:text="평가 모두 보기"
                     android:textColor="@color/primary"
-                    android:textSize="13sp" />
+                    android:textSize="14sp" />
             </LinearLayout>
 
         </LinearLayout>

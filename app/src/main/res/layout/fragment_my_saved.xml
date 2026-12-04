@@ -64,7 +64,7 @@
             android:layout_marginTop="14dp"
             android:text="아직 저장한 조합이 없어요"
             android:textColor="@color/text_main"
-            android:textSize="15sp"
+            android:textSize="16sp"
             android:textStyle="bold" />
 
         <TextView
@@ -85,7 +85,7 @@
             android:paddingStart="24dp"
             android:paddingEnd="24dp"
             android:text="조합 둘러보기"
-            android:textSize="13sp" />
+            android:textSize="14sp" />
     </LinearLayout>
 
 </FrameLayout>

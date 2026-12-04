@@ -99,7 +99,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="다른 언어로 쓴 조합 · 평가를 골라 둔 언어로 번역해 보여 줘요"
-                android:textSize="11sp" />
+                android:textSize="12sp" />
         </LinearLayout>
 
         <Switch

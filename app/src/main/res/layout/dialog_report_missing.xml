@@ -75,7 +75,7 @@
             android:layout_height="wrap_content"
             android:text="덧붙일 설명"
             android:textColor="@color/text_main"
-            android:textSize="13sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <TextView
@@ -101,7 +101,7 @@
         android:inputType="textMultiLine"
         android:maxLength="100"
         android:paddingTop="10dp"
-        android:textSize="13sp" />
+        android:textSize="14sp" />
 
     <!-- 글자 수 표시 (입력할 때마다 백엔드가 숫자를 바꿈) -->
     <TextView

@@ -62,7 +62,7 @@
                 android:layout_marginTop="4dp"
                 android:text="가입하면 조합을 저장하고, 평가하고, 등록할 수 있어요."
                 android:textColor="@color/text_sub"
-                android:textSize="13sp" />
+                android:textSize="14sp" />
 
             <!-- ① 닉네임 (조합·평가에 작성자 이름으로 보임) -->
             <TextView

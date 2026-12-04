@@ -63,7 +63,7 @@
                 android:maxLines="1"
                 android:text="제품 이름"
                 android:textColor="@color/text_main"
-                android:textSize="15sp"
+                android:textSize="16sp"
                 android:textStyle="bold" />
 
             <TextView
