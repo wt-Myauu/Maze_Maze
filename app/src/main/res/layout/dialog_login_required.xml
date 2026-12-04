@@ -12,6 +12,7 @@
     - 저장·평가·신고·제보에서도 쓸 수 있도록, 안내 문구(tv_login_required_message)는 코드에서 바꿀 수 있게 id 를 붙였습니다.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_dialog"

@@ -15,6 +15,7 @@
     - 기획서 단종·품절 흐름 3번: 매장 종류와 지점명을 제보, 제보 시 품절·단종 표시 해제 (로그인 필요)
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_bottom_sheet"

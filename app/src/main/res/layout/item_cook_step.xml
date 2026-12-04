@@ -8,6 +8,7 @@
     - 사진이 없는 순서도 가능 → 그럴 땐 오른쪽 사진을 숨김(gone)
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"

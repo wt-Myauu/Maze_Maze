@@ -16,6 +16,7 @@
     - 첫 조합 올리기 → 조합 등록 화면
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 

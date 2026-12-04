@@ -16,6 +16,7 @@
     - 기획서: 별점과 '먹어봤어요' 인증 (1계정당 1게시글, 로그인 필요)
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_bottom_sheet"
