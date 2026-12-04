@@ -1,8 +1,11 @@
 package com.example.maze_maze;
 
+import android.util.Log;
+
 import com.google.firebase.FirebaseNetworkException;
 import com.google.firebase.FirebaseTooManyRequestsException;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthException;
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException;
 import com.google.firebase.auth.FirebaseAuthInvalidUserException;
 import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException;
@@ -63,6 +66,8 @@ public final class AppState {
      * (자식 클래스를 먼저 검사해야 함: WeakPassword 는 InvalidCredentials 의, RecentLoginRequired 는 InvalidUser 의 한 종류)
      */
     public static String errorMessage(Exception e) {
+        // Logcat 에서 'MazeAuth' 로 검색하면 전체 오류 내용을 볼 수 있음
+        Log.w("MazeAuth", "Firebase 오류", e);
         if (e instanceof FirebaseAuthWeakPasswordException) {
             return "비밀번호가 너무 쉬워요. 영문, 숫자를 포함해 8자 이상으로 해 주세요";
         }
@@ -84,6 +89,15 @@ public final class AppState {
         if (e instanceof FirebaseTooManyRequestsException) {
             return "시도가 너무 많아요. 잠시 후 다시 해 주세요";
         }
-        return "문제가 생겼어요. 잠시 후 다시 시도해 주세요";
+        // 위에 없는 오류: 콘솔 설정 문제인 경우가 많아서 원인을 같이 보여 줌
+        String detail = e.getMessage() == null ? "" : e.getMessage();
+        if (e instanceof FirebaseAuthException
+                && "ERROR_OPERATION_NOT_ALLOWED".equals(((FirebaseAuthException) e).getErrorCode())) {
+            return "Firebase 콘솔 > Authentication 에서 '이메일/비밀번호' 로그인을 사용 설정해 주세요";
+        }
+        if (detail.contains("CONFIGURATION_NOT_FOUND")) {
+            return "Firebase 콘솔 > Authentication 에서 '시작하기'를 눌러 주세요";
+        }
+        return "문제가 생겼어요 (" + detail + ")";
     }
 }
