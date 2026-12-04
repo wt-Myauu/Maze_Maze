@@ -1,23 +1,89 @@
 package com.example.maze_maze;
 
+import com.google.firebase.FirebaseNetworkException;
+import com.google.firebase.FirebaseTooManyRequestsException;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException;
+import com.google.firebase.auth.FirebaseAuthInvalidUserException;
+import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException;
+import com.google.firebase.auth.FirebaseAuthUserCollisionException;
+import com.google.firebase.auth.FirebaseAuthWeakPasswordException;
+import com.google.firebase.auth.FirebaseUser;
+
 /**
- * [앱 상태 - 1차 임시]
- * 아직 Firebase 로그인을 붙이지 않았으므로, '로그인했는지'를 이 변수 하나로 흉내 냅니다.
+ * [로그인 상태] Firebase Authentication 이 기억하는 '지금 로그인한 사용자'를 여러 화면에서 쉽게 꺼내 쓰는 도우미
  *
- * - 로그인 / 회원가입 버튼을 누르면 loggedIn = true
- * - 로그아웃 / 회원 탈퇴를 하면 loggedIn = false
- * - 앱을 완전히 껐다 켜면 다시 false (저장하지 않음)
- *
- * 2차(백엔드)에서 바꿀 곳:
- *   loggedIn  →  FirebaseAuth.getInstance().getCurrentUser() != null
- *   nickname  →  Firestore users 문서의 nickname
+ * - 로그인 여부   : FirebaseAuth.getCurrentUser() 가 null 이 아니면 로그인한 상태
+ *                  (앱을 껐다 켜도 Firebase 가 로그인을 기억해 줌)
+ * - 닉네임       : 가입할 때 FirebaseUser 의 displayName 과 Firestore users/{uid} 문서에 같이 저장
+ * - 이메일       : FirebaseUser.getEmail()
  */
-public class AppState {
+public final class AppState {
 
-    /** 로그인 상태 (true = 로그인함) */
-    public static boolean loggedIn = false;
+    private AppState() {
+    }
 
-    /** 마이 · 설정 화면에 보여 줄 닉네임과 이메일 (예시 값) */
-    public static String nickname = "오사카먹방러";
-    public static String email = "example@email.com";
+    public static FirebaseAuth auth() {
+        return FirebaseAuth.getInstance();
+    }
+
+    /** 지금 로그인한 사용자 (로그인 안 했으면 null) */
+    public static FirebaseUser user() {
+        return auth().getCurrentUser();
+    }
+
+    public static boolean isLoggedIn() {
+        return user() != null;
+    }
+
+    public static String nickname() {
+        FirebaseUser user = user();
+        if (user == null) {
+            return "";
+        }
+        if (user.getDisplayName() != null && !user.getDisplayName().isEmpty()) {
+            return user.getDisplayName();
+        }
+        // 닉네임 저장 전이면 이메일 앞부분으로 대신 표시
+        String email = user.getEmail() == null ? "" : user.getEmail();
+        return email.contains("@") ? email.substring(0, email.indexOf('@')) : email;
+    }
+
+    public static String email() {
+        FirebaseUser user = user();
+        return user == null || user.getEmail() == null ? "" : user.getEmail();
+    }
+
+    public static void logout() {
+        auth().signOut();
+    }
+
+    /**
+     * Firebase 가 돌려준 오류를 사용자에게 보여 줄 한국어 문장으로 바꿈
+     * (자식 클래스를 먼저 검사해야 함: WeakPassword 는 InvalidCredentials 의, RecentLoginRequired 는 InvalidUser 의 한 종류)
+     */
+    public static String errorMessage(Exception e) {
+        if (e instanceof FirebaseAuthWeakPasswordException) {
+            return "비밀번호가 너무 쉬워요. 영문, 숫자를 포함해 8자 이상으로 해 주세요";
+        }
+        if (e instanceof FirebaseAuthUserCollisionException) {
+            return "이미 가입된 이메일이에요";
+        }
+        if (e instanceof FirebaseAuthRecentLoginRequiredException) {
+            return "보안을 위해 다시 로그인한 뒤 시도해 주세요";
+        }
+        if (e instanceof FirebaseAuthInvalidUserException) {
+            return "가입되지 않았거나 사용할 수 없는 계정이에요";
+        }
+        if (e instanceof FirebaseAuthInvalidCredentialsException) {
+            return "이메일 또는 비밀번호가 맞지 않아요";
+        }
+        if (e instanceof FirebaseNetworkException) {
+            return "인터넷 연결을 확인해 주세요";
+        }
+        if (e instanceof FirebaseTooManyRequestsException) {
+            return "시도가 너무 많아요. 잠시 후 다시 해 주세요";
+        }
+        return "문제가 생겼어요. 잠시 후 다시 시도해 주세요";
+    }
 }

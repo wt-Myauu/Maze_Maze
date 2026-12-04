@@ -94,7 +94,7 @@ public class ComboRegisterActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         // 로그인 안 했으면 등록할 수 없으므로 안내 (로그인 화면에서 그냥 돌아와도 다시 안내)
-        if (!AppState.loggedIn && (loginDialog == null || !loginDialog.isShowing())) {
+        if (!AppState.isLoggedIn() && (loginDialog == null || !loginDialog.isShowing())) {
             loginDialog = Ui.showLoginRequired(this, null, this::finish);
             loginDialog.setCancelable(false);
         }

@@ -1,5 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
+    // app/google-services.json 을 읽어 Firebase 프로젝트와 연결
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -38,6 +40,11 @@ dependencies {
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)
     implementation(libs.material)
+
+    // Firebase (버전은 BoM 이 정해 줌)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)       // 이메일 로그인 · 회원가입
+    implementation(libs.firebase.firestore)  // 데이터베이스
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)

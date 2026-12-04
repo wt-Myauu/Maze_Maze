@@ -57,7 +57,7 @@ public class HomeFragment extends Fragment {
     public void onResume() {
         super.onResume();
         // 로그인 화면에서 돌아왔을 때 로그인 전 / 후 모습을 다시 맞춤
-        boolean loggedIn = AppState.loggedIn;
+        boolean loggedIn = AppState.isLoggedIn();
         root.findViewById(R.id.btn_home_login).setVisibility(loggedIn ? View.GONE : View.VISIBLE);
         root.findViewById(R.id.layout_saved_logged_out).setVisibility(loggedIn ? View.GONE : View.VISIBLE);
         root.findViewById(R.id.layout_saved_logged_in).setVisibility(loggedIn ? View.VISIBLE : View.GONE);

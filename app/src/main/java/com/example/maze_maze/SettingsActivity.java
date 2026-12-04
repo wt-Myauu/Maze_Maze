@@ -15,17 +15,21 @@ import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.auth.UserProfileChangeRequest;
+
 /**
  * [설정] activity_settings.xml  (와이어프레임: 마이페이지 흐름 ⑨ ~ ⑬)
  *
  * 줄 → 이동
- * - 닉네임         → 닉네임 변경 대화상자 (⑩, 직접 만든 레이아웃 대화상자)
+ * - 닉네임         → 닉네임 변경 대화상자 (⑩, 직접 만든 레이아웃 대화상자) → 계정 · Firestore 에 저장
  * - 비밀번호 변경    → 비밀번호 찾기 화면 재사용
  * - 언어 (beta)     → 언어 선택 대화상자 (⑪)
  * - 알림 받을 항목   → 알림 대화상자 (⑫)
  * - 다크 모드 (beta) → 토스트 (준비 중)
  * - 이용약관 · 개인정보처리방침 → 웹 화면 (⑬, WebView)
- * - 회원 탈퇴        → 확인 대화상자 → 홈
+ * - 회원 탈퇴        → 확인 대화상자 → Firestore 문서 · Firebase 계정 삭제 → 홈
  */
 public class SettingsActivity extends AppCompatActivity {
 
@@ -47,8 +51,8 @@ public class SettingsActivity extends AppCompatActivity {
         tvNickname = findViewById(R.id.tv_setting_nickname);
         tvLanguage = findViewById(R.id.tv_setting_language);
         tvNotification = findViewById(R.id.tv_setting_notification);
-        tvNickname.setText(AppState.nickname);
-        ((TextView) findViewById(R.id.tv_setting_email)).setText(AppState.email);
+        tvNickname.setText(AppState.nickname());
+        ((TextView) findViewById(R.id.tv_setting_email)).setText(AppState.email());
 
         findViewById(R.id.row_nickname).setOnClickListener(v -> showNicknameDialog());
         findViewById(R.id.row_change_password).setOnClickListener(v ->
@@ -65,12 +69,35 @@ public class SettingsActivity extends AppCompatActivity {
 
         findViewById(R.id.btn_withdraw).setOnClickListener(v ->
                 Ui.showConfirm(this, "정말 탈퇴할까요?",
-                        "올린 조합과 평가, 저장한 조합이 모두 사라지고 되돌릴 수 없어요.", "탈퇴하기", () -> {
-                            AppState.loggedIn = false;
-                            Ui.toast(this, "탈퇴했어요");
-                            startActivity(MainActivity.goHomeIntent(this));
-                            finish();
-                        }));
+                        "올린 조합과 평가, 저장한 조합이 모두 사라지고 되돌릴 수 없어요.", "탈퇴하기", this::withdraw));
+    }
+
+    /**
+     * 회원 탈퇴: ① Firestore users/{uid} 문서 삭제 → ② Firebase 계정 삭제 → 홈
+     * (문서를 먼저 지우는 이유: 계정을 먼저 지우면 로그인이 풀려서 보안 규칙상 문서를 지울 수 없음)
+     * 로그인한 지 오래됐으면 Firebase 가 계정 삭제를 거절하므로 다시 로그인하도록 안내
+     */
+    private void withdraw() {
+        FirebaseUser user = AppState.user();
+        if (user == null) {
+            finish();
+            return;
+        }
+        Db.user(user.getUid()).delete()
+                .continueWithTask(task -> user.delete())
+                .addOnSuccessListener(unused -> {
+                    Ui.toast(this, "탈퇴했어요. 그동안 고마웠어요");
+                    startActivity(MainActivity.goHomeIntent(this));
+                    finish();
+                })
+                .addOnFailureListener(e -> {
+                    Ui.toast(this, AppState.errorMessage(e));
+                    if (e instanceof FirebaseAuthRecentLoginRequiredException) {
+                        AppState.logout();
+                        startActivity(new Intent(this, LoginActivity.class));
+                        finish();
+                    }
+                });
     }
 
     private void openWeb(String title) {
@@ -87,7 +114,7 @@ public class SettingsActivity extends AppCompatActivity {
         EditText input = view.findViewById(R.id.et_new_nickname);
         TextView counter = view.findViewById(R.id.tv_nickname_count);
         View change = view.findViewById(R.id.btn_nickname_change);
-        input.setText(AppState.nickname);
+        input.setText(AppState.nickname());
         input.setSelection(input.length());
 
         TextWatcher watcher = new TextWatcher() {
@@ -103,19 +130,33 @@ public class SettingsActivity extends AppCompatActivity {
             public void afterTextChanged(Editable s) {
                 String text = s.toString().trim();
                 counter.setText(s.length() + " / " + NICKNAME_MAX);
-                change.setEnabled(!text.isEmpty() && !text.equals(AppState.nickname));
+                change.setEnabled(text.length() >= 2 && !text.equals(AppState.nickname()));
             }
         };
         input.addTextChangedListener(watcher);
         watcher.afterTextChanged(input.getText());
 
         view.findViewById(R.id.btn_nickname_cancel).setOnClickListener(v -> dialog.dismiss());
-        // 변경 → 2차에서 Firestore users 문서의 nickname 을 바꿀 부분
+        // 변경 → 계정(displayName)과 Firestore users/{uid} 의 nickname 을 같이 바꿈
         change.setOnClickListener(v -> {
-            AppState.nickname = input.getText().toString().trim();
-            tvNickname.setText(AppState.nickname);
-            dialog.dismiss();
-            Ui.toast(this, "닉네임을 바꿨어요");
+            FirebaseUser user = AppState.user();
+            if (user == null) {
+                dialog.dismiss();
+                return;
+            }
+            String nickname = input.getText().toString().trim();
+            change.setEnabled(false);
+            Db.user(user.getUid()).update("nickname", nickname);
+            user.updateProfile(new UserProfileChangeRequest.Builder().setDisplayName(nickname).build())
+                    .addOnSuccessListener(unused -> {
+                        tvNickname.setText(nickname);
+                        dialog.dismiss();
+                        Ui.toast(this, "닉네임을 바꿨어요");
+                    })
+                    .addOnFailureListener(e -> {
+                        change.setEnabled(true);
+                        Ui.toast(this, AppState.errorMessage(e));
+                    });
         });
         dialog.show();
     }
@@ -134,6 +175,11 @@ public class SettingsActivity extends AppCompatActivity {
         view.findViewById(R.id.btn_lang_cancel).setOnClickListener(v -> dialog.dismiss());
         view.findViewById(R.id.btn_lang_ok).setOnClickListener(v -> {
             tvLanguage.setText(japanese.isChecked() ? japanese.getText() : korean.getText());
+            // users/{uid} 의 language 에 저장 (ko / ja)
+            FirebaseUser user = AppState.user();
+            if (user != null) {
+                Db.user(user.getUid()).update("language", japanese.isChecked() ? "ja" : "ko");
+            }
             dialog.dismiss();
         });
         dialog.show();

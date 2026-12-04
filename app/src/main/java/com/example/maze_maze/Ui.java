@@ -130,7 +130,7 @@ public final class Ui {
      * 로그인했으면 action 을 바로 실행하고, 아니면 '로그인이 필요해요' 대화상자를 띄웁니다.
      */
     public static void requireLogin(Activity activity, Runnable action) {
-        if (AppState.loggedIn) {
+        if (AppState.isLoggedIn()) {
             action.run();
         } else {
             showLoginRequired(activity, "저장 · 평가 · 신고는 로그인 후 이용할 수 있어요", null);
