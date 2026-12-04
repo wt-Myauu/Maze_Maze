@@ -6,6 +6,9 @@
     │        ★★★★★                              │
     │        치즈가 매운맛을 잡아줘서 딱 좋아요           │
     └────────────────────────────────────────┘
+    - 크기·배치는 item_combo_card 와 같은 공식
+      : 사진 112 × 112 (세로 가운데), 카드 안쪽 여백 · 사진과 글자 사이 14dp,
+        글자 묶음은 사진 윗변에 맞춰 위쪽 정렬 (조합 이름 · 날짜 → 별점 → 한 줄 평), 글꼴 여백 없앰(includeFontPadding="false"), 줄 간격 6dp
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/card_my_review"
@@ -16,21 +19,24 @@
     android:clickable="true"
     android:focusable="true"
     android:orientation="horizontal"
-    android:padding="12dp">
+    android:padding="14dp">
 
-    <!-- 평가한 조합의 사진 -->
+    <!-- 평가한 조합의 사진 (카드 안에서 세로 가운데) -->
     <ImageView
         android:id="@+id/iv_my_review_photo"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
+        android:layout_width="112dp"
+        android:layout_height="112dp"
+        android:layout_gravity="center_vertical"
         android:background="@drawable/bg_photo_placeholder"
         android:contentDescription="조합 사진"
         android:scaleType="centerCrop" />
 
+    <!-- 글자 정보 묶음 (위쪽 정렬: 조합 이름 · 날짜 줄이 사진 윗변에 맞춰짐, 별점 · 한 줄 평은 그 아래로) -->
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
+        android:layout_gravity="top"
+        android:layout_marginStart="14dp"
         android:layout_weight="1"
         android:orientation="vertical">
 
@@ -38,6 +44,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <TextView
@@ -45,9 +52,12 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:maxLines="1"
                 android:text="조합 이름"
                 android:textColor="@color/text_main"
-                android:textSize="14sp"
+                android:textSize="15sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -55,6 +65,8 @@
                 style="@style/MazeCaption"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:includeFontPadding="false"
                 android:text="11.06"
                 android:textSize="11sp" />
         </LinearLayout>
@@ -65,19 +77,23 @@
             style="?android:attr/ratingBarStyleSmall"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
+            android:layout_marginTop="6dp"
             android:isIndicator="true"
             android:numStars="5"
             android:progressTint="@color/star"
             android:rating="5"
             android:stepSize="1" />
 
-        <!-- 내가 쓴 한 줄 평 -->
+        <!-- 내가 쓴 한 줄 평 (최대 2줄, 넘치면 … 로 줄여 사진 높이 안에 들어오게 함) -->
         <TextView
             android:id="@+id/tv_my_review_comment"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="6dp"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:lineSpacingExtra="3dp"
+            android:maxLines="2"
             android:text="치즈가 매운맛을 잡아줘서 딱 좋아요"
             android:textColor="@color/text_main"
             android:textSize="12sp" />

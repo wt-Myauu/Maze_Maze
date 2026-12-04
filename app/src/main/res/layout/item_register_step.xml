@@ -24,6 +24,7 @@
         android:layout_marginTop="4dp"
         android:background="@drawable/bg_circle_green"
         android:gravity="center"
+        android:includeFontPadding="false"
         android:text="1"
         android:textColor="@color/white"
         android:textSize="12sp"
@@ -36,22 +37,27 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
         android:layout_marginEnd="8dp"
-        android:layout_weight="1"
+        android:layout_weight="3"
         android:background="@null"
         android:gravity="top"
         android:hint="다음 순서를 적어 주세요"
         android:inputType="textMultiLine"
-        android:minHeight="64dp"
+        android:minHeight="72dp"
         android:paddingTop="4dp"
         android:textColor="@color/text_main"
         android:textColorHint="@color/text_hint"
         android:textSize="13sp" />
 
-    <!-- 조리 사진 상자 (누르면 사진 추가) -->
+    <!--
+        조리 사진 상자 (누르면 사진 추가)
+        - 가로 공간을 입력칸 : 사진 = 3 : 1 (layout_weight) 로 나눠 사진이 줄 너비의 약 4분의 1을 차지
+        - 높이 72dp : 사진 너비(일반 폰에서 약 75~90dp)와 비슷한 비율. 입력칸 최소 높이도 같은 72dp
+    -->
     <LinearLayout
         android:id="@+id/btn_reg_step_photo"
-        android:layout_width="68dp"
-        android:layout_height="64dp"
+        android:layout_width="0dp"
+        android:layout_height="72dp"
+        android:layout_weight="1"
         android:background="@drawable/bg_photo_add"
         android:clickable="true"
         android:focusable="true"
@@ -68,6 +74,8 @@
             style="@style/MazeCaption"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:includeFontPadding="false"
             android:text="사진 (선택)"
             android:textSize="10sp" />
     </LinearLayout>
