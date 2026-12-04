@@ -20,6 +20,7 @@
     - [필터] 버튼은 홈 화면과 같은 필터 창(dialog_filter)을 재사용합니다. (와이어프레임: 홈 화면 흐름 B 재사용)
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/background"

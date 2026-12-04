@@ -26,6 +26,7 @@
     - 메모(기획 방향): 일본 식품 전체 DB 가 없으므로, 다른 사용자가 올린 제품에서 찾거나 새로 입력하는 방식
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/background"
