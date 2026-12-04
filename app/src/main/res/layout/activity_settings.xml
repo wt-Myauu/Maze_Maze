@@ -27,6 +27,7 @@
     - 항목이 늘어나면 위아래로 밀 수 있도록 ScrollView 로 감쌌습니다. (와이어프레임 메모)
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/background"

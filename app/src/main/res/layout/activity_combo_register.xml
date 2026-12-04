@@ -22,6 +22,7 @@
     - 기획서 IA: 사진 업로드, 제품 추가, 조리법 입력, 입맛 태그 선택 (모두 1순위, 로그인 필요)
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/background"

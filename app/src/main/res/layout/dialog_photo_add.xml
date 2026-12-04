@@ -13,6 +13,7 @@
     - 기획서 IA: 사진 업로드 - 카메라 촬영 / 갤러리에서 사진 등록
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_bottom_sheet"
