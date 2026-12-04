@@ -15,6 +15,7 @@
     - 기획서: 언어 설정(beta) - 한국어, 일본어 화면 전환 + 게시글 실시간 번역 (3순위)
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_dialog"

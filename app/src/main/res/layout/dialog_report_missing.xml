@@ -16,6 +16,7 @@
     - 기획서: 로그인 필요, 한 계정당 한 제품에 1회 / 3회 이상 쌓이면 '품절 많음' 또는 '단종 의심' 자동 표시
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_dialog"

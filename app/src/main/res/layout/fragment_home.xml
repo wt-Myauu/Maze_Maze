@@ -23,6 +23,7 @@
     (5장 강의자료: 스크롤뷰 안에는 위젯을 "딱 하나"만 넣을 수 있어서, 안쪽을 LinearLayout 하나로 감쌌습니다.)
 -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/background">
