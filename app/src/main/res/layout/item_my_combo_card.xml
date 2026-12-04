@@ -14,7 +14,7 @@
     - 한 번만 만들어 두고 다른 화면에서 <include> 로 불러 씁니다.
     - 지금 적힌 글자('조합 이름' 등)는 와이어프레임의 예시이고,
       실제 내용은 나중에 백엔드가 Firebase 데이터로 채웁니다.
-    - 크기·배치는 item_combo_card 와 같은 공식: 사진 112 × 112, 이름 15sp, 설명 · 별점 12sp, 태그 11sp
+    - 크기·배치는 item_combo_card 와 같은 공식: 사진 112 × 112, 이름 18sp, 설명 · 별점 14sp, 태그 · 저장 횟수 12sp (item_my_review 와 같은 크기)
       (item_combo_card 를 고치면 이 파일도 같이 맞춰 주세요)
     - 기획서: '조합 정보를 필요한 제품 + 간단한 조리법의 카드 형태로 요약'
 -->
@@ -79,7 +79,7 @@
                 android:maxLines="1"
                 android:text="조합 이름"
                 android:textColor="@color/text_main"
-                android:textSize="15sp"
+                android:textSize="18sp"
                 android:textStyle="bold" />
 
             <!-- 제품 개수 · 구매처  +  (필요할 때만) 품절 경고 배지 -->
@@ -98,7 +98,7 @@
                     android:includeFontPadding="false"
                     android:text="제품 3개 · 편의점"
                     android:textColor="@color/text_sub"
-                    android:textSize="12sp" />
+                    android:textSize="14sp" />
 
                 <!--
                     '! 품절 많음' 배지
@@ -123,7 +123,7 @@
                 android:includeFontPadding="false"
                 android:text="@string/sample_rating"
                 android:textColor="@color/text_main"
-                android:textSize="12sp" />
+                android:textSize="14sp" />
 
             <!-- 태그 줄 (최대 3개, 기획서·와이어프레임 기준) -->
             <LinearLayout
@@ -136,12 +136,14 @@
                 <TextView
                     style="@style/MazeTag"
                     android:includeFontPadding="false"
-                    android:text="@string/taste_spicy" />
+                    android:text="@string/taste_spicy"
+                    android:textSize="12sp" />
 
                 <TextView
                     style="@style/MazeTag"
                     android:includeFontPadding="false"
-                    android:text="@string/situation_korean" />
+                    android:text="@string/situation_korean"
+                    android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>
 
@@ -208,7 +210,7 @@
                 android:includeFontPadding="false"
                 android:text="12"
                 android:textColor="@color/text_hint"
-                android:textSize="11sp" />
+                android:textSize="12sp" />
         </LinearLayout>
 
     </LinearLayout>

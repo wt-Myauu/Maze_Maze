@@ -42,7 +42,7 @@
                 android:drawablePadding="4dp"
                 android:gravity="center_vertical"
                 android:text="카드를 길게 눌러도 수정 · 삭제할 수 있어요"
-                android:textSize="11sp" />
+                android:textSize="12sp" />
 
             <!-- 내가 올린 조합 카드 목록 (예시 3장) -->
             <LinearLayout
@@ -83,7 +83,7 @@
             android:layout_marginTop="14dp"
             android:text="아직 올린 조합이 없어요"
             android:textColor="@color/text_main"
-            android:textSize="15sp"
+            android:textSize="16sp"
             android:textStyle="bold" />
 
         <TextView
@@ -104,7 +104,7 @@
             android:paddingStart="24dp"
             android:paddingEnd="24dp"
             android:text="첫 조합 올리기"
-            android:textSize="13sp" />
+            android:textSize="14sp" />
     </LinearLayout>
 
 </FrameLayout>

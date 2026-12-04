@@ -36,7 +36,7 @@
         android:lineSpacingExtra="2dp"
         android:text="이 조합에 달린 평가와 저장도 함께 사라지고, 되돌릴 수 없어요."
         android:textColor="@color/text_sub"
-        android:textSize="13sp" />
+        android:textSize="14sp" />
 
     <LinearLayout
         android:layout_width="match_parent"

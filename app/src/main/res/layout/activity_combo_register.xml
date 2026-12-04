@@ -183,7 +183,7 @@
                 android:layout_height="44dp"
                 android:background="@drawable/bg_button_dashed"
                 android:text="+  제품 추가"
-                android:textSize="13sp" />
+                android:textSize="14sp" />
 
             <!-- ===================== ④ 조리 순서 ===================== -->
             <TextView
@@ -213,7 +213,7 @@
                 android:layout_height="44dp"
                 android:background="@drawable/bg_button_dashed"
                 android:text="+  순서 추가"
-                android:textSize="13sp" />
+                android:textSize="14sp" />
 
             <!-- ===================== ⑤ 태그 (최대 3개) ===================== -->
             <LinearLayout

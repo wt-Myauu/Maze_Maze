@@ -43,6 +43,16 @@
 
     <!-- ===================== 글자 스타일 ===================== -->
 
+    <!--
+        [글자 크기 규칙] 앱 전체에서 아래 5단계만 씁니다.
+        - 12sp 보조   : 캡션, 태그, 배지, 날짜, 저장 횟수
+        - 14sp 본문   : 설명 글, 버튼, 칩, 라벨
+        - 16sp 소제목 : 섹션 제목, 입력칸, 큰 버튼, 목록 줄의 제품 이름
+        - 18sp 제목   : 화면 맨 위 제목, 조합 카드 이름
+        - 22sp 큰제목 : 상세 화면의 조합 · 제품 이름, 안내 화면 큰 문구
+        - 예외(로고 · 프로필 글자): 로그인 로고 50sp, 홈 로고 24sp, 프로필 첫 글자 22sp
+    -->
+
     <!-- 화면 맨 위 제목 (예: "설정", "제품 정보") -->
     <style name="MazeTitle">
         <item name="android:textSize">18sp</item>
@@ -63,7 +73,7 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">16dp</item>
         <item name="android:layout_marginBottom">6dp</item>
-        <item name="android:textSize">13sp</item>
+        <item name="android:textSize">14sp</item>
         <item name="android:textStyle">normal</item>
         <item name="android:textFontWeight">500</item>
         <item name="android:textColor">@color/text_main</item>
@@ -84,7 +94,7 @@
         <item name="android:background">@drawable/bg_input</item>
         <item name="android:paddingStart">16dp</item>
         <item name="android:paddingEnd">14dp</item>
-        <item name="android:textSize">15sp</item>
+        <item name="android:textSize">16sp</item>
         <item name="android:textColor">@color/text_main</item>
         <item name="android:textColorHint">@color/text_hint</item>
     </style>
@@ -97,7 +107,7 @@
         <item name="android:layout_height">52dp</item>
         <item name="android:background">@drawable/selector_button_primary</item>
         <item name="android:textColor">@color/white</item>
-        <item name="android:textSize">15sp</item>
+        <item name="android:textSize">16sp</item>
         <item name="android:textStyle">bold</item>
         <!-- 머티리얼 버튼은 자체 글꼴을 쓰므로 여기서 직접 지정 -->
         <item name="android:fontFamily">@font/noto_sans_kr</item>
@@ -135,7 +145,7 @@
         <item name="android:gravity">center</item>
         <item name="android:paddingStart">14dp</item>
         <item name="android:paddingEnd">14dp</item>
-        <item name="android:textSize">13sp</item>
+        <item name="android:textSize">14sp</item>
         <item name="android:textColor">@color/text_main</item>
         <item name="android:drawablePadding">4dp</item>
         <item name="android:clickable">true</item>
@@ -157,7 +167,7 @@
         <item name="android:paddingEnd">8dp</item>
         <item name="android:paddingTop">2dp</item>
         <item name="android:paddingBottom">2dp</item>
-        <item name="android:textSize">11sp</item>
+        <item name="android:textSize">12sp</item>
         <item name="android:textColor">@color/green</item>
     </style>
 
@@ -173,7 +183,7 @@
         <item name="android:paddingEnd">12dp</item>
         <item name="android:paddingTop">6dp</item>
         <item name="android:paddingBottom">6dp</item>
-        <item name="android:textSize">13sp</item>
+        <item name="android:textSize">14sp</item>
         <item name="android:clickable">true</item>
         <item name="android:focusable">true</item>
     </style>
@@ -198,7 +208,7 @@
         <item name="android:paddingStart">14dp</item>
         <item name="android:paddingEnd">14dp</item>
         <item name="android:gravity">center</item>
-        <item name="android:textSize">13sp</item>
+        <item name="android:textSize">14sp</item>
         <item name="android:textColor">@color/selector_chip_text</item>
     </style>
 
@@ -219,7 +229,7 @@
         <item name="android:layout_marginBottom">8dp</item>
         <item name="android:background">@drawable/selector_option_card</item>
         <item name="android:paddingStart">10dp</item>
-        <item name="android:textSize">13sp</item>
+        <item name="android:textSize">14sp</item>
         <item name="android:textColor">@color/text_main</item>
         <item name="android:buttonTint">@color/primary</item>
     </style>
@@ -233,7 +243,7 @@
         <item name="android:paddingStart">5dp</item>
         <item name="android:paddingEnd">5dp</item>
         <item name="android:text">@string/beta</item>
-        <item name="android:textSize">10sp</item>
+        <item name="android:textSize">12sp</item>
         <item name="android:textColor">@color/text_sub</item>
     </style>
 
@@ -248,7 +258,7 @@
         <item name="android:paddingTop">1dp</item>
         <item name="android:paddingBottom">1dp</item>
         <item name="android:text">@string/badge_soldout</item>
-        <item name="android:textSize">10sp</item>
+        <item name="android:textSize">12sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/warning_text</item>
     </style>

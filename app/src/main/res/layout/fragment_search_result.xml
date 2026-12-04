@@ -113,7 +113,7 @@
                 android:layout_weight="1"
                 android:text="조합 N개"
                 android:textColor="@color/text_main"
-                android:textSize="13sp" />
+                android:textSize="14sp" />
 
             <!-- 필터 → dialog_filter 열기 -->
             <TextView

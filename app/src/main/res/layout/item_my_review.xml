@@ -57,7 +57,7 @@
                 android:maxLines="1"
                 android:text="조합 이름"
                 android:textColor="@color/text_main"
-                android:textSize="15sp"
+                android:textSize="18sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -68,7 +68,7 @@
                 android:layout_marginStart="8dp"
                 android:includeFontPadding="false"
                 android:text="11.06"
-                android:textSize="11sp" />
+                android:textSize="12sp" />
         </LinearLayout>
 
         <!-- 내가 준 별점 (보기 전용) -->
@@ -96,7 +96,7 @@
             android:maxLines="2"
             android:text="치즈가 매운맛을 잡아줘서 딱 좋아요"
             android:textColor="@color/text_main"
-            android:textSize="12sp" />
+            android:textSize="14sp" />
     </LinearLayout>
 
 </LinearLayout>

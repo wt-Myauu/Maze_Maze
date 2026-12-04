@@ -8,6 +8,10 @@
     └────────────────────────────────────────┘
     - 오른쪽 동그라미(라디오버튼)를 눌러 하나만 고릅니다.
       (줄마다 따로 만들어져서 RadioGroup 으로 묶을 수 없으므로, '하나만 선택'은 백엔드 코드에서 처리)
+    - 크기·배치는 item_combo_card 와 같은 공식
+      : 사진 112 × 112 (세로 가운데), 위아래 여백 · 사진과 글자 사이 14dp,
+        글자 묶음은 사진 높이 안에서 세로 가운데, 글꼴 여백 없앰(includeFontPadding="false"), 줄 간격 6dp,
+        이름 16sp, 나머지 12sp (앱 전체 글자 규칙 12 · 14 · 16 · 18 · 22sp 를 따름)
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/main"
@@ -15,24 +19,27 @@
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingTop="10dp"
-    android:paddingBottom="10dp">
+    android:paddingTop="14dp"
+    android:paddingBottom="14dp">
 
+    <!-- 제품 사진 -->
     <ImageView
         android:id="@+id/iv_select_product_photo"
-        android:layout_width="44dp"
-        android:layout_height="44dp"
+        android:layout_width="112dp"
+        android:layout_height="112dp"
         android:background="@drawable/bg_photo_placeholder"
         android:contentDescription="제품 사진"
         android:scaleType="centerCrop" />
 
+    <!-- 글자 정보 묶음 (사진 높이 안에서 세로 가운데) -->
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="10dp"
+        android:layout_marginStart="14dp"
         android:layout_weight="1"
         android:orientation="vertical">
 
+        <!-- 한국어 제품 이름 + (필요할 때만) 품절 배지 -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -43,9 +50,12 @@
                 android:id="@+id/tv_select_product_name"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:maxLines="1"
                 android:text="매운 컵라면"
                 android:textColor="@color/text_main"
-                android:textSize="13sp"
+                android:textSize="16sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -54,24 +64,34 @@
                 android:visibility="gone" />
         </LinearLayout>
 
+        <!-- 일본어 원문 상품명 -->
         <TextView
             android:id="@+id/tv_select_product_name_jp"
             style="@style/MazeCaption"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
             android:text="日本語の商品名"
-            android:textSize="11sp" />
+            android:textSize="12sp" />
 
         <!-- 판매처 · 이 제품이 쓰인 조합 수 -->
         <TextView
             android:id="@+id/tv_select_product_used"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
             android:text="편의점 · 조합 5개에 쓰였어요"
             android:textColor="@color/green"
-            android:textSize="11sp" />
+            android:textSize="12sp" />
     </LinearLayout>
 
+    <!-- 고르기 동그라미 (줄의 세로 가운데) -->
     <RadioButton
         android:id="@+id/rb_select_product"
         android:layout_width="wrap_content"

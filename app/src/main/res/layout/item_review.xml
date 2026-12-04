@@ -47,7 +47,7 @@
                 android:layout_weight="1"
                 android:text="오사카먹방러"
                 android:textColor="@color/text_main"
-                android:textSize="13sp"
+                android:textSize="14sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -84,7 +84,7 @@
             android:layout_marginTop="4dp"
             android:text="치즈가 매운맛을 잡아줘서 딱 좋아요"
             android:textColor="@color/text_main"
-            android:textSize="13sp" />
+            android:textSize="14sp" />
     </LinearLayout>
 
 </LinearLayout>
