@@ -106,13 +106,14 @@ public class MyFragment extends Fragment {
     public void onResume() {
         super.onResume();
         // 로그인 화면에서 돌아왔을 때 로그인 전 / 후 모습을 다시 맞춤
-        boolean loggedIn = AppState.loggedIn;
+        boolean loggedIn = AppState.isLoggedIn();
         root.findViewById(R.id.layout_my_logged_out).setVisibility(loggedIn ? View.GONE : View.VISIBLE);
         root.findViewById(R.id.layout_my_logged_in).setVisibility(loggedIn ? View.VISIBLE : View.GONE);
         if (loggedIn) {
-            ((TextView) root.findViewById(R.id.tv_my_nickname)).setText(AppState.nickname);
-            ((TextView) root.findViewById(R.id.tv_my_email)).setText(AppState.email);
-            ((TextView) root.findViewById(R.id.tv_my_initial)).setText(AppState.nickname.substring(0, 1));
+            ((TextView) root.findViewById(R.id.tv_my_nickname)).setText(AppState.nickname());
+            ((TextView) root.findViewById(R.id.tv_my_email)).setText(AppState.email());
+            String nickname = AppState.nickname();
+            ((TextView) root.findViewById(R.id.tv_my_initial)).setText(nickname.isEmpty() ? "?" : nickname.substring(0, 1));
         }
     }
 
@@ -138,7 +139,8 @@ public class MyFragment extends Fragment {
             if (item.getItemId() == R.id.menu_logout) {
                 Ui.showConfirm(requireContext(), "로그아웃할까요?",
                         "다시 로그인하면 저장한 조합과 내 평가를 그대로 볼 수 있어요.", "로그아웃", () -> {
-                            AppState.loggedIn = false;
+                            AppState.logout();
+                            Ui.toast(requireContext(), "로그아웃했어요");
                             ((MainActivity) requireActivity()).selectTab(R.id.tab_home);
                         });
                 return true;

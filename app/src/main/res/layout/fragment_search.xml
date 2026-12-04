@@ -102,33 +102,41 @@
             </LinearLayout>
 
             <!--
-                최근 검색어 칩 목록 (예시 3개)
+                최근 검색어 칩 목록 (SQLite recent_searches 에서 최근 10개를 읽어 채움)
                 - 글자를 누르면 그 단어로 검색, 뒤의 × 를 누르면 그 검색어만 삭제
+                - 칩 한 개 모양은 item_recent_keyword.xml, 아래 3개는 미리보기용 예시 (실행하면 지워짐)
+                - 10개가 한 줄에 다 안 들어가므로 HorizontalScrollView 로 옆으로 밀어서 봄
             -->
-            <LinearLayout
-                android:id="@+id/list_recent_keywords"
+            <HorizontalScrollView
+                android:id="@+id/scroll_recent_keywords"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:orientation="horizontal">
+                android:scrollbars="none">
 
-                <TextView
-                    style="@style/MazePill"
-                    android:layout_marginEnd="6dp"
-                    android:drawableEnd="@drawable/ic_close_small"
-                    android:text="컵라면" />
+                <LinearLayout
+                    android:id="@+id/list_recent_keywords"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
 
-                <TextView
-                    style="@style/MazePill"
-                    android:layout_marginEnd="6dp"
-                    android:drawableEnd="@drawable/ic_close_small"
-                    android:text="푸딩" />
+                    <include layout="@layout/item_recent_keyword" />
 
-                <TextView
-                    style="@style/MazePill"
-                    android:drawableEnd="@drawable/ic_close_small"
-                    android:text="삼각김밥" />
-            </LinearLayout>
+                    <include layout="@layout/item_recent_keyword" />
+
+                    <include layout="@layout/item_recent_keyword" />
+                </LinearLayout>
+            </HorizontalScrollView>
+
+            <!-- 최근 검색어가 하나도 없을 때 -->
+            <TextView
+                android:id="@+id/tv_recent_empty"
+                style="@style/MazeCaption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="최근 검색어가 없어요"
+                android:visibility="gone" />
 
             <!-- ===================== ③ 맛 · 상황으로 찾기 ===================== -->
             <TextView

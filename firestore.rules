@@ -1,0 +1,60 @@
+// 마제마제 Cloud Firestore 보안 규칙
+// Firebase 콘솔 > Firestore Database > 규칙(Rules) 탭에 그대로 붙여 넣고 '게시'를 누르면 됩니다.
+//
+//   users/{uid}                  회원 정보          본인만 쓰기
+//   combos/{comboId}             조합 게시글        누구나 읽기, 작성자만 수정 · 삭제
+//     └ ratings/{uid}            평가              누구나 읽기, 본인 평가만 쓰기
+//   products/{productId}         제품              누구나 읽기, 로그인하면 추가
+//     ├ foundStores/{id}         발견 매장 제보     로그인하면 추가
+//     └ reports/{uid}            단종 · 품절 신고   본인 신고만 쓰기
+//
+// '저장한 조합'과 '최근 검색어'는 휴대폰 안의 SQLite 에 저장하므로 여기에는 없습니다. (docs/database.md)
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isMe(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+    // 바뀐 필드가 keys 안에만 있는지 (평균 별점 · 저장 수처럼 다른 사용자가 바꿔야 하는 숫자용)
+    function onlyChanges(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create, update, delete: if isMe(uid);
+    }
+
+    match /combos/{comboId} {
+      allow read: if true;  // 로그인 없이 둘러보기
+      allow create: if signedIn() && request.resource.data.authorUid == request.auth.uid;
+      allow update: if (signedIn() && resource.data.authorUid == request.auth.uid)
+                    || (signedIn() && onlyChanges(['ratingAvg', 'ratingCount', 'saveCount']));
+      allow delete: if signedIn() && resource.data.authorUid == request.auth.uid;
+
+      match /ratings/{uid} {
+        allow read: if true;
+        allow write: if isMe(uid);
+      }
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.createdBy == request.auth.uid;
+      allow update: if signedIn() && onlyChanges(['reportCount', 'lastSeenAt']);
+
+      match /foundStores/{storeId} {
+        allow read: if true;
+        allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      }
+      match /reports/{uid} {
+        allow read: if signedIn();
+        allow write: if isMe(uid);
+      }
+    }
+  }
+}

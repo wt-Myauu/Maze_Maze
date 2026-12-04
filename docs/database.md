@@ -1,0 +1,401 @@
+# 마제마제 데이터베이스 설계
+
+마제마제는 데이터를 두 곳에 나눠 저장합니다.
+
+| 저장소 | 위치 | 저장하는 데이터 | 나눈 기준 |
+|---|---|---|---|
+| **Firebase** (온라인) | Google 서버 | 회원, 조합 게시글, 평가, 제품, 발견 매장 제보, 단종·품절 신고, 사진 | 다른 사용자도 봐야 하는 데이터 |
+| **SQLite** (로컬) | 휴대폰 안 `maze_local.db` | 저장한 조합, 최근 검색어 | 이 휴대폰 사용자만 쓰는 데이터 |
+
+- **Firebase**를 쓰는 이유: 별도 서버 없이 로그인, 데이터, 사진 저장을 모두 처리할 수 있어서 혼자 개발하기에 알맞습니다.
+- **SQLite**를 쓰는 이유: 저장한 조합과 최근 검색어는 다른 사람에게 보일 필요가 없습니다. 기기에 두면 인터넷이 없는 여행지에서도 바로 열 수 있습니다.
+
+---
+
+## 1. 전체 구조
+
+```mermaid
+flowchart LR
+    App["마제마제 앱"]
+
+    subgraph Online["Firebase (온라인)"]
+        Auth["Authentication<br/>이메일 로그인"]
+        Store["Cloud Firestore<br/>게시글 · 평가 · 제품"]
+        Storage["Storage<br/>사진 파일"]
+    end
+
+    subgraph Local["SQLite (휴대폰)"]
+        Saved["saved_combos<br/>저장한 조합"]
+        Recent["recent_searches<br/>최근 검색어"]
+    end
+
+    App --> Auth
+    App --> Store
+    App --> Storage
+    App --> Saved
+    App --> Recent
+    Saved -.->|combo_id| Store
+    Saved -.->|uid| Auth
+```
+
+- 두 저장소는 **id로만 연결**됩니다.
+- `saved_combos.uid`는 Firebase Authentication의 사용자 id입니다.
+- `saved_combos.combo_id`는 Firestore `combos` 문서의 id입니다.
+
+---
+
+## 2. Firebase (온라인)
+
+### 2-1. Authentication
+
+| 항목 | 내용 |
+|---|---|
+| 로그인 방법 | 이메일 / 비밀번호 (소셜 로그인은 사용하지 않음) |
+| 사용자 구분 키 | `uid`: Firebase가 만들어 주는 고유 id. Firestore `users` 문서 id로 그대로 사용 |
+| 닉네임 | 계정의 `displayName`과 Firestore `users/{uid}.nickname`에 함께 저장 |
+| 비밀번호 재설정 | `sendPasswordResetEmail`로 재설정 메일 발송 |
+
+### 2-2. Firestore 컬렉션 구조
+
+```text
+users/{uid}                        회원 정보
+combos/{comboId}                   조합 게시글
+  └ ratings/{uid}                  평가 (한 사람이 한 조합에 하나)
+products/{productId}               제품 (다른 사용자가 올린 제품을 다시 고를 수 있음)
+  ├ foundStores/{자동 id}           발견 매장 제보
+  └ reports/{uid}                  단종 · 품절 신고 (한 사람이 한 제품에 하나)
+```
+
+### 2-3. 관계도
+
+```mermaid
+erDiagram
+    users ||--o{ combos : "작성"
+    combos ||--o{ ratings : "평가 받음"
+    users ||--o{ ratings : "평가"
+    combos }o--o{ products : "재료로 사용"
+    products ||--o{ foundStores : "발견 제보"
+    products ||--o{ reports : "단종·품절 신고"
+    users ||--o{ foundStores : "제보"
+    users ||--o{ reports : "신고"
+
+    users {
+        string uid PK "Auth uid = 문서 id"
+        string nickname "2~10자"
+        string email
+        string language "ko / ja"
+        timestamp createdAt
+    }
+    combos {
+        string comboId PK "자동 id"
+        string authorUid FK
+        string authorNickname
+        string title
+        string mainPhotoUrl "Storage 주소"
+        array products "제품 목록"
+        array steps "조리 순서"
+        array tags "최대 3개"
+        number ratingAvg
+        number ratingCount
+        number saveCount
+        timestamp createdAt
+    }
+    ratings {
+        string uid PK "평가한 사람 = 문서 id"
+        number score "1~5"
+        string comment
+        string nickname
+        timestamp createdAt
+    }
+    products {
+        string productId PK "자동 id"
+        string name "한국어 이름"
+        string nameJp "일본어 이름"
+        string photoUrl "Storage 주소"
+        string storeType "판매처 종류"
+        string createdBy FK
+        number reportCount
+        timestamp lastSeenAt
+        timestamp createdAt
+    }
+    foundStores {
+        string id PK "자동 id"
+        string uid FK
+        string storeType
+        string branch "지점명"
+        timestamp createdAt
+    }
+    reports {
+        string uid PK "신고한 사람 = 문서 id"
+        string type "discontinued / soldout"
+        string memo "100자 이내"
+        timestamp createdAt
+    }
+```
+
+### 2-4. 컬렉션별 필드
+
+#### `users/{uid}` 회원
+
+| 필드 | 타입 | 설명 |
+|---|---|---|
+| `nickname` | string | 닉네임 (2~10자). 조합과 평가에 함께 표시 |
+| `email` | string | 가입 이메일 |
+| `language` | string | 설정 > 언어 (`ko` / `ja`) |
+| `createdAt` | timestamp | 가입 시각 (서버 시간) |
+
+#### `combos/{comboId}` 조합 게시글
+
+| 필드 | 타입 | 설명 |
+|---|---|---|
+| `authorUid` | string | 작성자 uid → `users` |
+| `authorNickname` | string | 작성자 닉네임 (목록에서 바로 보여 주려고 복사해 둠) |
+| `title` | string | 조합 이름 |
+| `mainPhotoUrl` | string | 대표 사진 (Storage 주소) |
+| `products` | array | 필요한 제품 목록. 원소: `{ productId, name, photoUrl, storeType, branch, boughtAt }` |
+| `steps` | array | 조리 순서. 원소: `{ order, text, photoUrl }` |
+| `tags` | array\<string\> | 맛·상황 태그, 최대 3개 (예: `매콤`, `한국맛 그리울 때`) |
+| `ratingAvg` | number | 평균 별점 |
+| `ratingCount` | number | 평가 수 |
+| `saveCount` | number | 저장 수 (홈 인기순 정렬에 사용) |
+| `createdAt` | timestamp | 등록 시각 |
+
+- `products`, `steps`, `tags`는 조합을 열 때 항상 함께 필요한 정보입니다. 그래서 하위 컬렉션으로 나누지 않고 배열로 문서 안에 넣었습니다. 문서 하나만 읽으면 상세 화면을 그릴 수 있습니다.
+- `ratingAvg`, `ratingCount`, `saveCount`는 평가와 저장을 할 때마다 갱신합니다. 목록 화면에서 평가 문서를 일일이 세지 않으려고 미리 계산해 둔 값입니다.
+
+#### `combos/{comboId}/ratings/{uid}` 평가
+
+| 필드 | 타입 | 설명 |
+|---|---|---|
+| `score` | number | 별점 1~5 |
+| `comment` | string | 한 줄 평 |
+| `nickname` | string | 평가한 사람 닉네임 (복사본) |
+| `createdAt` | timestamp | 평가 시각 |
+
+문서 id를 평가한 사람의 uid로 정했습니다. 같은 사람이 같은 조합에 다시 평가하면 새 문서가 생기지 않고 기존 평가가 고쳐집니다.
+
+#### `products/{productId}` 제품
+
+| 필드 | 타입 | 설명 |
+|---|---|---|
+| `name` | string | 제품 이름 (한국어) |
+| `nameJp` | string | 제품 이름 (일본어, 매장에서 찾을 때 사용) |
+| `photoUrl` | string | 제품 사진 (Storage 주소) |
+| `storeType` | string | 판매처 종류: 편의점 · 돈키호테 · 슈퍼 · 백화점 · 기타 |
+| `createdBy` | string | 처음 올린 사람 uid |
+| `reportCount` | number | 단종·품절 신고 수. 3 이상이면 '품절 많음' 표시 |
+| `lastSeenAt` | timestamp | 마지막으로 매장에서 발견된 시각 |
+| `createdAt` | timestamp | 등록 시각 |
+
+정해진 일본 식품 전체 목록은 구할 수 없어서, 사용자가 직접 제품을 올립니다. 대신 다른 사용자가 이미 올린 제품을 검색해서 다시 고를 수 있게 했습니다(제품 추가 화면).
+
+#### `products/{productId}/foundStores/{자동 id}` 발견 매장 제보
+
+| 필드 | 타입 | 설명 |
+|---|---|---|
+| `uid` | string | 제보한 사람 |
+| `storeType` | string | 매장 종류 |
+| `branch` | string | 지점명 (선택) |
+| `createdAt` | timestamp | 제보 시각 |
+
+제보가 들어오면 제품의 `reportCount`를 0으로, `lastSeenAt`을 지금 시각으로 바꿉니다. 그러면 품절·단종 표시가 사라집니다.
+
+#### `products/{productId}/reports/{uid}` 단종·품절 신고
+
+| 필드 | 타입 | 설명 |
+|---|---|---|
+| `type` | string | `discontinued`(단종된 것 같아요) / `soldout`(품절 같아요) |
+| `memo` | string | 덧붙일 설명 (선택, 100자 이내) |
+| `createdAt` | timestamp | 신고 시각 |
+
+문서 id가 신고한 사람의 uid라서 계정당 한 번만 신고할 수 있습니다.
+
+### 2-5. Storage (사진 파일)
+
+| 경로 | 내용 |
+|---|---|
+| `combos/{comboId}/main.jpg` | 조합 대표 사진 |
+| `combos/{comboId}/steps/{순서}.jpg` | 조리 순서 사진 |
+| `products/{productId}.jpg` | 제품 사진 |
+
+Firestore에는 사진 파일 대신 이 경로의 다운로드 주소(`...Url`)만 저장합니다.
+
+### 2-6. 보안 규칙 요약
+
+전체 규칙은 프로젝트 맨 위의 [`firestore.rules`](../firestore.rules)에 있습니다. Firebase 콘솔 > Firestore Database > 규칙 탭에 붙여 넣어 사용합니다.
+
+| 경로 | 읽기 | 쓰기 |
+|---|---|---|
+| `users/{uid}` | 로그인한 사용자 | 본인만 |
+| `combos/{comboId}` | 누구나 (로그인 없이 둘러보기) | 작성자만 수정·삭제. 다른 사용자는 `ratingAvg`, `ratingCount`, `saveCount` 숫자만 변경 가능 |
+| `combos/.../ratings/{uid}` | 누구나 | 본인 평가만 |
+| `products/{productId}` | 누구나 | 로그인하면 추가. 수정은 `reportCount`, `lastSeenAt`만 |
+| `products/.../foundStores` | 누구나 | 로그인하면 추가 |
+| `products/.../reports/{uid}` | 로그인한 사용자 | 본인 신고만 |
+
+---
+
+## 3. SQLite (로컬)
+
+### 3-1. 관계도
+
+```mermaid
+erDiagram
+    saved_combos }o..|| combos_Firestore : "combo_id로 참조"
+    saved_combos }o..|| users_Auth : "uid로 구분"
+
+    saved_combos {
+        INTEGER _id PK "자동 증가"
+        TEXT uid "저장한 사람"
+        TEXT combo_id "UNIQUE(uid, combo_id)"
+        TEXT title "목록용 복사본"
+        TEXT info "제품 수 · 매장"
+        TEXT tags "쉼표로 구분"
+        TEXT photo_url
+        REAL rating_avg
+        INTEGER rating_count
+        INTEGER saved_at "밀리초"
+    }
+    recent_searches {
+        INTEGER _id PK "자동 증가"
+        TEXT keyword "UNIQUE"
+        INTEGER searched_at "밀리초"
+    }
+    combos_Firestore {
+        string comboId PK
+    }
+    users_Auth {
+        string uid PK
+    }
+```
+
+점선은 SQLite 밖(Firebase)에 있는 데이터를 id로 가리킨다는 뜻입니다. SQLite가 외래 키로 검사하지는 않습니다.
+
+### 3-2. 테이블 만들기 (SQL)
+
+`LocalDb.onCreate()`에서 앱을 처음 실행할 때 한 번 만듭니다. 데이터베이스 파일 이름은 `maze_local.db`, 버전은 1입니다.
+
+```sql
+CREATE TABLE saved_combos (
+    _id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    uid          TEXT NOT NULL,        -- 저장한 사람 (Firebase Auth uid)
+    combo_id     TEXT NOT NULL,        -- Firestore combos 문서 id
+    title        TEXT NOT NULL,
+    info         TEXT,                 -- "제품 3개 · 편의점"
+    tags         TEXT,                 -- "매콤,한국맛 그리울 때"
+    photo_url    TEXT,
+    rating_avg   REAL DEFAULT 0,
+    rating_count INTEGER DEFAULT 0,
+    saved_at     INTEGER NOT NULL,     -- System.currentTimeMillis()
+    UNIQUE (uid, combo_id)             -- 같은 사람이 같은 조합을 두 번 저장할 수 없음
+);
+
+CREATE TABLE recent_searches (
+    _id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    keyword      TEXT NOT NULL UNIQUE, -- 같은 검색어는 한 줄만
+    searched_at  INTEGER NOT NULL
+);
+```
+
+### 3-3. 테이블 설명
+
+#### `saved_combos` 저장한 조합
+
+| 칸 | 설명 |
+|---|---|
+| `uid` | 한 휴대폰에서 여러 계정이 로그인할 수 있어서, 누가 저장했는지 구분 |
+| `combo_id` | 조합 상세를 열 때 Firestore에서 원본을 찾는 열쇠 |
+| `title` ~ `rating_count` | 카드에 보이는 글자를 복사해 둔 것. 인터넷 없이도 목록을 바로 그림 |
+| `saved_at` | 최근에 저장한 순서로 정렬 |
+
+- 저장할 때는 `INSERT ... ON CONFLICT REPLACE`, 취소할 때는 `DELETE`를 씁니다.
+- 저장·취소할 때 Firestore `combos/{comboId}.saveCount`도 1씩 늘리거나 줄여서, 인기순에 반영합니다.
+
+#### `recent_searches` 최근 검색어
+
+| 칸 | 설명 |
+|---|---|
+| `keyword` | 검색어. 같은 단어를 다시 검색하면 새 줄 대신 `searched_at`만 새로 바뀜 |
+| `searched_at` | 최근 검색 순서로 정렬 |
+
+검색어를 넣을 때마다 최근 10개만 남기고 나머지는 지웁니다.
+
+```sql
+DELETE FROM recent_searches
+WHERE _id NOT IN (SELECT _id FROM recent_searches ORDER BY searched_at DESC LIMIT 10);
+```
+
+최근 검색어는 로그인하지 않아도 쓸 수 있어서 `uid` 칸이 없습니다(휴대폰 단위).
+
+### 3-4. 로컬 저장의 한계
+
+- 앱을 지우거나 휴대폰을 바꾸면 저장한 조합과 최근 검색어가 사라집니다.
+- 원본 조합이 수정되거나 삭제되어도 `saved_combos`의 복사본은 그대로입니다. 상세 화면을 열 때 Firestore 원본으로 다시 확인해야 합니다.
+
+---
+
+## 4. 주요 데이터 흐름
+
+### 회원가입
+1. 입력 확인: 닉네임 2~10자, 이메일 형식, 비밀번호는 영문과 숫자를 포함해 8자 이상, 비밀번호 확인 일치
+2. Authentication `createUserWithEmailAndPassword` → 계정 생성과 동시에 로그인
+3. Firestore `users/{uid}`에 `nickname`, `email`, `language`, `createdAt` 저장
+4. 계정 `displayName`에 닉네임 저장 → 홈으로 이동
+
+### 로그인 · 로그아웃
+- 로그인: `signInWithEmailAndPassword`. 로그인 상태는 Firebase가 기억하므로 앱을 다시 켜도 유지됩니다.
+- 로그아웃: `signOut`
+
+### 조합 저장
+```mermaid
+sequenceDiagram
+    participant U as 사용자
+    participant A as 앱
+    participant L as SQLite saved_combos
+    participant F as Firestore combos
+    U->>A: 책갈피 누르기
+    A->>A: 로그인 확인 (안 했으면 로그인 안내)
+    A->>L: 저장 여부 확인 (uid, combo_id)
+    alt 저장 안 된 조합
+        A->>L: INSERT (카드 글자 복사본)
+        A->>F: saveCount + 1
+    else 이미 저장한 조합
+        A->>L: DELETE
+        A->>F: saveCount - 1
+    end
+    A->>U: 책갈피 모양 변경 + 토스트
+```
+
+### 검색
+1. 검색창에서 검색 키를 누르면 → `recent_searches`에 검색어 추가 (10개 유지)
+2. 검색 결과 화면으로 이동
+3. 검색 화면에 다시 들어오면 → `recent_searches`를 읽어 칩으로 표시. 칩의 ×는 한 개 삭제, '전체 삭제'는 모두 삭제
+
+---
+
+## 5. 코드 위치
+
+| 파일 | 역할 |
+|---|---|
+| `AppState.java` | Firebase Authentication 현재 사용자 (로그인 여부, 닉네임, 이메일, 로그아웃), 오류 메시지 |
+| `Db.java` | Firestore 컬렉션 이름, `users` 문서 만들기, `saveCount` 변경 |
+| `LocalDb.java` | SQLite (`SQLiteOpenHelper`): 두 테이블 만들기, 저장한 조합·최근 검색어 읽기/쓰기 |
+| `SavedCombo.java` | `saved_combos` 한 줄을 담는 클래스 |
+| `firestore.rules` | Firestore 보안 규칙 |
+| `SignupActivity`, `LoginActivity`, `FindPasswordActivity`, `SettingsActivity` | 회원가입, 로그인, 비밀번호 재설정, 닉네임·언어 변경, 탈퇴 |
+| `Ui.java` (`toggleSave`), `ComboDetailActivity`, `MySavedFragment` | 조합 저장·취소, 저장한 조합 목록 |
+| `SearchFragment`, `SearchResultFragment` | 최근 검색어 |
+
+---
+
+## 6. 구현 현황
+
+| 데이터 | 상태 |
+|---|---|
+| Authentication (가입 · 로그인 · 로그아웃 · 비밀번호 재설정 · 탈퇴) | 구현 |
+| `users` (가입 시 저장, 닉네임 · 언어 변경) | 구현 |
+| SQLite `saved_combos` (저장 · 취소 · 마이 > 저장한 조합 목록) | 구현 |
+| SQLite `recent_searches` (추가 · 한 개 삭제 · 전체 삭제) | 구현 |
+| `combos`, `ratings`, `products`, `foundStores`, `reports`, Storage | 설계 완료, 화면 연결 예정 |
+
+`combos`가 아직 Firestore에 없어서, 지금 화면의 조합 카드는 레이아웃에 적어 둔 예시입니다. 예시 카드를 저장하면 `combo_id`가 `demo:조합 이름`으로 들어가고, 이때는 Firestore `saveCount`를 바꾸지 않습니다. 조합 등록을 Firestore와 연결하면 실제 문서 id가 들어갑니다.

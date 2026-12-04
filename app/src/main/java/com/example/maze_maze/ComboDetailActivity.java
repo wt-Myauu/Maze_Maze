@@ -19,7 +19,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
  *
  * 버튼 → 이동
  * - ‹ 뒤로                → 이 화면 닫기
- * - 책갈피(저장)           → 로그인했으면 저장 / 해제, 아니면 로그인 안내
+ * - 책갈피(저장)           → 로그인했으면 SQLite 에 저장 / 해제, 아니면 로그인 안내
  * - 대표 사진 누르기        → 다음 사진 (ViewFlipper, 수업 6장)
  * - 필요한 제품 한 줄       → 제품 정보 · 발견 매장 (ProductInfoActivity)
  * - 평가 모두 보기          → (준비 중)
@@ -39,13 +39,21 @@ public class ComboDetailActivity extends AppCompatActivity {
 
         findViewById(R.id.btn_detail_back).setOnClickListener(v -> finish());
 
+        // 카드에서 넘겨받은 조합 (없으면 화면에 적힌 이름으로 예시 조합을 만듦)
+        SavedCombo combo = getIntent().getSerializableExtra(Ui.EXTRA_COMBO, SavedCombo.class);
+        TextView name = findViewById(R.id.tv_detail_name);
+        if (combo != null) {
+            name.setText(combo.title);
+        } else {
+            String title = name.getText().toString();
+            combo = new SavedCombo(SavedCombo.DEMO_PREFIX + title, title);
+        }
+        final SavedCombo current = combo;
+
+        // 책갈피: 저장 여부는 SQLite saved_combos 에서 확인
         ImageButton save = findViewById(R.id.btn_detail_save);
-        save.setOnClickListener(v -> Ui.requireLogin(this, () -> {
-            boolean nowSaved = !save.isSelected();
-            save.setSelected(nowSaved);
-            save.setImageResource(nowSaved ? R.drawable.ic_bookmark : R.drawable.ic_bookmark_border);
-            Ui.toast(this, nowSaved ? "저장한 조합에 담았어요" : "저장을 취소했어요");
-        }));
+        Ui.showSaved(save, Ui.isSaved(this, current.comboId));
+        save.setOnClickListener(v -> Ui.toggleSave(this, current, save, null));
 
         // 대표 사진: 누를 때마다 다음 사진, 오른쪽 아래 '1 / 3' 도 같이 바뀜
         ViewFlipper flipper = findViewById(R.id.flipper_combo_photos);

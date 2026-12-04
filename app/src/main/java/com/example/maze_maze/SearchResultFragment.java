@@ -58,9 +58,14 @@ public class SearchResultFragment extends Fragment {
         search.setText(keyword);
         search.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                // 지금 결과 화면을 빼고, 새 검색어로 결과 화면을 다시 엶
+                // 지금 결과 화면을 빼고, 새 검색어로 결과 화면을 다시 엶 (최근 검색어에도 남김)
+                String newKeyword = search.getText().toString().trim();
+                if (newKeyword.isEmpty()) {
+                    return true;
+                }
+                LocalDb.get(requireContext()).addRecentSearch(newKeyword);
                 getParentFragmentManager().popBackStack();
-                main.openSearchResult(search.getText().toString().trim());
+                main.openSearchResult(newKeyword);
                 return true;
             }
             return false;
@@ -81,10 +86,16 @@ public class SearchResultFragment extends Fragment {
         TextView sort = view.findViewById(R.id.btn_result_sort);
         sort.setOnClickListener(v -> Ui.showSortMenu(v, sort));
 
-        Ui.bindComboCards(requireActivity(), view);
 
         view.findViewById(R.id.btn_empty_register).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), ComboRegisterActivity.class)));
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        // 상세 화면에서 저장 · 취소하고 돌아와도 책갈피 모양이 맞도록 여기서 연결
+        Ui.bindComboCards(requireActivity(), requireView());
     }
 
     private boolean hasResult(String keyword) {
