@@ -54,10 +54,10 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
+                android:fontFamily="@font/jua_regular"
                 android:text="@string/app_name"
                 android:textColor="@color/primary"
-                android:textSize="20sp"
-                android:textStyle="bold" />
+                android:textSize="20sp" />
 
             <!--
                 오른쪽 위 [로그인] 버튼 → 로그인 화면(activity_login)으로 이동

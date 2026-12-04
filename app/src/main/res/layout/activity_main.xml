@@ -52,6 +52,8 @@
         android:background="@color/white"
         app:itemIconSize="22dp"
         app:itemIconTint="@color/selector_nav"
+        app:itemTextAppearanceActive="@style/MazeNavLabel"
+        app:itemTextAppearanceInactive="@style/MazeNavLabel"
         app:itemTextColor="@color/selector_nav"
         app:labelVisibilityMode="labeled"
         app:menu="@menu/menu_bottom" />
