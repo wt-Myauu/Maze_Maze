@@ -9,6 +9,7 @@ import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.QuerySnapshot;
+import com.google.firebase.firestore.WriteBatch;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -140,6 +141,75 @@ public final class Db {
         List<String> tags = (List<String>) doc.get("tags");
         combo.tags = tags == null ? "" : String.join(",", tags);
         return combo;
+    }
+
+    // =====================================================================
+    // products : 제품 (사용자가 올린 제품을 다른 사용자가 검색해서 다시 고를 수 있음)
+    // =====================================================================
+
+    /** 이름이 keyword 로 시작하는 제품 (최대 20개). '\uf8ff' 는 아주 큰 글자라서 "keyword..." 범위를 만듦 */
+    public static Task<QuerySnapshot> searchProducts(String keyword) {
+        return store().collection(PRODUCTS)
+                .whereGreaterThanOrEqualTo("name", keyword)
+                .whereLessThanOrEqualTo("name", keyword + "\uf8ff")
+                .orderBy("name")
+                .limit(20)
+                .get();
+    }
+
+    /** products 문서 → 조합에 넣을 제품 모양 (combos.products 배열의 원소) */
+    public static Map<String, Object> productOf(DocumentSnapshot doc) {
+        Map<String, Object> p = new HashMap<>();
+        p.put("productId", doc.getId());
+        p.put("name", doc.getString("name"));
+        p.put("nameJp", doc.getString("nameJp"));
+        p.put("photoUrl", doc.getString("photoUrl"));
+        p.put("storeType", doc.getString("storeType"));
+        p.put("storeName", doc.getString("storeName"));
+        return p;
+    }
+
+    /**
+     * 새 제품 등록: products/{id} 와 첫 발견 매장 products/{id}/foundStores/{자동 id} 를 한 번에 저장 (WriteBatch)
+     * 성공하면 조합에 넣을 제품 모양(Map)을 돌려줌
+     */
+    public static Task<Map<String, Object>> createProduct(DocumentReference doc, String name, String nameJp,
+                                                          String photoUrl, String storeType, String storeName) {
+        String uid = AppState.user().getUid();
+
+        Map<String, Object> product = new HashMap<>();
+        product.put("name", name);
+        product.put("nameJp", nameJp);
+        product.put("photoUrl", photoUrl);
+        product.put("storeType", storeType);
+        product.put("storeName", storeName);
+        product.put("createdBy", uid);
+        product.put("reportCount", 0);
+        product.put("lastSeenAt", FieldValue.serverTimestamp());
+        product.put("createdAt", FieldValue.serverTimestamp());
+
+        Map<String, Object> found = new HashMap<>();
+        found.put("uid", uid);
+        found.put("storeType", storeType);
+        found.put("branch", storeName);
+        found.put("createdAt", FieldValue.serverTimestamp());
+
+        WriteBatch batch = store().batch();
+        batch.set(doc, product);
+        batch.set(doc.collection(FOUND_STORES).document(), found);
+        return batch.commit().continueWith(task -> {
+            if (!task.isSuccessful()) {
+                throw task.getException();
+            }
+            Map<String, Object> result = new HashMap<>();
+            result.put("productId", doc.getId());
+            result.put("name", name);
+            result.put("nameJp", nameJp);
+            result.put("photoUrl", photoUrl);
+            result.put("storeType", storeType);
+            result.put("storeName", storeName);
+            return result;
+        });
     }
 
     // =====================================================================

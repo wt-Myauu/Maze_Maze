@@ -136,21 +136,31 @@
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <LinearLayout
+                    <!-- 제품 사진 칸: 누르면 카메라 / 갤러리, 고르면 iv_new_product_photo 에 미리보기 -->
+                    <FrameLayout
                         android:id="@+id/btn_new_product_photo"
                         android:layout_width="64dp"
                         android:layout_height="64dp"
                         android:background="@drawable/bg_photo_add"
                         android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center">
+                        android:focusable="true">
 
                         <ImageView
+                            android:id="@+id/iv_new_product_camera"
                             android:layout_width="24dp"
                             android:layout_height="24dp"
+                            android:layout_gravity="center"
                             android:contentDescription="제품 사진 추가"
                             android:src="@drawable/ic_camera" />
-                    </LinearLayout>
+
+                        <ImageView
+                            android:id="@+id/iv_new_product_photo"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="제품 사진"
+                            android:scaleType="centerCrop"
+                            android:visibility="gone" />
+                    </FrameLayout>
 
                     <TextView
                         style="@style/MazeCaption"

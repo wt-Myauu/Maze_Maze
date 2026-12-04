@@ -247,12 +247,17 @@ erDiagram
 | `nameJp` | string | 제품 이름 (일본어, 매장에서 찾을 때 사용) |
 | `photoUrl` | string | 제품 사진 (Storage 주소) |
 | `storeType` | string | 판매처 종류: 편의점 · 돈키호테 · 슈퍼 · 백화점 · 기타 |
+| `storeName` | string | 처음 올린 사람이 산 매장 지점명 (선택) |
 | `createdBy` | string | 처음 올린 사람 uid |
 | `reportCount` | number | 단종·품절 신고 수. 3 이상이면 '품절 많음' 표시 |
 | `lastSeenAt` | timestamp | 마지막으로 매장에서 발견된 시각 |
 | `createdAt` | timestamp | 등록 시각 |
 
 정해진 일본 식품 전체 목록은 구할 수 없어서, 사용자가 직접 제품을 올립니다. 대신 다른 사용자가 이미 올린 제품을 검색해서 다시 고를 수 있게 했습니다(제품 추가 화면).
+
+- **새 제품 등록:** 사진을 Storage `products/{productId}.jpg`에 올린 뒤, `products/{productId}` 문서와 첫 발견 매장 `foundStores` 문서를 **WriteBatch** 하나로 함께 저장합니다(둘 다 되거나 둘 다 안 됨).
+- **검색:** 이름이 검색어로 시작하는 제품을 찾습니다. `name >= 검색어` 이고 `name <= 검색어 + '\uf8ff'`인 범위로 조회하며, 최대 20개입니다.
+- 조합에는 제품 문서를 따로 읽지 않아도 되도록 `combos.products` 배열에 `productId`와 이름 · 사진 · 매장을 복사해 둡니다.
 
 #### `products/{productId}/foundStores/{자동 id}` 발견 매장 제보
 
@@ -503,7 +508,8 @@ sequenceDiagram
 | Storage 대표 사진 (예시 조합 5개) | 구현 |
 | `combos` 쓰기 (조합 등록 · 수정: 대표 사진 5장, 순서 사진, 제품, 태그) | 구현 |
 | `ratings` + `myRatings` (평가하기 · 다시 평가, 상세 평가 목록 · 모두 보기, 마이 > 내 평가) | 구현 |
-| `products`, `foundStores`, `reports` | 설계 완료, 화면 연결 예정 (제품은 지금 조합 문서 안 `products` 배열에만 저장) |
+| `products` + `foundStores` (제품 추가 화면: 새 제품 등록 · 사진, 다른 사용자가 올린 제품 검색) | 구현 |
+| `reports`, 제품 정보 화면의 발견 매장 목록 · 제보 | 설계 완료, 화면 연결 예정 |
 
 **예시 조합 5개 (시연용, 임시 기능)**
 
