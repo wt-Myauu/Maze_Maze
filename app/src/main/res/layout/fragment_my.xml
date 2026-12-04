@@ -27,33 +27,6 @@
     android:orientation="vertical">
 
     <!-- ===================== 맨 위: 제목 '마이' + ⋮ 버튼 ===================== -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="16dp"
-        android:paddingEnd="8dp">
-
-        <TextView
-            style="@style/MazeTitle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/nav_my"
-            android:textSize="22sp" />
-
-        <!--
-            ⋮ 더 보기 → 옵션 메뉴(menu_my_option: 설정 / 로그아웃)
-            - 로그인 후에만 보임 (처음엔 숨김)
-        -->
-        <ImageButton
-            android:id="@+id/btn_my_more"
-            style="@style/MazeIconButton"
-            android:contentDescription="더 보기"
-            android:src="@drawable/ic_more_vert"
-            android:visibility="gone" />
-    </LinearLayout>
 
     <!-- ===================== A. 로그인 전 모습 (⑭) ===================== -->
     <LinearLayout

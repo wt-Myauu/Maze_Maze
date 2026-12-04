@@ -46,15 +46,20 @@
             <ImageView
                 android:layout_width="28dp"
                 android:layout_height="28dp"
+                android:layout_marginBottom="4dp"
                 android:contentDescription="마제마제 로고"
                 android:src="@drawable/ic_logo" />
 
-            <!-- 앱 이름 (남은 가로 공간을 차지해서 로그인 버튼을 오른쪽 끝으로 밀어냄) -->
+            <!--
+                앱 이름 (남은 가로 공간을 차지해서 로그인 버튼을 오른쪽 끝으로 밀어냄)
+                - translationY="-2dp" : 다른 배치는 그대로 두고 글자만 2dp 위로 올림
+            -->
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
+                android:translationY="-2dp"
                 android:fontFamily="@font/jua_regular"
                 app:fontFamily="@font/jua_regular"
                 android:includeFontPadding="true"
@@ -72,7 +77,9 @@
                 android:text="@string/btn_login"
                 android:textColor="@color/primary"
                 android:background="@drawable/bg_pill_outline_primary"
+                android:layout_marginBottom="4dp"
                 android:layout_height="32dp" />
+
         </LinearLayout>
 
         <!-- ===================== ② 검색창 ===================== -->
@@ -102,6 +109,8 @@
             로그인하지 않았을 때만 보이는 안내 상자
             - 제목 · 설명에 includeFontPadding="false" (글꼴 여백 없앰), 두 줄 사이 4dp
             - 아이콘 → 글자 12dp, 글자 → [로그인] 버튼 10dp
+            - 설명은 끝 글자 '요'만 다음 줄로 넘어가 잘려 보이지 않도록
+              뜻이 끊기는 자리('조합을' 뒤)에서 직접 줄을 바꿈 (\n)
         -->
         <LinearLayout
             android:id="@+id/layout_saved_logged_out"
@@ -145,7 +154,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:includeFontPadding="false"
-                    android:text="로그인하면 마음에 든 조합을 모아 볼 수 있어요" />
+                    android:lineSpacingExtra="2dp"
+                    android:text="로그인하면 마음에 든 조합을\n모아 볼 수 있어요" />
             </LinearLayout>
 
             <!-- 작은 분홍 [로그인] 버튼 → 로그인 화면으로 이동 -->
