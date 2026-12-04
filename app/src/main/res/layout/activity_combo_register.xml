@@ -97,6 +97,8 @@
                         style="@style/MazeCaption"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:includeFontPadding="false"
                         android:text="0 / 5" />
                 </LinearLayout>
 
@@ -162,6 +164,8 @@
             </LinearLayout>
 
             <!-- 추가한 제품 목록 (예시 2개). [제품 추가]로 하나씩 늘어남 -->
+
+            <!-- + 제품 추가 → 제품 추가 화면(activity_add_product) -->
             <LinearLayout
                 android:id="@+id/list_register_products"
                 android:layout_width="match_parent"
@@ -169,10 +173,10 @@
                 android:orientation="vertical">
 
                 <include layout="@layout/item_register_product" />
+
                 <include layout="@layout/item_register_product" />
             </LinearLayout>
 
-            <!-- + 제품 추가 → 제품 추가 화면(activity_add_product) -->
             <Button
                 android:id="@+id/btn_add_product"
                 style="@style/MazeButtonOutline"
