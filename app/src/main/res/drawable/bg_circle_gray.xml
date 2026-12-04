@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [회분홍 동그라미] '검색 결과 없음' 아이콘 뒤 동그란 배경 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/photo_placeholder" />
+</shape>

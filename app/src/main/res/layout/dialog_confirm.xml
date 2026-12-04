@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ┌──────────────────────────────────────────────┐
+    │ [dialog_confirm.xml]  "정말 할까요?" 확인 대화상자    │
+    │  이 조합을 삭제할까요?                           │
+    │  이 조합에 달린 평가와 저장도 함께 사라지고,          │
+    │  되돌릴 수 없어요.                              │
+    │       [ 취소 ]      [ 삭제 ]                    │
+    └──────────────────────────────────────────────┘
+    - 한 파일을 세 군데에서 글자만 바꿔 재사용합니다. (와이어프레임 ⑤, ⑧ 및 회원 탈퇴 메모)
+      · 조합 삭제 : '이 조합을 삭제할까요?'  / 버튼 '삭제'
+      · 로그아웃  : '로그아웃할까요?'        / 버튼 '로그아웃'
+      · 회원 탈퇴 : 같은 모양                / 버튼 '탈퇴하기'
+    - 그래서 제목·설명·확인 버튼에 id 를 붙여 두었습니다.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_dialog"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        android:id="@+id/tv_confirm_title"
+        style="@style/MazeTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="이 조합을 삭제할까요?" />
+
+    <TextView
+        android:id="@+id/tv_confirm_message"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:lineSpacingExtra="2dp"
+        android:text="이 조합에 달린 평가와 저장도 함께 사라지고, 되돌릴 수 없어요."
+        android:textColor="@color/text_sub"
+        android:textSize="13sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btn_confirm_cancel"
+            style="@style/MazeButtonGray"
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:text="@string/btn_cancel" />
+
+        <Button
+            android:id="@+id/btn_confirm_ok"
+            style="@style/MazeButtonPrimary"
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:layout_weight="1"
+            android:text="삭제" />
+    </LinearLayout>
+
+</LinearLayout>

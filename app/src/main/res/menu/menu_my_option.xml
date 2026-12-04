@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    [마이 화면 옵션 메뉴] 오른쪽 위 '⋮' 버튼을 누르면 펼쳐지는 메뉴 (와이어프레임 ⑦)
+    - 6장 강의자료 '옵션 메뉴(XML 이용)' 방식 그대로입니다.
+    - 설정   → activity_settings 화면으로 이동
+    - 로그아웃 → dialog_confirm(로그아웃할까요?) 대화상자 띄우기
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/menu_settings"
+        android:title="설정" />
+    <item
+        android:id="@+id/menu_logout"
+        android:title="로그아웃" />
+</menu>

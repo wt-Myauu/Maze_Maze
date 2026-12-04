@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    [칩 글자색 - 선택 여부에 따라 바뀜]
+    - 선택됨: 초록 글자 / 선택 안 됨: 진회색 글자
+    ※ 글자색 selector 는 drawable 폴더가 아니라 res/color 폴더에 넣어야 합니다.
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true" android:color="@color/green" />
+    <item android:color="@color/text_main" />
+</selector>

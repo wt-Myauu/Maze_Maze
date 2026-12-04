@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ┌──────────────────────────────────────────────┐
+    │ [dialog_nickname.xml]  닉네임 변경 대화상자 (⑩)     │
+    │  닉네임 변경                                    │
+    │  새 닉네임                                      │
+    │  [ 일본편의점너무좋아               ]             │
+    │  2~10자 · 조합과 평가에 함께 표시돼요      6 / 10   │
+    │       [ 취소 ]      [ 변경 ]                    │
+    └──────────────────────────────────────────────┘
+    - 설정 > 닉네임 을 누르면 뜹니다.
+    - 입력이 비었거나 지금 닉네임과 똑같으면 [변경] 버튼을 누를 수 없게(회색) 합니다.
+      → 그래서 [변경] 버튼은 처음에 enabled="false"(비활성) 상태로 두었습니다.
+    - 변경 후 토스트 '닉네임을 바꿨어요'를 보여주고 설정 화면으로 돌아갑니다.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_dialog"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        style="@style/MazeTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="닉네임 변경" />
+
+    <TextView
+        style="@style/MazeLabel"
+        android:text="새 닉네임" />
+
+    <!-- maxLength="10": 10글자까지만 입력 가능 -->
+    <EditText
+        android:id="@+id/et_new_nickname"
+        style="@style/MazeInput"
+        android:hint="새 닉네임 입력"
+        android:inputType="text"
+        android:maxLength="10" />
+
+    <!-- 규칙 안내 ........ 글자 수 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/MazeCaption"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="2~10자 · 조합과 평가에 함께 표시돼요"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/tv_nickname_count"
+            style="@style/MazeCaption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="0 / 10"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btn_nickname_cancel"
+            style="@style/MazeButtonGray"
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:text="@string/btn_cancel" />
+
+        <!-- 처음엔 누를 수 없음(회색). 올바른 새 닉네임이 입력되면 백엔드가 활성화 -->
+        <Button
+            android:id="@+id/btn_nickname_change"
+            style="@style/MazeButtonPrimary"
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:layout_weight="1"
+            android:enabled="false"
+            android:text="변경" />
+    </LinearLayout>
+
+</LinearLayout>

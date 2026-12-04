@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ┌──────────────────────────────────────────────┐
+    │ [dialog_login_required.xml]  로그인 유도 팝업      │
+    │                  (🔒)                         │
+    │            로그인이 필요해요                     │
+    │       조합을 등록하려면 로그인해 주세요              │
+    │      [ 나중에 ]      [ 로그인 ]                  │
+    └──────────────────────────────────────────────┘
+    - 로그인하지 않은 상태로 조합 등록 등에 들어왔을 때 화면 가운데에 뜹니다.
+    - 로그인 → 로그인 화면(activity_login)으로 이동
+    - 저장·평가·신고·제보에서도 쓸 수 있도록, 안내 문구(tv_login_required_message)는 코드에서 바꿀 수 있게 id 를 붙였습니다.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_dialog"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <!-- 동그란 연분홍 배경 위 자물쇠 -->
+    <ImageView
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="@drawable/bg_circle_pink"
+        android:contentDescription="잠금"
+        android:padding="12dp"
+        android:src="@drawable/ic_lock" />
+
+    <TextView
+        style="@style/MazeTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="로그인이 필요해요" />
+
+    <TextView
+        android:id="@+id/tv_login_required_message"
+        style="@style/MazeCaption"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="조합을 등록하려면 로그인해 주세요"
+        android:textSize="13sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:orientation="horizontal">
+
+        <!-- 나중에: 팝업만 닫음 -->
+        <Button
+            android:id="@+id/btn_login_later"
+            style="@style/MazeButtonGray"
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:text="나중에" />
+
+        <Button
+            android:id="@+id/btn_login_now"
+            style="@style/MazeButtonPrimary"
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:layout_weight="1"
+            android:text="@string/btn_login" />
+    </LinearLayout>
+
+</LinearLayout>

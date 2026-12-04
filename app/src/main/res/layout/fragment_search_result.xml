@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ┌──────────────────────────────────────────────┐
+    │ [fragment_search_result.xml]  검색 결과 화면       │
+    │                                              │
+    │  ‹  ( 🔍 컵라면                       ⊗ )       │
+    │                                              │
+    │  [결과 있음]                                   │
+    │   조합 N개              [필터] [인기순 ⌄]        │
+    │   [조합 카드] [조합 카드] ...                     │
+    │                                              │
+    │  [결과 없음]                                   │
+    │        (🔍)                                   │
+    │   '검색어'에 맞는 조합이 없어요                     │
+    │   · 띄어쓰기나 철자를 확인해 보세요 ...              │
+    │   [ + 조합 등록하기 ]                            │
+    └──────────────────────────────────────────────┘
+    - 결과가 있을 때(layout_result)와 없을 때(layout_empty) 두 모습을 모두 넣어 두고,
+      검색 결과 개수에 따라 하나만 보이게 바꿉니다.
+    - [필터] 버튼은 홈 화면과 같은 필터 창(dialog_filter)을 재사용합니다. (와이어프레임: 홈 화면 흐름 B 재사용)
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    android:orientation="vertical">
+
+    <!-- ===================== ① 맨 위: 뒤로가기 + 검색어 + 지우기 ===================== -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="8dp">
+
+        <!-- 뒤로가기 → 검색 메인 화면으로 -->
+        <ImageButton
+            android:id="@+id/btn_result_back"
+            style="@style/MazeIconButton"
+            android:contentDescription="뒤로가기"
+            android:src="@drawable/ic_back" />
+
+        <!-- 검색 막대: 입력칸과 ⊗ 버튼을 같은 흰 상자 안에 나란히 놓기 위해 묶음 -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_search_bar"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="14dp"
+            android:paddingEnd="8dp">
+
+            <!-- 방금 검색한 단어가 들어 있는 입력칸 (다시 고쳐서 검색 가능) -->
+            <EditText
+                android:id="@+id/et_result_search"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@null"
+                android:drawableStart="@drawable/ic_search"
+                android:drawablePadding="8dp"
+                android:drawableTint="@color/text_sub"
+                android:hint="@string/search_hint"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:maxLines="1"
+                android:text="컵라면"
+                android:textColor="@color/text_main"
+                android:textColorHint="@color/text_hint"
+                android:textSize="14sp" />
+
+            <!-- ⊗ 버튼: 입력칸의 글자를 한 번에 지움 -->
+            <ImageButton
+                android:id="@+id/btn_result_clear"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="검색어 지우기"
+                android:src="@drawable/ic_cancel" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- ===================== ② 결과 있음 ===================== -->
+    <LinearLayout
+        android:id="@+id/layout_result"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <!-- 결과 개수 + 필터 + 정렬 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="8dp">
+
+            <!-- '조합 N개' (N 은 백엔드가 실제 개수로 바꿈) -->
+            <TextView
+                android:id="@+id/tv_result_count"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="조합 N개"
+                android:textColor="@color/text_main"
+                android:textSize="13sp" />
+
+            <!-- 필터 → dialog_filter 열기 -->
+            <TextView
+                android:id="@+id/btn_result_filter"
+                style="@style/MazePill"
+                android:layout_marginEnd="6dp"
+                android:drawableStart="@drawable/ic_tune"
+                android:text="필터" />
+
+            <!-- 정렬 → menu_sort -->
+            <TextView
+                android:id="@+id/btn_result_sort"
+                style="@style/MazePill"
+                android:drawableEnd="@drawable/ic_expand_more"
+                android:text="인기순" />
+        </LinearLayout>
+
+        <!-- 결과 카드 목록 (스크롤 가능) -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <!-- 예시 카드 4장. 백엔드에서 검색 결과 개수만큼 채워 넣음 -->
+            <LinearLayout
+                android:id="@+id/list_result_combos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp">
+
+                <include layout="@layout/item_combo_card" />
+                <include layout="@layout/item_combo_card" />
+                <include layout="@layout/item_combo_card" />
+                <include layout="@layout/item_combo_card" />
+            </LinearLayout>
+        </ScrollView>
+    </LinearLayout>
+
+    <!-- ===================== ③ 결과 없음 (처음엔 숨김) ===================== -->
+    <LinearLayout
+        android:id="@+id/layout_empty"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="24dp"
+        android:visibility="gone">
+
+        <!-- 동그란 회색 배경 위 돋보기 아이콘 -->
+        <ImageView
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:background="@drawable/bg_circle_gray"
+            android:contentDescription="검색 결과 없음"
+            android:padding="18dp"
+            android:src="@drawable/ic_search"
+            android:tint="@color/text_sub" />
+
+        <!-- 안내 제목 ('검색어' 자리에 실제 검색어가 들어감) -->
+        <TextView
+            android:id="@+id/tv_empty_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="'검색어'에 맞는 조합이 없어요"
+            android:textColor="@color/text_main"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <!-- 검색 요령 상자 -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_card"
+            android:lineSpacingExtra="4dp"
+            android:padding="14dp"
+            android:text="· 띄어쓰기나 철자를 확인해 보세요\n· 제품명 대신 재료로 검색해 보세요"
+            android:textColor="@color/text_sub"
+            android:textSize="12sp" />
+
+        <TextView
+            style="@style/MazeCaption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            android:text="찾는 조합이 없다면 직접 만들어 보세요" />
+
+        <!-- [+ 조합 등록하기] → 조합 등록 화면 (로그인 안 했으면 로그인 유도 팝업) -->
+        <Button
+            android:id="@+id/btn_empty_register"
+            style="@style/MazeButtonOutline"
+            android:layout_marginTop="10dp"
+            android:text="+  조합 등록하기" />
+
+        <TextView
+            style="@style/MazeCaption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="로그인이 필요해요" />
+    </LinearLayout>
+
+</LinearLayout>

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ┌──────────────────────────────────────────────┐
+    │ [dialog_notification.xml]  알림 받을 항목 (⑫ 체크박스 목록) │
+    │  알림 받을 항목                                  │
+    │  여러 개 고를 수 있어요.                          │
+    │  [☑ 내 조합에 평가가 달렸을 때 ]                   │
+    │  [☑ 내 조합이 저장됐을 때     ]                   │
+    │  [☐ 신고한 제품이 처리됐을 때  ]                   │
+    │       [ 취소 ]      [ 확인 ]                    │
+    └──────────────────────────────────────────────┘
+    - 설정 > 알림 받을 항목 을 누르면 뜹니다.
+    - 체크박스라서 여러 개를 동시에 고를 수 있습니다. (6장 강의자료 체크박스 목록 대화상자와 같은 역할)
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_dialog"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        style="@style/MazeTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="알림 받을 항목" />
+
+    <TextView
+        style="@style/MazeCaption"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="14dp"
+        android:text="여러 개 고를 수 있어요." />
+
+    <!-- checked="true" 두 개는 미리보기 예시(와이어프레임: 2개 선택) -->
+    <CheckBox
+        android:id="@+id/cb_noti_review"
+        style="@style/MazeOptionCard"
+        android:checked="true"
+        android:text="내 조합에 평가가 달렸을 때" />
+
+    <CheckBox
+        android:id="@+id/cb_noti_saved"
+        style="@style/MazeOptionCard"
+        android:checked="true"
+        android:text="내 조합이 저장됐을 때" />
+
+    <CheckBox
+        android:id="@+id/cb_noti_report"
+        style="@style/MazeOptionCard"
+        android:text="신고한 제품이 처리됐을 때" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btn_noti_cancel"
+            style="@style/MazeButtonGray"
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:text="@string/btn_cancel" />
+
+        <Button
+            android:id="@+id/btn_noti_ok"
+            style="@style/MazeButtonPrimary"
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:layout_weight="1"
+            android:text="@string/btn_ok" />
+    </LinearLayout>
+
+</LinearLayout>

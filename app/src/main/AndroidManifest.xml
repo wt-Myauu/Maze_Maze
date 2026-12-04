@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- 인터넷 사용 권한: Firebase 연결, 약관 웹뷰(WebView)에 필요 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.MazeMaze">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name=".LoginActivity" />          <!-- activity_login.xml -->
+        <activity android:name=".SignupActivity" />         <!-- activity_signup.xml -->
+        <activity android:name=".FindPasswordActivity" />   <!-- activity_find_password.xml -->
+
+        <!-- 조합 상세 흐름 (C) -->
+        <activity android:name=".ComboDetailActivity" />    <!-- activity_combo_detail.xml -->
+        <activity android:name=".ProductInfoActivity" />    <!-- activity_product_info.xml -->
+
+        <!-- 조합 등록 흐름 (D) -->
+        <activity android:name=".ComboRegisterActivity" />  <!-- activity_combo_register.xml -->
+        <activity android:name=".AddProductActivity" />     <!-- activity_add_product.xml -->
+
+        <!-- 마이페이지 흐름 -->
+        <activity android:name=".SettingsActivity" />       <!-- activity_settings.xml -->
+        <activity android:name=".WebActivity" />            <!-- activity_web.xml (이용약관·개인정보처리방침) -->
+    </application>
+
+</manifest>

@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ┌──────────────────────────────────────────────┐
+    │ [dialog_rating.xml]  먹어봤어요 · 평가하기 (아래에서 올라오는 창) │
+    │                     ───                      │
+    │  먹어보니 어땠나요?                          ×   │
+    │            ★ ★ ★ ★ ☆                         │
+    │             좋아요 (4점)                        │
+    │  한 줄 평 (선택)                                │
+    │  [ 예: 치즈가 매운맛을 잡아줘서 좋아요     ]       │
+    │  닉네임과 함께 조리 순서 아래에 보여요       0 / 50   │
+    │  계정당 한 번 · 내가 올린 조합에는 평가할 수 없어요     │
+    │  [             평가 등록하기              ]       │
+    └──────────────────────────────────────────────┘
+    - 조합 상세의 [먹어봤어요 · 평가하기]를 누르면 올라옵니다.
+    - 기획서: 별점과 '먹어봤어요' 인증 (1계정당 1게시글, 로그인 필요)
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_bottom_sheet"
+    android:orientation="vertical"
+    android:paddingStart="20dp"
+    android:paddingEnd="20dp"
+    android:paddingBottom="20dp">
+
+    <!-- 손잡이 막대 -->
+    <View
+        android:layout_width="36dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_sheet_handle" />
+
+    <!-- 제목 + 닫기 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/MazeTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="먹어보니 어땠나요?" />
+
+        <ImageButton
+            android:id="@+id/btn_rating_close"
+            style="@style/MazeIconButton"
+            android:contentDescription="닫기"
+            android:src="@drawable/ic_close" />
+    </LinearLayout>
+
+    <!--
+        별점 고르기 (레이팅바, 5장 강의자료)
+        - 손가락으로 별을 눌러 1~5점을 고릅니다.
+        - numStars="5" : 별 5개 / stepSize="1" : 1점 단위 / rating="4" : 처음 보이는 예시 점수
+    -->
+    <RatingBar
+        android:id="@+id/rb_rating"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="12dp"
+        android:numStars="5"
+        android:progressBackgroundTint="@color/divider"
+        android:progressTint="@color/star"
+        android:rating="4"
+        android:stepSize="1" />
+
+    <!-- 고른 점수를 글로 보여줌 (예: 좋아요 (4점)) → 백엔드가 점수에 맞게 바꿈 -->
+    <TextView
+        android:id="@+id/tv_rating_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="4dp"
+        android:text="좋아요 (4점)"
+        android:textColor="@color/primary"
+        android:textSize="13sp" />
+
+    <!-- 한 줄 평 (선택) -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="6dp"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="한 줄 평"
+            android:textColor="@color/text_main"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            style="@style/MazeCaption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:text="(선택)" />
+    </LinearLayout>
+
+    <!-- maxLength="50": 최대 50자 -->
+    <EditText
+        android:id="@+id/et_rating_comment"
+        style="@style/MazeInput"
+        android:hint="예: 치즈가 매운맛을 잡아줘서 좋아요"
+        android:inputType="text"
+        android:maxLength="50" />
+
+    <!-- 안내 ........ 글자 수 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/MazeCaption"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="닉네임과 함께 조리 순서 아래에 보여요"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/tv_rating_count"
+            style="@style/MazeCaption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="0 / 50"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/MazeCaption"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="계정당 한 번 · 내가 올린 조합에는 평가할 수 없어요"
+        android:textSize="11sp" />
+
+    <!-- 평가 등록하기 -->
+    <Button
+        android:id="@+id/btn_rating_submit"
+        style="@style/MazeButtonPrimary"
+        android:layout_marginTop="16dp"
+        android:text="평가 등록하기" />
+
+</LinearLayout>

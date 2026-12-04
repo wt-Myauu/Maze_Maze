@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    [strings.xml] 앱에 쓰이는 "글자(문구) 모음"
+    - 2장 강의자료 실습 2-4처럼, 여러 화면에서 반복해서 쓰는 문구를 여기에 이름 붙여 둡니다.
+    - 화면 파일에서는 @string/이름 으로 꺼내 씁니다.
+    - 한 화면에서만 한 번 쓰는 문구는 읽기 쉽도록 각 화면 파일에 바로 적었습니다.
+-->
+<resources>
+    <!-- 앱 이름 -->
+    <string name="app_name">마제마제</string>
+    <string name="app_name_jp">まぜまぜ</string>
+
+    <!-- 하단 탭 4개 이름 -->
+    <string name="nav_home">홈</string>
+    <string name="nav_search">검색</string>
+    <string name="nav_register">등록</string>
+    <string name="nav_my">마이</string>
+
+    <!-- 검색창 안내 문구 -->
+    <string name="search_hint">제품명, 재료로 조합 검색</string>
+
+    <!-- 맛 태그 5개 (기획서·와이어프레임 기준) -->
+    <string name="taste_spicy">매운맛</string>
+    <string name="taste_sweet">달달한 맛</string>
+    <string name="taste_salty">짭짤한 맛</string>
+    <string name="taste_nutty">고소한 맛</string>
+    <string name="taste_light">덜 느끼한 맛</string>
+
+    <!-- 상황 태그 5개 -->
+    <string name="situation_energy">활력 충전</string>
+    <string name="situation_meal">든든한 한 끼</string>
+    <string name="situation_snack">가벼운 간식</string>
+    <string name="situation_hangover">해장</string>
+    <string name="situation_korean">한국 맛 그리울 때</string>
+
+    <!-- 매장 종류 (구매처) -->
+    <string name="store_cvs">편의점</string>
+    <string name="store_donki">돈키호테</string>
+    <string name="store_super">슈퍼마켓</string>
+    <string name="store_department">백화점</string>
+    <string name="store_etc">기타</string>
+
+    <!-- 자주 쓰는 버튼 문구 -->
+    <string name="btn_login">로그인</string>
+    <string name="btn_signup_email">이메일로 가입하기</string>
+    <string name="btn_cancel">취소</string>
+    <string name="btn_ok">확인</string>
+    <string name="btn_register">등록하기</string>
+    <string name="btn_add">추가하기</string>
+    <string name="btn_rate">먹어봤어요 · 평가하기</string>
+
+    <!-- 공통 안내 -->
+    <string name="no_rating">아직 평가 없음</string>
+    <string name="badge_soldout">! 품절 많음</string>
+    <string name="beta">beta</string>
+</resources>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    [item_cook_step.xml]  조합 상세 > '조리 순서'의 한 단계
+    ┌────────────────────────────────────────┐
+    │ (1) 컵라면에 뜨거운 물을 표시선까지     [조리 사진] │
+    │     붓고 3분 기다려요                           │
+    └────────────────────────────────────────┘
+    - 사진이 없는 순서도 가능 → 그럴 땐 오른쪽 사진을 숨김(gone)
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:paddingTop="10dp"
+    android:paddingBottom="10dp">
+
+    <!-- 초록 동그라미 안 순서 번호 -->
+    <TextView
+        android:id="@+id/tv_step_number"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:background="@drawable/bg_circle_green"
+        android:gravity="center"
+        android:text="1"
+        android:textColor="@color/white"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+    <!-- 조리 설명 글 -->
+    <TextView
+        android:id="@+id/tv_step_text"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:layout_marginEnd="10dp"
+        android:layout_weight="1"
+        android:lineSpacingExtra="3dp"
+        android:text="컵라면에 뜨거운 물을 표시선까지 붓고 3분 기다려요"
+        android:textColor="@color/text_main"
+        android:textSize="13sp" />
+
+    <!-- 조리 사진 (선택) -->
+    <ImageView
+        android:id="@+id/iv_step_photo"
+        android:layout_width="80dp"
+        android:layout_height="64dp"
+        android:background="@drawable/bg_photo_placeholder"
+        android:contentDescription="조리 사진"
+        android:scaleType="centerCrop" />
+
+</LinearLayout>

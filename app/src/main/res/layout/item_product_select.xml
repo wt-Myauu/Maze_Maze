@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    [item_product_select.xml]  제품 추가 > '다른 사용자가 올린 제품' 검색 결과 한 줄
+    ┌────────────────────────────────────────┐
+    │ [사진] 매운 컵라면  ! 품절 많음              ◉  │
+    │        日本語の商品名                          │
+    │        편의점 · 조합 5개에 쓰였어요               │
+    └────────────────────────────────────────┘
+    - 오른쪽 동그라미(라디오버튼)를 눌러 하나만 고릅니다.
+      (줄마다 따로 만들어져서 RadioGroup 으로 묶을 수 없으므로, '하나만 선택'은 백엔드 코드에서 처리)
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingTop="10dp"
+    android:paddingBottom="10dp">
+
+    <ImageView
+        android:id="@+id/iv_select_product_photo"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:background="@drawable/bg_photo_placeholder"
+        android:contentDescription="제품 사진"
+        android:scaleType="centerCrop" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tv_select_product_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="매운 컵라면"
+                android:textColor="@color/text_main"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_select_product_warning"
+                style="@style/MazeWarningBadge"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tv_select_product_name_jp"
+            style="@style/MazeCaption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="日本語の商品名"
+            android:textSize="11sp" />
+
+        <!-- 판매처 · 이 제품이 쓰인 조합 수 -->
+        <TextView
+            android:id="@+id/tv_select_product_used"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="편의점 · 조합 5개에 쓰였어요"
+            android:textColor="@color/green"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <RadioButton
+        android:id="@+id/rb_select_product"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:buttonTint="@color/primary"
+        android:contentDescription="이 제품 선택" />
+
+</LinearLayout>

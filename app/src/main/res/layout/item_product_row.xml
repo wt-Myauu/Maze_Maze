@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    [item_product_row.xml]  조합 상세 > '필요한 제품'의 제품 한 줄
+    ┌────────────────────────────────────────┐
+    │ [사진] 제품 이름 2  ! 품절 많음              ›  │
+    │        日本語の商品名                          │
+    │        📍 세븐일레븐 난바역점  (또는 판매처 · 돈키호테) │
+    └────────────────────────────────────────┘
+    - 기획서: 한국어 이름 + 일본어 원문 상품명 + 사진을 함께 보여줘 매장에서 실물과 대조
+    - 줄을 누르면 제품 정보 화면(activity_product_info)으로 이동
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/row_product"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp">
+
+    <!-- 제품 사진 -->
+    <ImageView
+        android:id="@+id/iv_product_photo"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="@drawable/bg_photo_placeholder"
+        android:contentDescription="제품 사진"
+        android:scaleType="centerCrop" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <!-- 한국어 제품 이름 + (필요할 때만) 품절 배지 -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tv_product_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="제품 이름"
+                android:textColor="@color/text_main"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_product_warning"
+                style="@style/MazeWarningBadge"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- 일본어 원문 상품명 (포장지에 적힌 그대로) -->
+        <TextView
+            android:id="@+id/tv_product_name_jp"
+            style="@style/MazeCaption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="日本語の商品名" />
+
+        <!-- 산 곳 / 판매처 -->
+        <TextView
+            android:id="@+id/tv_product_store"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:drawableStart="@drawable/ic_place"
+            android:drawablePadding="3dp"
+            android:gravity="center_vertical"
+            android:text="세븐일레븐 난바역점"
+            android:textColor="@color/green"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <!-- › 표시: 눌러서 자세히 볼 수 있다는 뜻 -->
+    <ImageView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:contentDescription="자세히 보기"
+        android:src="@drawable/ic_chevron_right" />
+
+</LinearLayout>

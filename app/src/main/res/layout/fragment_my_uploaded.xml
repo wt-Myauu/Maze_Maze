@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    [fragment_my_uploaded.xml]  마이 > '올린 조합' 탭 내용 (와이어프레임 ①, ①-1)
+    ┌──────────────────────────────────────────────┐
+    │ ⓘ 카드를 길게 눌러도 수정 · 삭제할 수 있어요          │
+    │ [조합 카드 ⋮] [조합 카드 ⋮] [조합 카드 ⋮]           │
+    │                                              │
+    │ (올린 조합이 0개일 때)                            │
+    │        (⊞)                                    │
+    │   아직 올린 조합이 없어요                          │
+    │   직접 섞어 본 조합을 다음 여행객과 나눠 보세요         │
+    │   [ 첫 조합 올리기 ]                              │
+    └──────────────────────────────────────────────┘
+    - 카드를 누르면 조합 상세, 길게 누르면 컨텍스트 메뉴(menu_my_card_context: 수정하기/삭제하기)
+    - 이 탭의 카드에서는 ⋮ 버튼(btn_combo_more)을 보이게 바꿔서 사용
+    - 첫 조합 올리기 → 조합 등록 화면
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- ===================== A. 목록이 있을 때 ===================== -->
+    <ScrollView
+        android:id="@+id/scroll_uploaded"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <!-- 사용 안내 -->
+            <TextView
+                style="@style/MazeCaption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:drawableStart="@drawable/ic_info"
+                android:drawablePadding="4dp"
+                android:gravity="center_vertical"
+                android:text="카드를 길게 눌러도 수정 · 삭제할 수 있어요"
+                android:textSize="11sp" />
+
+            <!-- 내가 올린 조합 카드 목록 (예시 3장) -->
+            <LinearLayout
+                android:id="@+id/list_my_uploaded"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <include layout="@layout/item_combo_card" />
+                <include layout="@layout/item_combo_card" />
+                <include layout="@layout/item_combo_card" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- ===================== B. 올린 조합이 없을 때 (처음엔 숨김) ===================== -->
+    <LinearLayout
+        android:id="@+id/layout_uploaded_empty"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="24dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:background="@drawable/bg_circle_pink"
+            android:contentDescription="올린 조합 없음"
+            android:padding="15dp"
+            android:src="@drawable/ic_add_box"
+            android:tint="@color/primary" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="아직 올린 조합이 없어요"
+            android:textColor="@color/text_main"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            style="@style/MazeCaption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:text="직접 섞어 본 조합을\n다음 여행객과 나눠 보세요" />
+
+        <!-- 첫 조합 올리기 → 조합 등록 화면 -->
+        <Button
+            android:id="@+id/btn_first_upload"
+            style="@style/MazeButtonPrimary"
+            android:layout_width="wrap_content"
+            android:layout_height="42dp"
+            android:layout_marginTop="18dp"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
+            android:text="첫 조합 올리기"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+</FrameLayout>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    [colors.xml] 앱 전체에서 쓰는 "색깔 팔레트"
+    - 색을 여기에 이름을 붙여 모아 두면, 화면 파일에서는 @color/이름 으로 꺼내 씁니다.
+    - 나중에 색을 바꾸고 싶으면 이 파일 한 곳만 고치면 앱 전체 색이 바뀝니다.
+    - 색 값은 #RRGGBB 형식입니다. (빨강·초록·파랑을 00~FF 숫자로 섞은 값, 2장 강의자료 background 속성 참고)
+    - 와이어프레임의 '분홍 + 초록' 조합을 그대로 옮겼습니다.
+-->
+<resources>
+    <!-- ===== 분홍 계열 (앱의 대표 색) ===== -->
+    <color name="primary">#B83A57</color>            <!-- 진한 장미색: 로그인·등록하기 같은 중요한 버튼 -->
+    <color name="primary_light">#F8DDE3</color>      <!-- 연분홍: 동그란 아이콘 배경 -->
+    <color name="primary_soft">#FFF3F6</color>       <!-- 아주 연한 분홍: 선택된 항목 배경 -->
+    <color name="background">#FBEFF2</color>         <!-- 화면 전체 바탕색 -->
+
+    <!-- ===== 초록 계열 (태그·제보 버튼) ===== -->
+    <color name="green">#2F6B45</color>              <!-- 진한 초록: 제보하기 버튼, 조리 순서 번호 -->
+    <color name="green_light">#E6F2E8</color>        <!-- 연초록: 맛·상황 태그 배경 -->
+    <color name="green_line">#A9CFB2</color>         <!-- 태그 테두리 -->
+
+    <!-- ===== 글자색 ===== -->
+    <color name="text_main">#2B2B2B</color>          <!-- 제목·본문 (거의 검정) -->
+    <color name="text_sub">#7A7A7A</color>           <!-- 설명·날짜 같은 보조 글자 (회색) -->
+    <color name="text_hint">#AFA5A8</color>          <!-- 입력칸 안의 안내 글자 (연회색) -->
+
+    <!-- ===== 기타 ===== -->
+    <color name="white">#FFFFFF</color>
+    <color name="card_line">#EFE2E6</color>          <!-- 카드 테두리 -->
+    <color name="divider">#EADDE0</color>            <!-- 구분선 -->
+    <color name="photo_placeholder">#EDE3E6</color>  <!-- 사진이 들어갈 자리(회분홍 상자) -->
+    <color name="disabled">#D9C9CD</color>           <!-- 누를 수 없는 버튼 색 -->
+    <color name="warning_bg">#FFF1DC</color>         <!-- '품절 많음' 배지 배경 (연주황) -->
+    <color name="warning_text">#D9822B</color>       <!-- '품절 많음' 배지 글자 (주황) -->
+    <color name="star">#D84A6A</color>               <!-- 별점 별 색 -->
+    <color name="toast_bg">#333333</color>           <!-- 짧은 알림(토스트) 배경 -->
+</resources>

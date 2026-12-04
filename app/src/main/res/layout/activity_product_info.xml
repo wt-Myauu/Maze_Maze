@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ┌──────────────────────────────────────────────┐
+    │ [activity_product_info.xml]  제품 정보 · 발견 매장  │
+    │  ‹ 제품 정보                                    │
+    │  ┌──────────────────────────────┐            │
+    │  │           제품 사진              │            │
+    │  └──────────────────────────────┘            │
+    │  제품 이름 2                                   │
+    │  日本語の商品名                                 │
+    │  [! 품절 많음 · 신고 3건] [돈키호테] [편의점]       │
+    │  최근 10일 발견 매장  사용자 제보                  │
+    │  ┌ 📍 돈키호테 · 지점명               11.05 ┐    │
+    │  │ 📍 편의점 · 지점명                 11.02 │    │
+    │  └ 📍 편의점 · 지점명                 10.29 ┘    │
+    │  [📍 여기서 봤어요]   [ⓘ 매장에 없어요]           │
+    └──────────────────────────────────────────────┘
+    - 진입: 조합 상세에서 제품 줄을 누름
+    - 여기서 봤어요 → 발견 매장 제보 창(dialog_found_store)
+    - 매장에 없어요 → 단종·품절 신고 창(dialog_report_missing)
+    - 기획서: 제품명을 선택하면 최근 10일간의 발견 매장과 날짜를 확인 (단종·품절 흐름 4번)
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    android:orientation="vertical">
+
+    <!-- 맨 위: 뒤로가기 + 제목 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="8dp">
+
+        <ImageButton
+            android:id="@+id/btn_product_back"
+            style="@style/MazeIconButton"
+            android:contentDescription="뒤로가기"
+            android:src="@drawable/ic_back" />
+
+        <TextView
+            style="@style/MazeTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="제품 정보" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- ① 큰 제품 사진 -->
+            <ImageView
+                android:id="@+id/iv_product_big"
+                android:layout_width="match_parent"
+                android:layout_height="200dp"
+                android:background="@color/photo_placeholder"
+                android:contentDescription="제품 사진"
+                android:scaleType="centerCrop" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <!-- ② 제품 이름 (한국어 / 일본어) -->
+                <TextView
+                    android:id="@+id/tv_info_name"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="제품 이름 2"
+                    android:textColor="@color/text_main"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_info_name_jp"
+                    style="@style/MazeCaption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="日本語の商品名"
+                    android:textSize="13sp" />
+
+                <!-- ③ 상태 배지 + 판매처 칩 -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <!-- 품절 많음 · 신고 N건 (신고가 3건 이상 쌓였을 때만 보임) -->
+                    <TextView
+                        android:id="@+id/tv_info_warning"
+                        style="@style/MazeWarningBadge"
+                        android:layout_marginStart="0dp"
+                        android:layout_marginEnd="6dp"
+                        android:paddingTop="3dp"
+                        android:paddingBottom="3dp"
+                        android:text="! 품절 많음 · 신고 3건"
+                        android:textSize="11sp" />
+
+                    <!-- 이 제품을 파는 매장 종류 (판매처) -->
+                    <TextView
+                        style="@style/MazePill"
+                        android:layout_height="26dp"
+                        android:layout_marginEnd="6dp"
+                        android:clickable="false"
+                        android:text="@string/store_donki"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        style="@style/MazePill"
+                        android:layout_height="26dp"
+                        android:clickable="false"
+                        android:text="@string/store_cvs"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <!-- ④ 최근 10일 발견 매장 -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:layout_marginBottom="8dp"
+                    android:gravity="bottom"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/MazeSectionTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="최근 10일 발견 매장" />
+
+                    <TextView
+                        style="@style/MazeCaption"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:text="사용자 제보" />
+                </LinearLayout>
+
+                <!-- 발견 매장 목록 상자 (예시 3줄) -->
+                <LinearLayout
+                    android:id="@+id/list_found_stores"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_card"
+                    android:orientation="vertical"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp">
+
+                    <include layout="@layout/item_found_store" />
+                    <include layout="@layout/item_found_store" />
+                    <include layout="@layout/item_found_store" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- ⑤ 아래 고정 버튼 2개 (반반 나눔: weight 1 : 1) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/white"
+        android:orientation="horizontal"
+        android:padding="12dp">
+
+        <!-- 여기서 봤어요 → 발견 매장 제보 -->
+        <Button
+            android:id="@+id/btn_found_here"
+            style="@style/MazeButtonGray"
+            android:layout_width="0dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:text="📍 여기서 봤어요"
+            android:textColor="@color/green"
+            android:textStyle="bold" />
+
+        <!-- 매장에 없어요 → 단종·품절 신고 -->
+        <Button
+            android:id="@+id/btn_not_in_store"
+            style="@style/MazeButtonGray"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:text="ⓘ 매장에 없어요"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+</LinearLayout>

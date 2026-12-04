@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ┌──────────────────────────────────────────────┐
+    │ [fragment_home.xml]  홈 화면 (와이어프레임: 홈 화면 흐름) │
+    │                                              │
+    │  🥣 마제마제                        [로그인]       │
+    │  ( 🔍 제품명, 재료로 조합 검색 )                    │
+    │  ┌ 저장한 조합 ───────────────────────┐          │
+    │  │ 로그인 전: 안내 + [로그인]            │          │
+    │  │ 로그인 후: 저장한 조합 카드 1장          │          │
+    │  └────────────────────────────────┘          │
+    │  조합 둘러보기          [필터] [인기순 ⌄]         │
+    │  (필터 적용 시) [매운맛 ×][편의점 ×]   전체 해제      │
+    │  [조합 카드] [조합 카드] ...                      │
+    └──────────────────────────────────────────────┘
+    - 하단 탭 '홈'을 누르면 activity_main 의 가운데 칸에 끼워지는 화면(프래그먼트)입니다.
+    - 로그인 전/후, 필터 적용 전/후 모습을 한 파일에 모두 넣어 두고,
+      visibility(보임/숨김)를 바꿔서 상황에 맞는 모습만 보여줍니다.
+-->
+
+<!--
+    스크롤뷰: 내용이 화면보다 길면 위아래로 밀어서 볼 수 있게 해 줍니다.
+    (5장 강의자료: 스크롤뷰 안에는 위젯을 "딱 하나"만 넣을 수 있어서, 안쪽을 LinearLayout 하나로 감쌌습니다.)
+-->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- ===================== ① 맨 위: 로고 + 로그인 버튼 ===================== -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <!-- 로고 그림 -->
+            <ImageView
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:contentDescription="마제마제 로고"
+                android:src="@drawable/ic_logo" />
+
+            <!-- 앱 이름 (남은 가로 공간을 차지해서 로그인 버튼을 오른쪽 끝으로 밀어냄) -->
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:text="@string/app_name"
+                android:textColor="@color/primary"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <!--
+                오른쪽 위 [로그인] 버튼 → 로그인 화면(activity_login)으로 이동
+                - 로그인 후에는 숨깁니다(gone).
+            -->
+            <TextView
+                android:id="@+id/btn_home_login"
+                style="@style/MazePill"
+                android:text="@string/btn_login"
+                android:textColor="@color/primary" />
+        </LinearLayout>
+
+        <!-- ===================== ② 검색창 ===================== -->
+        <!--
+            진짜 입력칸이 아니라 "검색 화면으로 가는 버튼"입니다.
+            누르면 검색 화면(fragment_search)으로 이동합니다. (기획서 IA: 검색 창 열기)
+        -->
+        <TextView
+            android:id="@+id/btn_home_search"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_search_bar"
+            android:clickable="true"
+            android:drawableStart="@drawable/ic_search"
+            android:drawablePadding="8dp"
+            android:drawableTint="@color/text_sub"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:paddingStart="16dp"
+            android:text="@string/search_hint"
+            android:textColor="@color/text_hint"
+            android:textSize="14sp" />
+
+        <!-- ===================== ③-A 저장한 조합 (로그인 전 모습) ===================== -->
+        <!-- 로그인하지 않았을 때만 보이는 안내 상자 -->
+        <LinearLayout
+            android:id="@+id/layout_saved_logged_out"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp">
+
+            <!-- 동그란 분홍 배경 위 책갈피 아이콘 -->
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_circle_pink"
+                android:contentDescription="저장한 조합"
+                android:padding="10dp"
+                android:src="@drawable/ic_bookmark_border"
+                android:tint="@color/primary" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="저장한 조합"
+                    android:textColor="@color/text_main"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    style="@style/MazeCaption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="로그인하면 마음에 든 조합을 모아 볼 수 있어요" />
+            </LinearLayout>
+
+            <!-- 작은 분홍 [로그인] 버튼 → 로그인 화면으로 이동 -->
+            <Button
+                android:id="@+id/btn_saved_login"
+                style="@style/MazeButtonPrimary"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_pill_primary"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:text="@string/btn_login"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- ===================== ③-B 저장한 조합 (로그인 후 모습) ===================== -->
+        <!-- 로그인했을 때만 보임 (처음엔 숨김: gone) -->
+        <LinearLayout
+            android:id="@+id/layout_saved_logged_in"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <!-- 제목 줄: 저장한 조합 ........ 전체보기 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/MazeSectionTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="저장한 조합" />
+
+                <!-- 전체보기 → 마이 > 저장한 조합 탭으로 이동 -->
+                <TextView
+                    android:id="@+id/btn_saved_all"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="전체보기"
+                    android:textColor="@color/primary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- 저장한 조합 카드 (예시 1장) -->
+            <include layout="@layout/item_combo_card" />
+        </LinearLayout>
+
+        <!-- ===================== ④ 조합 둘러보기 제목 + 필터/정렬 버튼 ===================== -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/MazeSectionTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="조합 둘러보기" />
+
+            <!--
+                [필터] 버튼 → 필터 창(dialog_filter) 열기
+                - 필터를 고르면 글자가 '필터 2' 처럼 고른 개수가 붙습니다(백엔드에서 변경).
+            -->
+            <TextView
+                android:id="@+id/btn_home_filter"
+                style="@style/MazePill"
+                android:layout_marginEnd="6dp"
+                android:drawableStart="@drawable/ic_tune"
+                android:text="필터" />
+
+            <!-- [인기순 ⌄] 정렬 버튼 → menu_sort (인기순 / 최신순) -->
+            <TextView
+                android:id="@+id/btn_home_sort"
+                style="@style/MazePill"
+                android:drawableEnd="@drawable/ic_expand_more"
+                android:text="인기순" />
+        </LinearLayout>
+
+        <!-- ===================== ⑤ 적용된 필터 줄 (필터 적용 시에만 보임) ===================== -->
+        <!--
+            가로로 길어질 수 있어서 '가로 스크롤뷰'로 감쌌습니다. (5장 강의자료: HorizontalScrollView)
+            예시로 '매운맛 ×', '편의점 ×' 두 개를 넣어 두었고, 실제 칩은 백엔드가 고른 필터대로 만듭니다.
+        -->
+        <LinearLayout
+            android:id="@+id/layout_active_filters"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <HorizontalScrollView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/layout_active_filter_chips"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <!-- 누르면 해당 필터 하나만 해제 -->
+                    <TextView
+                        style="@style/MazeTag"
+                        android:drawableEnd="@drawable/ic_close_small"
+                        android:drawablePadding="3dp"
+                        android:paddingTop="4dp"
+                        android:paddingBottom="4dp"
+                        android:text="@string/taste_spicy"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        style="@style/MazeTag"
+                        android:drawableEnd="@drawable/ic_close_small"
+                        android:drawablePadding="3dp"
+                        android:paddingTop="4dp"
+                        android:paddingBottom="4dp"
+                        android:text="@string/store_cvs"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </HorizontalScrollView>
+
+            <!-- 전체 해제: 고른 필터를 한 번에 모두 지움 -->
+            <TextView
+                android:id="@+id/btn_clear_filters"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="전체 해제"
+                android:textColor="@color/text_sub"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- ===================== ⑥ 조합 카드 목록 ===================== -->
+        <!--
+            list_home_combos 안에 조합 카드가 차례로 쌓입니다.
+            지금은 화면 미리보기를 위해 예시 카드 4장을 <include>로 넣어 두었고,
+            백엔드에서는 이 안을 비우고 Firebase 데이터 개수만큼 카드를 채워 넣습니다.
+        -->
+        <LinearLayout
+            android:id="@+id/list_home_combos"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="vertical">
+
+            <include layout="@layout/item_combo_card" />
+            <include layout="@layout/item_combo_card" />
+            <include layout="@layout/item_combo_card" />
+            <include layout="@layout/item_combo_card" />
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>

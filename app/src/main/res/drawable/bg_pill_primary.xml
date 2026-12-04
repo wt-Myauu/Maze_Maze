@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [분홍 알약 배경] '저장한 조합' 안내 상자 속 작은 [로그인] 버튼, 필터 개수 숫자 동그라미 등에 사용 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/primary" />
+    <corners android:radius="16dp" />
+</shape>

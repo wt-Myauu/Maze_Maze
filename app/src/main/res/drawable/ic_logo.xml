@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    [앱 로고] 초록 그릇 + 분홍 재료 + 젓가락 (와이어프레임 로고를 단순하게 따라 그림)
+    - 그림 조각(path) 3개를 순서대로 겹쳐 그립니다.
+    - 나중에 디자인된 로고 이미지가 있으면 이 파일만 교체하면 됩니다.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <!-- 1) 분홍 재료 (그릇 위로 볼록 나온 반원) -->
+    <path android:fillColor="@color/primary"
+        android:pathData="M7,12a5,5 0,0 1,10 0z" />
+    <!-- 2) 초록 그릇 -->
+    <path android:fillColor="@color/green"
+        android:pathData="M2,12h20c0,4.97 -4.48,9 -10,9S2,16.97 2,12z" />
+    <!-- 3) 젓가락 두 개 (가는 선) -->
+    <path android:strokeColor="@color/text_main" android:strokeWidth="0.9"
+        android:pathData="M13,10L19,2M15,10.5L21,3" />
+</vector>

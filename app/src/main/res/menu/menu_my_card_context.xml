@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    [내가 올린 조합 카드 - 길게 누르면 나오는 메뉴] (와이어프레임 ④)
+    - 6장 강의자료 '컨텍스트 메뉴(XML 이용)' 방식입니다.
+      카드를 '길게 누르면' 이 메뉴가 뜨고, 메뉴 제목에는 조합 이름이 들어갑니다(코드에서 설정).
+    - 수정하기 → 조합 등록 화면을 '수정 모드'(기존 내용이 채워진 상태)로 열기
+    - 삭제하기 → dialog_confirm(이 조합을 삭제할까요?) 대화상자 띄우기
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/context_edit"
+        android:title="수정하기" />
+    <item
+        android:id="@+id/context_delete"
+        android:title="삭제하기" />
+</menu>

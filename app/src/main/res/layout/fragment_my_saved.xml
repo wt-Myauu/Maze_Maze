@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    [fragment_my_saved.xml]  마이 > '저장한 조합' 탭 내용 (와이어프레임 ②, ②-1)
+    ┌──────────────────────────────────────────────┐
+    │ [조합 카드 🔖] [조합 카드 🔖] [조합 카드 🔖]          │
+    │                                              │
+    │ (저장한 조합이 0개일 때)                          │
+    │        (🔖)                                   │
+    │   아직 저장한 조합이 없어요                         │
+    │   마음에 드는 조합의 책갈피를 눌러 여행 중에 바로 꺼내 보세요 │
+    │   [ 조합 둘러보기 ]                               │
+    └──────────────────────────────────────────────┘
+    - 카드를 누르면 조합 상세 화면
+    - 조합 둘러보기 → 홈 탭으로 이동
+    - 기획서: 자주 찾는 조합을 저장해 두고 여행 중 바로 꺼내 볼 수 있도록
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- ===================== A. 목록이 있을 때 ===================== -->
+    <ScrollView
+        android:id="@+id/scroll_saved"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <!-- 저장한 조합 카드 목록 (예시 3장, 책갈피는 분홍으로 채워진 상태로 바꿔 사용) -->
+        <LinearLayout
+            android:id="@+id/list_my_saved"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <include layout="@layout/item_combo_card" />
+            <include layout="@layout/item_combo_card" />
+            <include layout="@layout/item_combo_card" />
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- ===================== B. 저장한 조합이 없을 때 (처음엔 숨김) ===================== -->
+    <LinearLayout
+        android:id="@+id/layout_saved_empty"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="24dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:background="@drawable/bg_circle_pink"
+            android:contentDescription="저장한 조합 없음"
+            android:padding="15dp"
+            android:src="@drawable/ic_bookmark_border"
+            android:tint="@color/primary" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="아직 저장한 조합이 없어요"
+            android:textColor="@color/text_main"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            style="@style/MazeCaption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:text="마음에 드는 조합의 책갈피를 눌러\n여행 중에 바로 꺼내 보세요" />
+
+        <!-- 조합 둘러보기 → 홈 탭 -->
+        <Button
+            android:id="@+id/btn_browse_combos"
+            style="@style/MazeButtonOutline"
+            android:layout_width="wrap_content"
+            android:layout_height="42dp"
+            android:layout_marginTop="18dp"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
+            android:text="조합 둘러보기"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+</FrameLayout>

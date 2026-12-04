@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [초록 동그라미] 조리 순서 번호(1, 2, 3) 뒤 동그란 배경 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/green" />
+</shape>
