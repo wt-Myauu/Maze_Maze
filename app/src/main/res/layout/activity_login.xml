@@ -59,7 +59,7 @@
             app:fontFamily="@font/jua_regular"
             android:text="@string/logo_wordmark"
             android:textColor="@color/accent"
-            android:textSize="38sp" />
+            android:textSize="50sp" />
 
         <TextView
             android:layout_width="wrap_content"
