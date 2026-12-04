@@ -20,6 +20,7 @@
     - 기획서: 조합 카드(필요한 제품 + 조리법), 제품 정보, 평가, 저장하기
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/background"
