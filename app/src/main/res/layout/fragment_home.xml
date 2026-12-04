@@ -55,6 +55,7 @@
                 - translationY="-2dp" : 다른 배치는 그대로 두고 글자만 2dp 위로 올림
             -->
             <TextView
+                android:id="@+id/tv_home_logo"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
@@ -334,8 +335,8 @@
         <!-- ===================== ⑥ 조합 카드 목록 ===================== -->
         <!--
             list_home_combos 안에 조합 카드가 차례로 쌓입니다.
-            지금은 화면 미리보기를 위해 예시 카드 4장을 <include>로 넣어 두었고,
-            백엔드에서는 이 안을 비우고 Firebase 데이터 개수만큼 카드를 채워 넣습니다.
+            아래 4장은 화면 미리보기용 예시이고, 실행하면 HomeFragment 가 지운 뒤
+            Firestore combos 에서 불러온 개수만큼 카드를 채워 넣습니다.
         -->
         <LinearLayout
             android:id="@+id/list_home_combos"
@@ -349,6 +350,18 @@
             <include layout="@layout/item_combo_card" />
             <include layout="@layout/item_combo_card" />
         </LinearLayout>
+
+        <!-- 불러오는 중 · 등록된 조합이 없을 때 · 불러오기 실패 안내 (HomeFragment 가 글자를 바꿈) -->
+        <TextView
+            android:id="@+id/tv_home_combos_message"
+            style="@style/MazeCaption"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="24dp"
+            android:gravity="center"
+            android:text="조합을 불러오는 중이에요"
+            android:visibility="gone" />
 
     </LinearLayout>
 </ScrollView>

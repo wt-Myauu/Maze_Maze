@@ -1,0 +1,32 @@
+// 마제마제 Cloud Storage 보안 규칙
+// Firebase 콘솔 > Storage > 규칙(Rules) 탭에 그대로 붙여 넣고 '게시'를 누르면 됩니다.
+//
+//   combos/{comboId}/main.jpg          조합 대표 사진
+//   combos/{comboId}/steps/{n}.jpg     조리 순서 사진
+//   products/{productId}.jpg           제품 사진
+//
+// 읽기: 누구나 (로그인 없이 둘러보기)
+// 올리기: 로그인한 사용자만, 5MB 이하 이미지 파일만
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isImageUpload() {
+      return request.auth != null
+          && request.resource.size < 5 * 1024 * 1024
+          && request.resource.contentType.matches('image/.*');
+    }
+
+    match /combos/{comboId}/{allPaths=**} {
+      allow read: if true;
+      allow create, update: if isImageUpload();
+      allow delete: if request.auth != null;
+    }
+
+    match /products/{fileName} {
+      allow read: if true;
+      allow create, update: if isImageUpload();
+      allow delete: if request.auth != null;
+    }
+  }
+}

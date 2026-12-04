@@ -187,13 +187,14 @@ erDiagram
 | `authorNickname` | string | 작성자 닉네임 (목록에서 바로 보여 주려고 복사해 둠) |
 | `title` | string | 조합 이름 |
 | `mainPhotoUrl` | string | 대표 사진 (Storage 주소) |
-| `products` | array | 필요한 제품 목록. 원소: `{ productId, name, photoUrl, storeType, branch, boughtAt }` |
-| `steps` | array | 조리 순서. 원소: `{ order, text, photoUrl }` |
+| `products` | array | 필요한 제품 목록. 원소: `{ productId, name, nameJp, photoUrl, storeType, storeName, boughtAt }` (`storeName`은 화면에 보이는 매장 이름, 예: 세븐일레븐 난바역점) |
+| `steps` | array | 조리 순서. 원소: `{ order, text, photoUrl }` (`photoUrl`은 없을 수 있음) |
 | `tags` | array\<string\> | 맛·상황 태그, 최대 3개 (예: `매콤`, `한국맛 그리울 때`) |
 | `ratingAvg` | number | 평균 별점 |
 | `ratingCount` | number | 평가 수 |
 | `saveCount` | number | 저장 수 (홈 인기순 정렬에 사용) |
-| `createdAt` | timestamp | 등록 시각 |
+| `createdAt` | timestamp | 등록 시각 (최신순 정렬) |
+| `updatedAt` | timestamp | 마지막 수정 시각 |
 
 - `products`, `steps`, `tags`는 조합을 열 때 항상 함께 필요한 정보입니다. 그래서 하위 컬렉션으로 나누지 않고 배열로 문서 안에 넣었습니다. 문서 하나만 읽으면 상세 화면을 그릴 수 있습니다.
 - `ratingAvg`, `ratingCount`, `saveCount`는 평가와 저장을 할 때마다 갱신합니다. 목록 화면에서 평가 문서를 일일이 세지 않으려고 미리 계산해 둔 값입니다.
@@ -253,7 +254,9 @@ erDiagram
 | `combos/{comboId}/steps/{순서}.jpg` | 조리 순서 사진 |
 | `products/{productId}.jpg` | 제품 사진 |
 
-Firestore에는 사진 파일 대신 이 경로의 다운로드 주소(`...Url`)만 저장합니다.
+- Firestore에는 사진 파일 대신 이 경로의 다운로드 주소(`...Url`)만 저장합니다. 앱은 Glide 라이브러리로 그 주소의 사진을 불러와 보여 줍니다.
+- Storage를 쓰려면 Firebase 프로젝트가 Blaze(종량제) 요금제여야 합니다. 무료 사용량 안에서 쓰도록 버킷 위치는 US 지역으로 정했습니다.
+- 보안 규칙은 프로젝트 맨 위의 [`storage.rules`](../storage.rules)에 있습니다. 누구나 볼 수 있고, 로그인한 사용자만 5MB 이하 이미지 파일을 올릴 수 있습니다.
 
 ### 2-6. 보안 규칙 요약
 
@@ -443,7 +446,9 @@ sequenceDiagram
 | `Db.java` | Firestore 컬렉션 이름, `users` 문서 만들기, 저장한 조합 원본 읽기·쓰기·삭제, `saveCount` 변경 |
 | `LocalDb.java` | SQLite (`SQLiteOpenHelper`): 두 테이블 만들기, 저장한 조합 사본·최근 검색어 읽기/쓰기, 사본 전체 교체 |
 | `SavedCombo.java` | `saved_combos` 한 줄을 담는 클래스 |
-| `firestore.rules` | Firestore 보안 규칙 |
+| `firestore.rules`, `storage.rules` | Firestore · Storage 보안 규칙 |
+| `HomeFragment`, `ComboDetailActivity` | 조합 목록(인기순·최신순)과 조합 상세를 Firestore에서 불러오기 |
+| `SeedData.java` | 시연용 예시 조합 5개 등록 (임시) |
 | `SignupActivity`, `LoginActivity`, `FindPasswordActivity`, `SettingsActivity` | 회원가입, 로그인(+동기화), 비밀번호 재설정, 닉네임·언어 변경, 탈퇴 |
 | `MainActivity` | 앱 시작 때 저장한 조합 동기화 |
 | `Ui.java` (`toggleSave`), `ComboDetailActivity`, `MySavedFragment`, `HomeFragment` | 조합 저장·취소, 저장한 조합 목록, 홈의 최근 저장 1장 |
@@ -459,6 +464,23 @@ sequenceDiagram
 | `users` (가입 시 저장, 닉네임 · 언어 변경) | 구현 |
 | `users/{uid}/saved` 원본 + SQLite `saved_combos` 사본 (저장 · 취소 · 동기화 · 마이 > 저장한 조합 · 홈의 저장한 조합 칸) | 구현 |
 | SQLite `recent_searches` (추가 · 한 개 삭제 · 전체 삭제) | 구현 |
-| `combos`, `ratings`, `products`, `foundStores`, `reports`, Storage | 설계 완료, 화면 연결 예정 |
+| `combos` 읽기 (홈 '조합 둘러보기' 인기순·최신순, 조합 상세의 이름·작성자·사진·태그·제품·조리 순서) | 구현 |
+| Storage 대표 사진 (예시 조합 5개) | 구현 |
+| `combos` 쓰기 (조합 등록 화면), `ratings`, `products`, `foundStores`, `reports` | 설계 완료, 화면 연결 예정 |
 
-`combos`가 아직 Firestore에 없어서, 지금 화면의 조합 카드는 레이아웃에 적어 둔 예시입니다. 예시 카드를 저장하면 `combo_id`가 `demo:조합 이름`으로 들어가고, 이때는 Firestore `saveCount`를 바꾸지 않습니다. 조합 등록을 Firestore와 연결하면 실제 문서 id가 들어갑니다.
+**예시 조합 5개 (시연용, 임시 기능)**
+
+- 홈의 '마제마제' 로고를 길게 누르면 `SeedData.java`가 예시 조합 5개를 등록합니다. 로그인이 필요하고, 작성자는 지금 로그인한 계정입니다.
+- 사진은 앱 안(`res/drawable-nodpi/seed_combo_*.jpg`)에 넣어 둔 것을 Storage `combos/seed-1 ~ seed-5/main.jpg`에 올리고, 그 주소를 `combos/seed-1 ~ seed-5` 문서에 저장합니다.
+- 문서 id가 고정이라 여러 번 눌러도 5개가 늘어나지 않고 덮어씁니다. 이때 저장 수와 별점도 0으로 돌아갑니다.
+- 제출 전에 `SeedData.java`와 `HomeFragment`의 로고 길게 누르기 연결을 지우면 됩니다.
+
+| 문서 id | 조합 | 제품 | 태그 |
+|---|---|---|---|
+| `seed-1` | 동파육 몽고탄멘 | 몽고탄멘 나카모토 컵라면, 부타노 가쿠니 | 매운맛, 든든한 한 끼 |
+| `seed-2` | 무쿠미 곤약 에이드 | 키레토 레몬 무쿠미, 곤약바타케 포도맛, 세븐카페 얼음컵 | 달달한 맛, 가벼운 간식 |
+| `seed-3` | 야끼 갈비 소바 | 페양구 야키소바, 숯불 규카루비야키, 온센타마고 | 짭짤한 맛, 든든한 한 끼 |
+| `seed-4` | 에그 치킨 샌드 | 타마고 산도, 나나치키 | 고소한 맛, 든든한 한 끼 |
+| `seed-5` | 푸칭 밀크쉐이크 | 푸칭 푸딩, 맥쉐이크 바닐라 | 달달한 맛, 가벼운 간식 |
+
+검색 결과 화면의 카드는 아직 레이아웃에 적어 둔 예시입니다. 예시 카드를 저장하면 `combo_id`가 `demo:조합 이름`으로 들어가고, 이때는 Firestore `saveCount`를 바꾸지 않습니다.

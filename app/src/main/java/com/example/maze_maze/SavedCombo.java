@@ -25,6 +25,9 @@ public class SavedCombo implements Serializable {
     public int ratingCount;     // 평가 수
     public long savedAt;        // 저장한 시각 (밀리초)
 
+    /** 저장 수: 홈 카드에 보여 주기만 하고 SQLite 에는 저장하지 않음 (transient) */
+    public transient long saveCount;
+
     public SavedCombo(String comboId, String title) {
         this.comboId = comboId;
         this.title = title;

@@ -6,6 +6,8 @@ import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.Query;
+import com.google.firebase.firestore.QuerySnapshot;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -61,6 +63,52 @@ public final class Db {
         data.put("language", "ko");                          // 설정 > 언어 (ko / ja)
         data.put("createdAt", FieldValue.serverTimestamp()); // 가입 시각 (서버 시간)
         return data;
+    }
+
+    // =====================================================================
+    // combos : 조합 게시글
+    // =====================================================================
+
+    /** 인기순 정렬 칸 / 최신순 정렬 칸 */
+    public static final String SORT_POPULAR = "saveCount";
+    public static final String SORT_LATEST = "createdAt";
+
+    public static DocumentReference combo(String comboId) {
+        return store().collection(COMBOS).document(comboId);
+    }
+
+    /** 홈 '조합 둘러보기' 목록: sortField(saveCount / createdAt) 큰 순서로 최대 30개 */
+    public static Task<QuerySnapshot> loadCombos(String sortField) {
+        return store().collection(COMBOS)
+                .orderBy(sortField, Query.Direction.DESCENDING)
+                .limit(30)
+                .get();
+    }
+
+    /** combos 문서 → 카드 한 장에 필요한 내용 (SavedCombo 모양) */
+    @SuppressWarnings("unchecked")
+    public static SavedCombo cardOf(DocumentSnapshot doc) {
+        SavedCombo combo = new SavedCombo(doc.getId(), doc.getString("title"));
+        combo.photoUrl = doc.getString("mainPhotoUrl");
+        Double avg = doc.getDouble("ratingAvg");
+        Long count = doc.getLong("ratingCount");
+        Long saves = doc.getLong("saveCount");
+        combo.ratingAvg = avg == null ? 0 : avg;
+        combo.ratingCount = count == null ? 0 : count.intValue();
+        combo.saveCount = saves == null ? 0 : saves;
+
+        // "제품 3개 · 세븐일레븐": 제품 수 + 첫 제품의 매장
+        List<Map<String, Object>> products = (List<Map<String, Object>>) doc.get("products");
+        int productCount = products == null ? 0 : products.size();
+        String store = "";
+        if (productCount > 0 && products.get(0).get("storeName") != null) {
+            store = " · " + products.get(0).get("storeName");
+        }
+        combo.info = "제품 " + productCount + "개" + store;
+
+        List<String> tags = (List<String>) doc.get("tags");
+        combo.tags = tags == null ? "" : String.join(",", tags);
+        return combo;
     }
 
     // =====================================================================

@@ -45,6 +45,10 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)       // 이메일 로그인 · 회원가입
     implementation(libs.firebase.firestore)  // 데이터베이스
+    implementation(libs.firebase.storage)    // 사진 파일 저장
+
+    // 사진 주소(URL)를 ImageView 에 불러오기
+    implementation(libs.glide)
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)

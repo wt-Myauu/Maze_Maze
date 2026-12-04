@@ -11,6 +11,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CheckBox;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -20,6 +21,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.bumptech.glide.Glide;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 import java.util.ArrayList;
@@ -136,18 +138,27 @@ public final class Ui {
         return combo;
     }
 
-    /** SavedCombo 내용을 카드(item_combo_card)에 채우기 → 저장한 조합 탭에서 사용 */
+    /** SavedCombo 내용을 카드(item_combo_card)에 채우기 → 홈 목록 · 저장한 조합에서 사용 */
     public static void fillComboCard(View card, SavedCombo combo) {
         card.setTag(combo);
+        loadPhoto(card.findViewById(R.id.iv_combo_photo), combo.photoUrl);
+        TextView saveCount = card.findViewById(R.id.tv_combo_save_count);
+        if (saveCount != null) {
+            saveCount.setText(String.valueOf(combo.saveCount));
+            saveCount.setVisibility(combo.saveCount > 0 ? View.VISIBLE : View.INVISIBLE);
+        }
         ((TextView) card.findViewById(R.id.tv_combo_name)).setText(combo.title);
         ((TextView) card.findViewById(R.id.tv_combo_info)).setText(combo.info);
         ((TextView) card.findViewById(R.id.tv_combo_rating)).setText(Html.fromHtml(
                 String.format(Locale.KOREA, "<b>%.1f</b> (%d)", combo.ratingAvg, combo.ratingCount),
                 Html.FROM_HTML_MODE_LEGACY));
 
-        // 태그 칸은 레이아웃에 2개 있음: 저장된 태그 수만큼 글자를 넣고 남는 칸은 숨김
-        ViewGroup tagBox = card.findViewById(R.id.layout_combo_tags);
         String[] tags = combo.tags == null || combo.tags.isEmpty() ? new String[0] : combo.tags.split(",");
+        fillTags(card.findViewById(R.id.layout_combo_tags), tags);
+    }
+
+    /** 태그 칸(레이아웃에 2개)에 태그 글자를 넣고, 남는 칸은 숨김 (카드 · 상세 화면에서 같이 씀) */
+    public static void fillTags(ViewGroup tagBox, String[] tags) {
         for (int i = 0; i < tagBox.getChildCount(); i++) {
             TextView tag = (TextView) tagBox.getChildAt(i);
             tag.setVisibility(i < tags.length ? View.VISIBLE : View.GONE);
@@ -155,6 +166,14 @@ public final class Ui {
                 tag.setText(tags[i]);
             }
         }
+    }
+
+    /** 인터넷 주소(Firebase Storage)의 사진을 ImageView 에 불러오기 (Glide). 주소가 없으면 회색 빈 칸 그대로 */
+    public static void loadPhoto(ImageView view, String url) {
+        if (view == null || url == null || url.isEmpty()) {
+            return;
+        }
+        Glide.with(view).load(url).centerCrop().into(view);
     }
 
     private static String textOf(View card, int id) {
@@ -364,11 +383,19 @@ public final class Ui {
 
     /** '인기순 ⌄' 버튼 → 작은 목록(menu_sort.xml)에서 고르면 버튼 글자가 바뀜 */
     public static void showSortMenu(View anchor, TextView label) {
+        showSortMenu(anchor, label, null);
+    }
+
+    /** onChanged: 고른 정렬이 최신순이면 true 를 받아 목록을 다시 불러올 때 사용 */
+    public static void showSortMenu(View anchor, TextView label, java.util.function.Consumer<Boolean> onChanged) {
         PopupMenu popup = new PopupMenu(anchor.getContext(), anchor);
         popup.getMenuInflater().inflate(R.menu.menu_sort, popup.getMenu());
         popup.setOnMenuItemClickListener(item -> {
             item.setChecked(true);
             label.setText(item.getTitle());
+            if (onChanged != null) {
+                onChanged.accept(item.getItemId() == R.id.sort_latest);
+            }
             return true;
         });
         popup.show();

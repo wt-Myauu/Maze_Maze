@@ -1,5 +1,6 @@
 package com.example.maze_maze;
 
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -9,6 +10,8 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+
+import com.google.firebase.firestore.DocumentSnapshot;
 
 import java.util.List;
 
@@ -22,11 +25,15 @@ import java.util.List;
  * - 저장한 조합 '전체보기'                     → 마이 > 저장한 조합
  * - 필터                                     → 필터 바텀 시트 → 적용하면 '필터 적용된 홈'
  * - 인기순 ⌄                                 → 정렬 메뉴
+ * - 조합 둘러보기                              → Firestore combos 를 인기순 / 최신순으로 불러와 카드로 그림
  * - 조합 카드                                 → 조합 상세 (ComboDetailActivity)
  */
 public class HomeFragment extends Fragment {
 
     private View root;
+
+    /** 지금 정렬 기준 (인기순: saveCount / 최신순: createdAt) */
+    private String sortField = Db.SORT_POPULAR;
 
     public HomeFragment() {
         super(R.layout.fragment_home);
@@ -50,8 +57,22 @@ public class HomeFragment extends Fragment {
                 Ui.showFilter(requireContext(), this::showActiveFilters));
         view.findViewById(R.id.btn_clear_filters).setOnClickListener(v -> showActiveFilters(0));
 
+        // 인기순 / 최신순 → 고른 기준으로 Firestore 에서 다시 불러옴
         TextView sort = view.findViewById(R.id.btn_home_sort);
-        sort.setOnClickListener(v -> Ui.showSortMenu(v, sort));
+        sort.setOnClickListener(v -> Ui.showSortMenu(v, sort, latest -> {
+            sortField = latest ? Db.SORT_LATEST : Db.SORT_POPULAR;
+            loadCombos();
+        }));
+
+        // 미리보기용 예시 카드는 지우고 '불러오는 중' 안내를 먼저 보여 줌
+        ((ViewGroup) view.findViewById(R.id.list_home_combos)).removeAllViews();
+        showCombosMessage("조합을 불러오는 중이에요");
+
+        // [임시 · 시연 준비용] 로고를 길게 누르면 예시 조합 5개 등록 (SeedData 참고, 제출 전에 지우기)
+        view.findViewById(R.id.tv_home_logo).setOnLongClickListener(v -> {
+            Ui.requireLogin(requireActivity(), this::confirmSeed);
+            return true;
+        });
     }
 
     @Override
@@ -65,6 +86,61 @@ public class HomeFragment extends Fragment {
 
         // onResume 에서 다시 그림: 상세 화면에서 저장 · 취소하고 돌아오면 책갈피 모양과 저장한 조합을 맞추기 위해
         refreshCards();
+        // 조합 목록도 다시 불러옴: 다른 사람이 새로 올렸거나 저장 수가 바뀌었을 수 있음
+        loadCombos();
+    }
+
+    /** Firestore combos 를 정렬 기준대로 불러와 '조합 둘러보기' 카드로 그림 */
+    private void loadCombos() {
+        Db.loadCombos(sortField)
+                .addOnSuccessListener(snapshot -> {
+                    if (!isAdded() || getView() == null) {
+                        return;   // 불러오는 사이에 다른 탭으로 옮겨 간 경우
+                    }
+                    ViewGroup list = root.findViewById(R.id.list_home_combos);
+                    list.removeAllViews();
+                    for (DocumentSnapshot doc : snapshot.getDocuments()) {
+                        View card = getLayoutInflater().inflate(R.layout.item_combo_card, list, false);
+                        Ui.fillComboCard(card, Db.cardOf(doc));
+                        list.addView(card);
+                    }
+                    if (snapshot.isEmpty()) {
+                        showCombosMessage("아직 등록된 조합이 없어요.\n첫 조합을 올려 보세요!");
+                    } else {
+                        showCombosMessage(null);
+                    }
+                    refreshCards();
+                })
+                .addOnFailureListener(e -> {
+                    if (isAdded() && getView() != null) {
+                        showCombosMessage("조합을 불러오지 못했어요. 인터넷 연결을 확인해 주세요");
+                    }
+                });
+    }
+
+    /** 목록 아래 안내 글자 (null 이면 숨김) */
+    private void showCombosMessage(String message) {
+        TextView view = root.findViewById(R.id.tv_home_combos_message);
+        view.setVisibility(message == null ? View.GONE : View.VISIBLE);
+        if (message != null) {
+            view.setText(message);
+        }
+    }
+
+    /** [임시] 예시 조합 등록 확인 → SeedData.upload */
+    private void confirmSeed() {
+        Ui.showConfirm(requireContext(), "예시 조합을 등록할까요?",
+                "시연용 조합 5개와 사진을 지금 계정으로 올려요. 이미 등록돼 있으면 새로 덮어써요.", "등록", () -> {
+                    Ui.toast(requireContext(), "예시 조합을 올리는 중이에요…");
+                    Context app = requireContext().getApplicationContext();
+                    SeedData.upload(app, ok -> {
+                        Ui.toast(app, ok ? "예시 조합 5개를 등록했어요"
+                                : "등록하지 못했어요. Storage 와 Firestore 규칙을 확인해 주세요");
+                        if (ok && isAdded() && getView() != null) {
+                            loadCombos();
+                        }
+                    });
+                });
     }
 
     /**
