@@ -18,6 +18,7 @@
     - 기획서: 소셜 로그인 없이 '이메일 가입' 방식 / 조합 열람은 로그인 없이 가능
 -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -55,6 +56,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
             android:fontFamily="@font/jua_regular"
+            app:fontFamily="@font/jua_regular"
             android:text="@string/logo_wordmark"
             android:textColor="@color/accent"
             android:textSize="38sp" />
@@ -65,6 +67,7 @@
             android:layout_gravity="center_horizontal"
             android:letterSpacing="0.45"
             android:fontFamily="@font/zen_maru_gothic_bold"
+            app:fontFamily="@font/zen_maru_gothic_bold"
             android:text="@string/app_name_jp"
             android:textColor="@color/text_sub"
             android:textSize="13sp"
