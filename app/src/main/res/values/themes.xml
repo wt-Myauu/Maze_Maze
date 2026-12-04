@@ -27,6 +27,11 @@
         <!-- 앱 전체 기본 글꼴: Noto Sans KR (res/font/noto_sans_kr.xml) -->
         <item name="android:fontFamily">@font/noto_sans_kr</item>
         <item name="fontFamily">@font/noto_sans_kr</item>
+        <!--
+            ※ 화면에서 다른 글꼴(로고의 Jua 등)을 쓰려면 TextView 에
+              android:fontFamily 와 app:fontFamily 를 "둘 다" 적어야 합니다.
+              한쪽만 적으면 위 테마 글꼴(fontFamily)이 우선 적용되어 Noto Sans KR 로 보입니다.
+        -->
     </style>
 
     <!-- 하단 탭 글자 (머티리얼 기본 글꼴 대신 Noto Sans KR 중간 굵기) -->
