@@ -18,7 +18,7 @@ import androidx.appcompat.app.AppCompatActivity;
  * - ‹ 뒤로, 로그인 없이 둘러보기   → 이 화면 닫기 (들어오기 전 화면으로)
  * - 눈 모양                      → 비밀번호 보이기 / 숨기기
  * - 비밀번호를 잊으셨나요?          → 비밀번호 찾기
- * - 로그인                       → FirebaseAuth 이메일 로그인 → 성공하면 닫기
+ * - 로그인                       → FirebaseAuth 이메일 로그인 → 저장한 조합 내려받기 → 닫기
  * - 이메일로 가입하기              → 회원가입
  */
 public class LoginActivity extends AppCompatActivity {
@@ -91,10 +91,12 @@ public class LoginActivity extends AppCompatActivity {
 
         setLoading(true);
         AppState.auth().signInWithEmailAndPassword(email, password)
-                .addOnSuccessListener(result -> {
-                    Ui.toast(this, AppState.nickname() + "님, 반가워요!");
-                    finish();
-                })
+                .addOnSuccessListener(result ->
+                        // 계정에 저장해 둔 조합(Firestore)을 이 휴대폰 SQLite 로 내려받은 뒤 닫기
+                        AppState.syncSavedCombos(this, () -> {
+                            Ui.toast(this, AppState.nickname() + "님, 반가워요!");
+                            finish();
+                        }))
                 .addOnFailureListener(e -> {
                     setLoading(false);
                     Ui.toast(this, AppState.errorMessage(e));

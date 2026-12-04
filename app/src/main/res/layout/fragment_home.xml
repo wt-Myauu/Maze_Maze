@@ -211,8 +211,28 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <!-- 저장한 조합 카드 (예시 1장) -->
-            <include layout="@layout/item_combo_card" />
+            <!--
+                가장 최근에 저장한 조합 1장 (SQLite saved_combos 에서 읽어 HomeFragment 가 채움)
+                아래 카드는 미리보기용 예시이고, 실행하면 지워짐
+            -->
+            <LinearLayout
+                android:id="@+id/list_home_saved"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <include layout="@layout/item_combo_card" />
+            </LinearLayout>
+
+            <!-- 저장한 조합이 하나도 없을 때 -->
+            <TextView
+                android:id="@+id/tv_home_saved_empty"
+                style="@style/MazeCaption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="4dp"
+                android:text="마음에 드는 조합의 책갈피를 누르면 여기에 모여요"
+                android:visibility="gone" />
         </LinearLayout>
 
         <!-- ===================== ④ 조합 둘러보기 제목 + 필터/정렬 버튼 ===================== -->

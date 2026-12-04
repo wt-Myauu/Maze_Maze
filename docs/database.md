@@ -4,11 +4,14 @@
 
 | 저장소 | 위치 | 저장하는 데이터 | 나눈 기준 |
 |---|---|---|---|
-| **Firebase** (온라인) | Google 서버 | 회원, 조합 게시글, 평가, 제품, 발견 매장 제보, 단종·품절 신고, 사진 | 다른 사용자도 봐야 하는 데이터 |
-| **SQLite** (로컬) | 휴대폰 안 `maze_local.db` | 저장한 조합, 최근 검색어 | 이 휴대폰 사용자만 쓰는 데이터 |
+| **Firebase** (온라인) | Google 서버 | 회원, **저장한 조합(원본)**, 조합 게시글, 평가, 제품, 발견 매장 제보, 단종·품절 신고, 사진 | 다른 사용자도 봐야 하거나, 앱을 지워도 계정에 남아야 하는 데이터 |
+| **SQLite** (로컬) | 휴대폰 안 `maze_local.db` | **저장한 조합(사본)**, 최근 검색어 | 인터넷 없이 바로 열어야 하거나, 이 휴대폰에서만 쓰는 데이터 |
 
 - **Firebase**를 쓰는 이유: 별도 서버 없이 로그인, 데이터, 사진 저장을 모두 처리할 수 있어서 혼자 개발하기에 알맞습니다.
-- **SQLite**를 쓰는 이유: 저장한 조합과 최근 검색어는 다른 사람에게 보일 필요가 없습니다. 기기에 두면 인터넷이 없는 여행지에서도 바로 열 수 있습니다.
+- **저장한 조합은 두 곳에 둡니다.**
+  - 원본은 Firestore `users/{uid}/saved`에 있습니다. 앱을 지우거나 휴대폰을 바꿔도 같은 계정으로 로그인하면 그대로 남아 있습니다.
+  - SQLite `saved_combos`는 그 사본입니다. 해외 여행지처럼 인터넷이 잘 안 되는 곳에서도 저장한 조합 목록을 바로 열 수 있게 하려고 둡니다.
+- **최근 검색어는 SQLite에만 둡니다.** 다른 사람이 볼 필요도, 계정에 남길 필요도 없는 데이터입니다.
 
 ---
 
@@ -21,26 +24,28 @@ flowchart LR
     subgraph Online["Firebase (온라인)"]
         Auth["Authentication<br/>이메일 로그인"]
         Store["Cloud Firestore<br/>게시글 · 평가 · 제품"]
+        SavedOrigin["users/uid/saved<br/>저장한 조합 원본"]
         Storage["Storage<br/>사진 파일"]
     end
 
     subgraph Local["SQLite (휴대폰)"]
-        Saved["saved_combos<br/>저장한 조합"]
+        Saved["saved_combos<br/>저장한 조합 사본"]
         Recent["recent_searches<br/>최근 검색어"]
     end
 
     App --> Auth
     App --> Store
     App --> Storage
+    App --> SavedOrigin
     App --> Saved
     App --> Recent
-    Saved -.->|combo_id| Store
-    Saved -.->|uid| Auth
+    SavedOrigin ==>|로그인 · 앱 시작 때 내려받기| Saved
 ```
 
-- 두 저장소는 **id로만 연결**됩니다.
-- `saved_combos.uid`는 Firebase Authentication의 사용자 id입니다.
-- `saved_combos.combo_id`는 Firestore `combos` 문서의 id입니다.
+- 두 저장소는 **id로 연결**됩니다.
+  - `saved_combos.uid`는 Firebase Authentication의 사용자 id입니다.
+  - `saved_combos.combo_id`는 Firestore `combos` 문서의 id입니다.
+- 저장한 조합의 원본(Firestore)과 사본(SQLite)은 굵은 화살표 방향으로 맞춥니다. 자세한 방법은 [4. 주요 데이터 흐름](#4-주요-데이터-흐름)에 있습니다.
 
 ---
 
@@ -59,6 +64,7 @@ flowchart LR
 
 ```text
 users/{uid}                        회원 정보
+  └ saved/{comboId}                저장한 조합 원본 (SQLite saved_combos 가 사본)
 combos/{comboId}                   조합 게시글
   └ ratings/{uid}                  평가 (한 사람이 한 조합에 하나)
 products/{productId}               제품 (다른 사용자가 올린 제품을 다시 고를 수 있음)
@@ -71,6 +77,8 @@ products/{productId}               제품 (다른 사용자가 올린 제품을 
 ```mermaid
 erDiagram
     users ||--o{ combos : "작성"
+    users ||--o{ saved : "저장"
+    combos ||--o{ saved : "저장됨"
     combos ||--o{ ratings : "평가 받음"
     users ||--o{ ratings : "평가"
     combos }o--o{ products : "재료로 사용"
@@ -85,6 +93,16 @@ erDiagram
         string email
         string language "ko / ja"
         timestamp createdAt
+    }
+    saved {
+        string comboId PK "문서 id = 조합 id"
+        string title "목록용 복사본"
+        string info
+        string tags
+        string photoUrl
+        number ratingAvg
+        number ratingCount
+        number savedAt "밀리초"
     }
     combos {
         string comboId PK "자동 id"
@@ -143,6 +161,23 @@ erDiagram
 | `email` | string | 가입 이메일 |
 | `language` | string | 설정 > 언어 (`ko` / `ja`) |
 | `createdAt` | timestamp | 가입 시각 (서버 시간) |
+
+#### `users/{uid}/saved/{comboId}` 저장한 조합 (원본)
+
+| 필드 | 타입 | 설명 |
+|---|---|---|
+| `comboId` | string | 저장한 조합의 id → `combos` (문서 id와 같음) |
+| `title` | string | 조합 이름 |
+| `info` | string | "제품 3개 · 편의점" |
+| `tags` | string | 맛·상황 태그, 쉼표로 구분 |
+| `photoUrl` | string | 대표 사진 주소 |
+| `ratingAvg` | number | 저장할 때의 평균 별점 |
+| `ratingCount` | number | 저장할 때의 평가 수 |
+| `savedAt` | number | 저장한 시각 (밀리초, SQLite `saved_at`과 같은 값) |
+
+- 카드를 그리는 데 필요한 글자를 같이 저장합니다. 다른 휴대폰에서 로그인해도 `combos`를 일일이 다시 읽지 않고 바로 SQLite 사본을 만들 수 있습니다.
+- 문서 id가 조합 id라서 같은 조합을 두 번 저장할 수 없습니다.
+- `users/{uid}` 문서를 지워도 하위 컬렉션 `saved`는 자동으로 지워지지 않습니다. 그래서 회원 탈퇴 때 하나씩 지웁니다.
 
 #### `combos/{comboId}` 조합 게시글
 
@@ -227,6 +262,7 @@ Firestore에는 사진 파일 대신 이 경로의 다운로드 주소(`...Url`)
 | 경로 | 읽기 | 쓰기 |
 |---|---|---|
 | `users/{uid}` | 로그인한 사용자 | 본인만 |
+| `users/{uid}/saved` | 본인만 | 본인만 |
 | `combos/{comboId}` | 누구나 (로그인 없이 둘러보기) | 작성자만 수정·삭제. 다른 사용자는 `ratingAvg`, `ratingCount`, `saveCount` 숫자만 변경 가능 |
 | `combos/.../ratings/{uid}` | 누구나 | 본인 평가만 |
 | `products/{productId}` | 누구나 | 로그인하면 추가. 수정은 `reportCount`, `lastSeenAt`만 |
@@ -271,6 +307,17 @@ erDiagram
 
 점선은 SQLite 밖(Firebase)에 있는 데이터를 id로 가리킨다는 뜻입니다. SQLite가 외래 키로 검사하지는 않습니다.
 
+`saved_combos`는 Firestore `users/{uid}/saved`와 같은 내용을 담는 **사본**입니다. 원본과 사본의 칸 이름은 아래처럼 대응합니다.
+
+| Firestore `saved` | SQLite `saved_combos` |
+|---|---|
+| (경로의 `{uid}`) | `uid` |
+| `comboId` | `combo_id` |
+| `title`, `info`, `tags` | `title`, `info`, `tags` |
+| `photoUrl` | `photo_url` |
+| `ratingAvg`, `ratingCount` | `rating_avg`, `rating_count` |
+| `savedAt` | `saved_at` |
+
 ### 3-2. 테이블 만들기 (SQL)
 
 `LocalDb.onCreate()`에서 앱을 처음 실행할 때 한 번 만듭니다. 데이터베이스 파일 이름은 `maze_local.db`, 버전은 1입니다.
@@ -299,17 +346,24 @@ CREATE TABLE recent_searches (
 
 ### 3-3. 테이블 설명
 
-#### `saved_combos` 저장한 조합
+#### `saved_combos` 저장한 조합 (사본)
 
 | 칸 | 설명 |
 |---|---|
-| `uid` | 한 휴대폰에서 여러 계정이 로그인할 수 있어서, 누가 저장했는지 구분 |
-| `combo_id` | 조합 상세를 열 때 Firestore에서 원본을 찾는 열쇠 |
-| `title` ~ `rating_count` | 카드에 보이는 글자를 복사해 둔 것. 인터넷 없이도 목록을 바로 그림 |
+| `uid` | 누구의 사본인지 구분 (한 휴대폰에서 여러 계정이 로그인할 수 있음) |
+| `combo_id` | 조합 상세를 열 때 Firestore에서 조합을 찾는 열쇠 |
+| `title` ~ `rating_count` | 카드에 보이는 글자. 인터넷 없이도 목록을 바로 그림 |
 | `saved_at` | 최근에 저장한 순서로 정렬 |
 
-- 저장할 때는 `INSERT ... ON CONFLICT REPLACE`, 취소할 때는 `DELETE`를 씁니다.
-- 저장·취소할 때 Firestore `combos/{comboId}.saveCount`도 1씩 늘리거나 줄여서, 인기순에 반영합니다.
+- 화면(홈의 저장한 조합 칸, 마이 > 저장한 조합, 책갈피 모양)은 모두 이 사본을 읽습니다.
+- 사본을 바꾸는 때는 네 가지입니다.
+
+| 때 | SQLite에서 하는 일 |
+|---|---|
+| 저장 · 취소 | `INSERT ... ON CONFLICT REPLACE` / `DELETE` (Firestore 원본도 같이 바꿈) |
+| 로그인 · 앱 시작 | 이 `uid`의 줄을 모두 지우고 Firestore 원본으로 다시 채움 (트랜잭션 하나로 처리) |
+| 로그아웃 | 이 `uid`의 줄을 모두 지움 (같은 휴대폰을 쓰는 다른 사람에게 남지 않도록) |
+| 회원 탈퇴 | 원본과 함께 이 `uid`의 줄을 모두 지움 |
 
 #### `recent_searches` 최근 검색어
 
@@ -327,10 +381,12 @@ WHERE _id NOT IN (SELECT _id FROM recent_searches ORDER BY searched_at DESC LIMI
 
 최근 검색어는 로그인하지 않아도 쓸 수 있어서 `uid` 칸이 없습니다(휴대폰 단위).
 
-### 3-4. 로컬 저장의 한계
+### 3-4. 원본과 사본을 나눈 이유와 한계
 
-- 앱을 지우거나 휴대폰을 바꾸면 저장한 조합과 최근 검색어가 사라집니다.
-- 원본 조합이 수정되거나 삭제되어도 `saved_combos`의 복사본은 그대로입니다. 상세 화면을 열 때 Firestore 원본으로 다시 확인해야 합니다.
+- **앱을 지워도 남는 데이터:** 저장한 조합은 원본이 계정(Firestore)에 있어서, 다시 설치하거나 다른 휴대폰에서 로그인하면 사본이 다시 만들어집니다.
+- **앱을 지우면 사라지는 데이터:** 최근 검색어는 SQLite에만 있어서 사라집니다. 다시 검색하면 쌓이는 정보라 계정에 남기지 않았습니다.
+- **인터넷이 끊긴 채 저장한 경우:** SQLite 사본은 바로 바뀝니다. Firestore 원본은 Firestore가 기기에 모아 두었다가 연결되면 올립니다.
+- **조합 글자가 옛것일 수 있음:** 조합 작성자가 제목을 바꾸거나 평가가 늘어도, 저장해 둔 글자(제목, 별점)는 저장할 때 그대로입니다. 상세 화면을 열 때 Firestore `combos` 원본으로 다시 확인해야 합니다.
 
 ---
 
@@ -343,24 +399,30 @@ WHERE _id NOT IN (SELECT _id FROM recent_searches ORDER BY searched_at DESC LIMI
 4. 계정 `displayName`에 닉네임 저장 → 홈으로 이동
 
 ### 로그인 · 로그아웃
-- 로그인: `signInWithEmailAndPassword`. 로그인 상태는 Firebase가 기억하므로 앱을 다시 켜도 유지됩니다.
-- 로그아웃: `signOut`
+- **로그인:**
+  1. `signInWithEmailAndPassword`로 로그인합니다. 로그인 상태는 Firebase가 기억하므로 앱을 다시 켜도 유지됩니다.
+  2. 이어서 Firestore `users/{uid}/saved`를 읽어 SQLite `saved_combos`를 새로 채운 뒤 화면을 닫습니다.
+- **앱 시작 (이미 로그인된 상태):** 같은 방법으로 사본을 다시 맞춥니다. 다른 휴대폰에서 저장·취소한 것도 반영됩니다. 다 받으면 지금 탭을 다시 그립니다.
+- **로그아웃:** 이 계정의 SQLite 사본을 지운 뒤 `signOut`을 실행합니다. 원본은 Firestore에 그대로 있습니다.
 
 ### 조합 저장
 ```mermaid
 sequenceDiagram
     participant U as 사용자
     participant A as 앱
-    participant L as SQLite saved_combos
+    participant L as SQLite saved_combos (사본)
+    participant S as Firestore users/uid/saved (원본)
     participant F as Firestore combos
     U->>A: 책갈피 누르기
     A->>A: 로그인 확인 (안 했으면 로그인 안내)
     A->>L: 저장 여부 확인 (uid, combo_id)
     alt 저장 안 된 조합
         A->>L: INSERT (카드 글자 복사본)
+        A->>S: 문서 쓰기 (같은 내용)
         A->>F: saveCount + 1
     else 이미 저장한 조합
         A->>L: DELETE
+        A->>S: 문서 삭제
         A->>F: saveCount - 1
     end
     A->>U: 책갈피 모양 변경 + 토스트
@@ -377,13 +439,14 @@ sequenceDiagram
 
 | 파일 | 역할 |
 |---|---|
-| `AppState.java` | Firebase Authentication 현재 사용자 (로그인 여부, 닉네임, 이메일, 로그아웃), 오류 메시지 |
-| `Db.java` | Firestore 컬렉션 이름, `users` 문서 만들기, `saveCount` 변경 |
-| `LocalDb.java` | SQLite (`SQLiteOpenHelper`): 두 테이블 만들기, 저장한 조합·최근 검색어 읽기/쓰기 |
+| `AppState.java` | Firebase Authentication 현재 사용자 (로그인 여부, 닉네임, 이메일), 로그아웃, 저장한 조합 동기화(`syncSavedCombos`), 오류 메시지 |
+| `Db.java` | Firestore 컬렉션 이름, `users` 문서 만들기, 저장한 조합 원본 읽기·쓰기·삭제, `saveCount` 변경 |
+| `LocalDb.java` | SQLite (`SQLiteOpenHelper`): 두 테이블 만들기, 저장한 조합 사본·최근 검색어 읽기/쓰기, 사본 전체 교체 |
 | `SavedCombo.java` | `saved_combos` 한 줄을 담는 클래스 |
 | `firestore.rules` | Firestore 보안 규칙 |
-| `SignupActivity`, `LoginActivity`, `FindPasswordActivity`, `SettingsActivity` | 회원가입, 로그인, 비밀번호 재설정, 닉네임·언어 변경, 탈퇴 |
-| `Ui.java` (`toggleSave`), `ComboDetailActivity`, `MySavedFragment` | 조합 저장·취소, 저장한 조합 목록 |
+| `SignupActivity`, `LoginActivity`, `FindPasswordActivity`, `SettingsActivity` | 회원가입, 로그인(+동기화), 비밀번호 재설정, 닉네임·언어 변경, 탈퇴 |
+| `MainActivity` | 앱 시작 때 저장한 조합 동기화 |
+| `Ui.java` (`toggleSave`), `ComboDetailActivity`, `MySavedFragment`, `HomeFragment` | 조합 저장·취소, 저장한 조합 목록, 홈의 최근 저장 1장 |
 | `SearchFragment`, `SearchResultFragment` | 최근 검색어 |
 
 ---
@@ -394,7 +457,7 @@ sequenceDiagram
 |---|---|
 | Authentication (가입 · 로그인 · 로그아웃 · 비밀번호 재설정 · 탈퇴) | 구현 |
 | `users` (가입 시 저장, 닉네임 · 언어 변경) | 구현 |
-| SQLite `saved_combos` (저장 · 취소 · 마이 > 저장한 조합 목록) | 구현 |
+| `users/{uid}/saved` 원본 + SQLite `saved_combos` 사본 (저장 · 취소 · 동기화 · 마이 > 저장한 조합 · 홈의 저장한 조합 칸) | 구현 |
 | SQLite `recent_searches` (추가 · 한 개 삭제 · 전체 삭제) | 구현 |
 | `combos`, `ratings`, `products`, `foundStores`, `reports`, Storage | 설계 완료, 화면 연결 예정 |
 
