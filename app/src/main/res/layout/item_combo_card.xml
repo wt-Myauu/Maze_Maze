@@ -12,7 +12,7 @@
     - 한 번만 만들어 두고 다른 화면에서 <include> 로 불러 씁니다.
     - 지금 적힌 글자('조합 이름' 등)는 와이어프레임의 예시이고,
       실제 내용은 나중에 백엔드가 Firebase 데이터로 채웁니다.
-    - 크기는 와이어프레임과 같게: 사진 96 × 96, 이름 15sp, 설명 · 별점 12sp, 태그 11sp
+    - 크기는 사진 112 × 112 (처음 96에서 키움), 이름 15sp, 설명 · 별점 12sp, 태그 11sp
     - 기획서: '조합 정보를 필요한 제품 + 간단한 조리법의 카드 형태로 요약'
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -24,150 +24,188 @@
     android:clickable="true"
     android:focusable="true"
     android:orientation="horizontal"
-    android:padding="12dp">
+    android:padding="14dp">
 
-    <!-- ① 왼쪽: 조합 대표 사진 (사진이 없을 땐 회분홍 상자) -->
+    <!--
+        ① 왼쪽: 조합 대표 사진 (사진이 없을 땐 회분홍 상자)
+        - layout_gravity="center_vertical" : 카드 높이가 사진보다 커져도 사진이 세로 가운데에 오도록
+    -->
     <ImageView
         android:id="@+id/iv_combo_photo"
-        android:layout_width="96dp"
-        android:layout_height="96dp"
+        android:layout_width="112dp"
+        android:layout_height="112dp"
+        android:layout_gravity="center_vertical"
         android:background="@drawable/bg_photo_placeholder"
         android:contentDescription="조합 사진"
         android:scaleType="centerCrop" />
 
-    <!-- ② 가운데: 글자 정보 묶음 (남는 가로 공간을 모두 차지: weight=1) -->
+    <!--
+        ②+③ 글자 묶음과 오른쪽 버튼 열을 한 줄로 묶음
+        - 이 묶음의 높이 = 글자 4줄의 높이. 사진 높이(112dp) 안에서 세로 가운데에 놓임
+        - 오른쪽 버튼 열은 height="match_parent" 로 글자 묶음과 높이가 같아짐
+          → 책갈피 버튼은 '조합 이름' 줄에, 저장 횟수는 '태그' 줄에 나란히 맞춰짐
+    -->
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
+        android:layout_gravity="center_vertical"
+        android:layout_marginStart="14dp"
         android:layout_weight="1"
-        android:orientation="vertical"
-        android:layout_gravity="center_vertical">
+        android:orientation="horizontal">
 
-        <!-- 조합 이름 -->
-        <TextView
-            android:id="@+id/tv_combo_name"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="조합 이름"
-            android:textColor="@color/text_main"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <!-- 제품 개수 · 구매처  +  (필요할 때만) 품절 경고 배지 -->
+        <!-- ② 가운데: 글자 정보 묶음 (남는 가로 공간을 모두 차지: weight=1) -->
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <!-- 검색 결과에서는 '컵라면 외 2개 · 편의점' 처럼 바뀌어 표시됨 -->
-            <TextView
-                android:id="@+id/tv_combo_info"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="제품 3개 · 편의점"
-                android:textColor="@color/text_sub"
-                android:textSize="12sp" />
+            android:layout_weight="1"
+            android:orientation="vertical">
 
             <!--
-                '! 품절 많음' 배지
-                - visibility="gone" : 평소엔 숨김(자리도 차지 안 함). 2장 강의자료 visibility 속성 참고
-                - 같은 제품에 신고가 3번 이상 쌓이면 백엔드가 보이게(visible) 바꿉니다. (기획서 단종·품절 흐름 2번)
+                글자 4줄이 사진 높이(112dp) 안에 들어오도록 함
+                - includeFontPadding="false" : 글꼴 위아래에 붙는 여분 공간을 없앰
+                - 줄 사이 간격 6dp · 6dp · 8dp
+            -->
+
+            <!-- 조합 이름 -->
+            <TextView
+                android:id="@+id/tv_combo_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="조합 이름"
+                android:textColor="@color/text_main"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <!-- 제품 개수 · 구매처  +  (필요할 때만) 품절 경고 배지 -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <!-- 검색 결과에서는 '컵라면 외 2개 · 편의점' 처럼 바뀌어 표시됨 -->
+                <TextView
+                    android:id="@+id/tv_combo_info"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
+                    android:text="제품 3개 · 편의점"
+                    android:textColor="@color/text_sub"
+                    android:textSize="12sp" />
+
+                <!--
+                    '! 품절 많음' 배지
+                    - visibility="gone" : 평소엔 숨김(자리도 차지 안 함). 2장 강의자료 visibility 속성 참고
+                    - 같은 제품에 신고가 3번 이상 쌓이면 백엔드가 보이게(visible) 바꿉니다. (기획서 단종·품절 흐름 2번)
+                -->
+                <TextView
+                    android:id="@+id/tv_combo_warning"
+                    style="@style/MazeWarningBadge"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <!-- 별점 줄: ★ 4.5 (3)  /  평가가 없으면 ☆ 아직 평가 없음 -->
+            <TextView
+                android:id="@+id/tv_combo_rating"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:drawableStart="@drawable/ic_star"
+                android:drawablePadding="3dp"
+                android:gravity="center_vertical"
+                android:includeFontPadding="false"
+                android:text="@string/sample_rating"
+                android:textColor="@color/text_main"
+                android:textSize="12sp" />
+
+            <!-- 태그 줄 (최대 3개, 기획서·와이어프레임 기준) -->
+            <LinearLayout
+                android:id="@+id/layout_combo_tags"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/MazeTag"
+                    android:includeFontPadding="false"
+                    android:text="@string/taste_spicy" />
+
+                <TextView
+                    style="@style/MazeTag"
+                    android:includeFontPadding="false"
+                    android:text="@string/situation_korean" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!--
+            ③ 오른쪽: 책갈피(저장) 버튼 + 저장된 횟수
+            - layout_height="match_parent" : 글자 묶음과 같은 높이
+              → 맨 위 책갈피는 이름 줄, 맨 아래 저장 횟수는 태그 줄과 나란히
+        -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="end"
+            android:orientation="vertical">
+
+            <!--
+                책갈피 버튼: 누르면 '저장한 조합'에 추가 (로그인 필요)
+                - 저장 전: 빈 책갈피(ic_bookmark_border) / 저장 후: 분홍 책갈피(ic_bookmark)
+            -->
+            <ImageButton
+                android:id="@+id/btn_combo_save"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="저장하기"
+                android:padding="4dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_bookmark_border" />
+
+            <!--
+                '⋮' 더 보기 버튼 (마이 > 올린 조합 탭에서만 보임, 평소엔 숨김)
+                - 누르면 수정하기/삭제하기 메뉴 (menu_my_card_context.xml)
+            -->
+            <ImageButton
+                android:id="@+id/btn_combo_more"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="더 보기"
+                android:padding="4dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_more_vert"
+                android:visibility="gone" />
+
+            <!-- 위 버튼과 아래 숫자 사이를 벌려 주는 빈 공간 -->
+            <View
+                android:layout_width="1dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <!--
+                이 조합이 저장된 횟수
+                - 태그(글자 + 위아래 여백 2dp)보다 낮아서, 아래 여백 2dp 를 주어 태그 줄의 가운데 높이에 맞춤
             -->
             <TextView
-                android:id="@+id/tv_combo_warning"
-                style="@style/MazeWarningBadge"
-                android:visibility="gone" />
+                android:id="@+id/tv_combo_save_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="2dp"
+                android:drawableStart="@drawable/ic_bookmark_small"
+                android:drawablePadding="1dp"
+                android:gravity="center_vertical"
+                android:includeFontPadding="false"
+                android:text="12"
+                android:textColor="@color/text_hint"
+                android:textSize="11sp" />
         </LinearLayout>
 
-        <!-- 별점 줄: ★ 4.5 (3)  /  평가가 없으면 ☆ 아직 평가 없음 -->
-        <TextView
-            android:id="@+id/tv_combo_rating"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:drawableStart="@drawable/ic_star"
-            android:drawablePadding="3dp"
-            android:gravity="center_vertical"
-            android:text="@string/sample_rating"
-            android:textColor="@color/text_main"
-            android:textSize="12sp" />
-
-        <!-- 태그 줄 (최대 3개, 기획서·와이어프레임 기준) -->
-        <LinearLayout
-            android:id="@+id/layout_combo_tags"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:orientation="horizontal">
-
-            <TextView
-                style="@style/MazeTag"
-                android:text="@string/taste_spicy" />
-
-            <TextView
-                style="@style/MazeTag"
-                android:text="@string/situation_korean" />
-        </LinearLayout>
-    </LinearLayout>
-
-    <!-- ③ 오른쪽: 책갈피(저장) 버튼 + 저장된 횟수 -->
-    <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="match_parent"
-        android:gravity="end"
-        android:orientation="vertical">
-
-        <!--
-            책갈피 버튼: 누르면 '저장한 조합'에 추가 (로그인 필요)
-            - 저장 전: 빈 책갈피(ic_bookmark_border) / 저장 후: 분홍 책갈피(ic_bookmark)
-        -->
-        <ImageButton
-            android:id="@+id/btn_combo_save"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="저장하기"
-            android:padding="4dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_bookmark_border" />
-
-        <!--
-            '⋮' 더 보기 버튼 (마이 > 올린 조합 탭에서만 보임, 평소엔 숨김)
-            - 누르면 수정하기/삭제하기 메뉴 (menu_my_card_context.xml)
-        -->
-        <ImageButton
-            android:id="@+id/btn_combo_more"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="더 보기"
-            android:padding="4dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_more_vert"
-            android:visibility="gone" />
-
-        <!-- 위 버튼과 아래 숫자 사이를 벌려 주는 빈 공간 -->
-        <View
-            android:layout_width="1dp"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
-
-        <!-- 이 조합이 저장된 횟수 -->
-        <TextView
-            android:id="@+id/tv_combo_save_count"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:drawableStart="@drawable/ic_bookmark_small"
-            android:drawablePadding="1dp"
-            android:gravity="center_vertical"
-            android:text="12"
-            android:textColor="@color/text_hint"
-            android:textSize="11sp" />
     </LinearLayout>
 
 </LinearLayout>
