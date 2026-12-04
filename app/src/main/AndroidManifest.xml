@@ -37,6 +37,17 @@
         <!-- 마이페이지 흐름 -->
         <activity android:name=".SettingsActivity" />       <!-- activity_settings.xml -->
         <activity android:name=".WebActivity" />            <!-- activity_web.xml (이용약관·개인정보처리방침) -->
+
+        <!-- 카메라로 찍은 사진을 받을 임시 파일 주소를 카메라 앱에 빌려주는 장치 (res/xml/file_paths.xml) -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 
 </manifest>

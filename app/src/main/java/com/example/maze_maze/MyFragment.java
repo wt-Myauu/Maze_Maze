@@ -118,7 +118,7 @@ public class MyFragment extends Fragment {
         }
     }
 
-    /** 프로필 아래 숫자: 올린 조합(Firestore) · 저장한 조합(SQLite 사본) · 내 평가 */
+    /** 프로필 아래 숫자: 올린 조합(Firestore) · 저장한 조합(SQLite 사본) · 내 평가(Firestore myRatings) */
     private void showCounts() {
         String uid = AppState.user().getUid();
         TextView uploaded = root.findViewById(R.id.tv_count_uploaded);
@@ -126,7 +126,12 @@ public class MyFragment extends Fragment {
         TextView reviews = root.findViewById(R.id.tv_count_reviews);
 
         saved.setText(String.valueOf(LocalDb.get(requireContext()).getSavedCombos(uid).size()));
-        reviews.setText("0");   // 평가하기를 연결하면 내 ratings 개수로 바꿀 부분
+        reviews.setText("-");
+        Db.myRatings(uid).addOnSuccessListener(snapshot -> {
+            if (isAdded() && getView() != null) {
+                reviews.setText(String.valueOf(snapshot.size()));
+            }
+        });
         uploaded.setText("-");  // 불러오는 동안
         Db.myCombos(uid).addOnSuccessListener(snapshot -> {
             if (isAdded() && getView() != null) {

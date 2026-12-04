@@ -321,7 +321,22 @@ public final class Ui {
         dialog.show();
     }
 
-    /** 사진 추가 시트 (dialog_photo_add.xml) : 카메라 · 갤러리는 2차에서 연결 */
+    /** 사진 추가 시트 (dialog_photo_add.xml) : 카메라로 촬영 → onCamera, 갤러리에서 선택 → onGallery */
+    public static void showPhotoAdd(Context context, Runnable onCamera, Runnable onGallery) {
+        BottomSheetDialog dialog = bottomSheet(context, R.layout.dialog_photo_add);
+        dialog.findViewById(R.id.btn_photo_camera).setOnClickListener(v -> {
+            dialog.dismiss();
+            onCamera.run();
+        });
+        dialog.findViewById(R.id.btn_photo_gallery).setOnClickListener(v -> {
+            dialog.dismiss();
+            onGallery.run();
+        });
+        dialog.findViewById(R.id.btn_photo_cancel).setOnClickListener(v -> dialog.dismiss());
+        dialog.show();
+    }
+
+    /** 사진 추가 시트 (아직 사진을 받지 않는 곳: 제품 사진) */
     public static void showPhotoAdd(Context context) {
         BottomSheetDialog dialog = bottomSheet(context, R.layout.dialog_photo_add);
         dialog.findViewById(R.id.btn_photo_camera).setOnClickListener(v -> {

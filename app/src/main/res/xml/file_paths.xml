@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    카메라로 찍은 사진을 잠깐 담아 둘 폴더 (앱 캐시 폴더 안의 camera/)
+    카메라 앱이 이 폴더에 사진을 저장할 수 있도록 FileProvider 로 주소(content://)를 빌려줌
+-->
+<paths>
+    <cache-path name="camera" path="camera/" />
+</paths>

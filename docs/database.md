@@ -64,7 +64,8 @@ flowchart LR
 
 ```text
 users/{uid}                        회원 정보
-  └ saved/{comboId}                저장한 조합 원본 (SQLite saved_combos 가 사본)
+  ├ saved/{comboId}                저장한 조합 원본 (SQLite saved_combos 가 사본)
+  └ myRatings/{comboId}            내 평가 사본 (마이 > 내 평가 목록용)
 combos/{comboId}                   조합 게시글
   └ ratings/{uid}                  평가 (한 사람이 한 조합에 하나)
 products/{productId}               제품 (다른 사용자가 올린 제품을 다시 고를 수 있음)
@@ -78,6 +79,7 @@ products/{productId}               제품 (다른 사용자가 올린 제품을 
 erDiagram
     users ||--o{ combos : "작성"
     users ||--o{ saved : "저장"
+    users ||--o{ myRatings : "내 평가 사본"
     combos ||--o{ saved : "저장됨"
     combos ||--o{ ratings : "평가 받음"
     users ||--o{ ratings : "평가"
@@ -104,12 +106,21 @@ erDiagram
         number ratingCount
         number savedAt "밀리초"
     }
+    myRatings {
+        string comboId PK "문서 id = 조합 id"
+        string comboTitle
+        string comboPhotoUrl
+        number score "1~5"
+        string comment
+        timestamp createdAt
+    }
     combos {
         string comboId PK "자동 id"
         string authorUid FK
         string authorNickname
         string title
-        string mainPhotoUrl "Storage 주소"
+        string mainPhotoUrl "첫 번째 대표 사진"
+        array photoUrls "대표 사진 최대 5장"
         array products "제품 목록"
         array steps "조리 순서"
         array tags "최대 3개"
@@ -186,7 +197,8 @@ erDiagram
 | `authorUid` | string | 작성자 uid → `users` |
 | `authorNickname` | string | 작성자 닉네임 (목록에서 바로 보여 주려고 복사해 둠) |
 | `title` | string | 조합 이름 |
-| `mainPhotoUrl` | string | 대표 사진 (Storage 주소) |
+| `mainPhotoUrl` | string | 첫 번째 대표 사진 (카드 · 저장 목록에 사용) |
+| `photoUrls` | array\<string\> | 대표 사진 최대 5장 (상세 화면에서 넘겨 보기) |
 | `products` | array | 필요한 제품 목록. 원소: `{ productId, name, nameJp, photoUrl, storeType, storeName, boughtAt }` (`storeName`은 화면에 보이는 매장 이름, 예: 세븐일레븐 난바역점) |
 | `steps` | array | 조리 순서. 원소: `{ order, text, photoUrl }` (`photoUrl`은 없을 수 있음) |
 | `tags` | array\<string\> | 맛·상황 태그, 최대 3개 (예: `매콤`, `한국맛 그리울 때`) |
@@ -203,12 +215,29 @@ erDiagram
 
 | 필드 | 타입 | 설명 |
 |---|---|---|
+| `uid` | string | 평가한 사람 (문서 id와 같음) |
 | `score` | number | 별점 1~5 |
-| `comment` | string | 한 줄 평 |
+| `comment` | string | 한 줄 평 (선택, 50자 이내) |
 | `nickname` | string | 평가한 사람 닉네임 (복사본) |
 | `createdAt` | timestamp | 평가 시각 |
 
-문서 id를 평가한 사람의 uid로 정했습니다. 같은 사람이 같은 조합에 다시 평가하면 새 문서가 생기지 않고 기존 평가가 고쳐집니다.
+- 문서 id를 평가한 사람의 uid로 정했습니다. 같은 사람이 같은 조합에 다시 평가하면 새 문서가 생기지 않고 기존 평가가 고쳐집니다(계정당 하나).
+- 내가 올린 조합에는 평가할 수 없습니다(앱에서 막음).
+- 평가를 저장할 때는 **트랜잭션** 하나로 아래 세 가지를 함께 처리합니다. 중간에 실패하면 셋 다 저장되지 않습니다.
+  1. `ratings/{uid}` 쓰기
+  2. `combos/{comboId}`의 `ratingAvg`(소수 첫째 자리), `ratingCount` 다시 계산. 다시 평가한 경우 예전 점수를 빼고 새 점수를 넣음
+  3. `users/{uid}/myRatings/{comboId}` 사본 쓰기
+
+#### `users/{uid}/myRatings/{comboId}` 내 평가 (사본)
+
+| 필드 | 타입 | 설명 |
+|---|---|---|
+| `comboId` | string | 평가한 조합 id |
+| `comboTitle`, `comboPhotoUrl` | string | 목록에 보여 줄 조합 이름 · 사진 (평가할 때의 값) |
+| `score`, `comment` | number, string | 내가 준 점수와 한 줄 평 |
+| `createdAt` | timestamp | 평가 시각 |
+
+마이 > 내 평가는 여러 조합에 흩어진 `ratings`를 모으는 대신 이 사본을 읽습니다. 컬렉션 그룹 쿼리를 쓰면 Firestore 색인을 따로 만들어야 해서 사본을 두었습니다.
 
 #### `products/{productId}` 제품
 
@@ -250,11 +279,13 @@ erDiagram
 
 | 경로 | 내용 |
 |---|---|
-| `combos/{comboId}/main.jpg` | 조합 대표 사진 |
-| `combos/{comboId}/steps/{순서}.jpg` | 조리 순서 사진 |
+| `combos/{comboId}/main.jpg` | 예시 조합 대표 사진 |
+| `combos/{comboId}/main_{시각}_{번호}.jpg` | 앱에서 등록한 대표 사진 (최대 5장) |
+| `combos/{comboId}/steps/{시각}_{순서}.jpg` | 조리 순서 사진 |
 | `products/{productId}.jpg` | 제품 사진 |
 
 - Firestore에는 사진 파일 대신 이 경로의 다운로드 주소(`...Url`)만 저장합니다. 앱은 Glide 라이브러리로 그 주소의 사진을 불러와 보여 줍니다.
+- 올리기 전에 긴 변을 1280픽셀로 줄이고 JPEG(품질 85)로 다시 저장합니다(`Photos.java`). 파일 이름에 올린 시각을 붙여, 수정할 때 같은 이름 파일을 덮어쓰지 않게 했습니다.
 - Storage를 쓰려면 Firebase 프로젝트가 Blaze(종량제) 요금제여야 합니다. 무료 사용량 안에서 쓰도록 버킷 위치는 US 지역으로 정했습니다.
 - 보안 규칙은 프로젝트 맨 위의 [`storage.rules`](../storage.rules)에 있습니다. 누구나 볼 수 있고, 로그인한 사용자만 5MB 이하 이미지 파일을 올릴 수 있습니다.
 
@@ -266,6 +297,7 @@ erDiagram
 |---|---|---|
 | `users/{uid}` | 로그인한 사용자 | 본인만 |
 | `users/{uid}/saved` | 본인만 | 본인만 |
+| `users/{uid}/myRatings` | 본인만 | 본인만 |
 | `combos/{comboId}` | 누구나 (로그인 없이 둘러보기) | 작성자만 수정·삭제. 다른 사용자는 `ratingAvg`, `ratingCount`, `saveCount` 숫자만 변경 가능 |
 | `combos/.../ratings/{uid}` | 누구나 | 본인 평가만 |
 | `products/{productId}` | 누구나 | 로그인하면 추가. 수정은 `reportCount`, `lastSeenAt`만 |
@@ -447,7 +479,9 @@ sequenceDiagram
 | `LocalDb.java` | SQLite (`SQLiteOpenHelper`): 두 테이블 만들기, 저장한 조합 사본·최근 검색어 읽기/쓰기, 사본 전체 교체 |
 | `SavedCombo.java` | `saved_combos` 한 줄을 담는 클래스 |
 | `firestore.rules`, `storage.rules` | Firestore · Storage 보안 규칙 |
-| `HomeFragment`, `ComboDetailActivity` | 조합 목록(인기순·최신순)과 조합 상세를 Firestore에서 불러오기 |
+| `HomeFragment`, `ComboDetailActivity` | 조합 목록(인기순·최신순)과 조합 상세 · 평가하기 |
+| `ComboRegisterActivity`, `AddProductActivity`, `Photos.java` | 조합 등록 · 수정, 제품 추가, 사진 촬영 · 선택 · 줄이기 · 올리기 |
+| `MyUploadedFragment`, `MyReviewsFragment` | 마이 > 올린 조합(수정 · 삭제), 내 평가 |
 | `SeedData.java` | 시연용 예시 조합 5개 등록 (임시) |
 | `SignupActivity`, `LoginActivity`, `FindPasswordActivity`, `SettingsActivity` | 회원가입, 로그인(+동기화), 비밀번호 재설정, 닉네임·언어 변경, 탈퇴 |
 | `MainActivity` | 앱 시작 때 저장한 조합 동기화 |
@@ -467,7 +501,9 @@ sequenceDiagram
 | `combos` 읽기 (홈 '조합 둘러보기' 인기순·최신순, 조합 상세의 이름·작성자·사진·태그·제품·조리 순서, 마이 > 올린 조합) | 구현 |
 | `combos` 삭제 (마이 > 올린 조합의 삭제하기, Storage 대표 사진 포함) | 구현 |
 | Storage 대표 사진 (예시 조합 5개) | 구현 |
-| `combos` 쓰기 (조합 등록 화면), `ratings`, `products`, `foundStores`, `reports` | 설계 완료, 화면 연결 예정 |
+| `combos` 쓰기 (조합 등록 · 수정: 대표 사진 5장, 순서 사진, 제품, 태그) | 구현 |
+| `ratings` + `myRatings` (평가하기 · 다시 평가, 상세 평가 목록 · 모두 보기, 마이 > 내 평가) | 구현 |
+| `products`, `foundStores`, `reports` | 설계 완료, 화면 연결 예정 (제품은 지금 조합 문서 안 `products` 배열에만 저장) |
 
 **예시 조합 5개 (시연용, 임시 기능)**
 

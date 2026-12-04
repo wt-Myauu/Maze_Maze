@@ -2,7 +2,8 @@
 // Firebase 콘솔 > Firestore Database > 규칙(Rules) 탭에 그대로 붙여 넣고 '게시'를 누르면 됩니다.
 //
 //   users/{uid}                  회원 정보          본인만 쓰기
-//     └ saved/{comboId}          저장한 조합 (원본)  본인만 읽기 · 쓰기
+//     ├ saved/{comboId}          저장한 조합 (원본)  본인만 읽기 · 쓰기
+//     └ myRatings/{comboId}      내 평가 사본       본인만 읽기 · 쓰기
 //   combos/{comboId}             조합 게시글        누구나 읽기, 작성자만 수정 · 삭제
 //     └ ratings/{uid}            평가              누구나 읽기, 본인 평가만 쓰기
 //   products/{productId}         제품              누구나 읽기, 로그인하면 추가
@@ -31,6 +32,9 @@ service cloud.firestore {
       allow create, update, delete: if isMe(uid);
 
       match /saved/{comboId} {
+        allow read, write: if isMe(uid);
+      }
+      match /myRatings/{comboId} {
         allow read, write: if isMe(uid);
       }
     }

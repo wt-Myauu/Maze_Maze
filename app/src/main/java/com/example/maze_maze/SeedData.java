@@ -185,6 +185,7 @@ public final class SeedData {
                     combo.put("authorNickname", AppState.nickname());
                     combo.put("title", seed.title);
                     combo.put("mainPhotoUrl", url.toString());
+                    combo.put("photoUrls", Arrays.asList(url.toString()));
                     combo.put("products", seed.products);
                     combo.put("steps", seed.steps);
                     combo.put("tags", seed.tags);

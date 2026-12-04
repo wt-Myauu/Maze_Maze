@@ -41,6 +41,7 @@ public final class Db {
     // ----- 컬렉션 이름 -----
     public static final String USERS = "users";
     public static final String SAVED = "saved";
+    public static final String MY_RATINGS = "myRatings";
     public static final String COMBOS = "combos";
     public static final String RATINGS = "ratings";
     public static final String PRODUCTS = "products";
@@ -97,6 +98,25 @@ public final class Db {
         return t == null ? 0 : t.toDate().getTime();
     }
 
+    /** 대표 사진 주소 목록: photoUrls 배열이 있으면 그것, 없으면(예시 조합) mainPhotoUrl 한 장 */
+    @SuppressWarnings("unchecked")
+    public static List<String> photoUrlsOf(DocumentSnapshot doc) {
+        List<String> urls = new ArrayList<>();
+        List<String> list = (List<String>) doc.get("photoUrls");
+        if (list != null) {
+            for (String url : list) {
+                if (url != null && !url.isEmpty()) {
+                    urls.add(url);
+                }
+            }
+        }
+        String main = doc.getString("mainPhotoUrl");
+        if (urls.isEmpty() && main != null && !main.isEmpty()) {
+            urls.add(main);
+        }
+        return urls;
+    }
+
     /** combos 문서 → 카드 한 장에 필요한 내용 (SavedCombo 모양) */
     @SuppressWarnings("unchecked")
     public static SavedCombo cardOf(DocumentSnapshot doc) {
@@ -121,6 +141,81 @@ public final class Db {
         List<String> tags = (List<String>) doc.get("tags");
         combo.tags = tags == null ? "" : String.join(",", tags);
         return combo;
+    }
+
+    // =====================================================================
+    // combos/{comboId}/ratings/{uid} : 평가  +  users/{uid}/myRatings/{comboId} : 내 평가 사본
+    // =====================================================================
+
+    /** 이 조합의 평가 목록 (최신순, limit 개까지) */
+    public static Task<QuerySnapshot> loadRatings(String comboId, long limit) {
+        return combo(comboId).collection(RATINGS)
+                .orderBy("createdAt", Query.Direction.DESCENDING)
+                .limit(limit)
+                .get();
+    }
+
+    /** 내가 이 조합에 남긴 평가 (없으면 exists() == false) */
+    public static Task<DocumentSnapshot> myRatingOf(String comboId, String uid) {
+        return combo(comboId).collection(RATINGS).document(uid).get();
+    }
+
+    /** 마이 > 내 평가 목록 (최신순) */
+    public static Task<QuerySnapshot> myRatings(String uid) {
+        return user(uid).collection(MY_RATINGS).orderBy("createdAt", Query.Direction.DESCENDING).get();
+    }
+
+    /**
+     * 평가 저장 (트랜잭션: 아래 세 가지가 모두 되거나, 하나도 안 되거나)
+     * ① combos/{comboId}/ratings/{uid}      평가 원본 (다시 평가하면 덮어씀 → 계정당 하나)
+     * ② combos/{comboId} 의 ratingAvg · ratingCount 다시 계산
+     * ③ users/{uid}/myRatings/{comboId}      마이 > 내 평가에 보여 줄 사본 (조합 이름 · 사진 포함)
+     */
+    public static Task<Void> submitRating(String comboId, String comboTitle, String comboPhotoUrl,
+                                          int score, String comment) {
+        String uid = AppState.user().getUid();
+        String nickname = AppState.nickname();
+        DocumentReference comboRef = combo(comboId);
+        DocumentReference ratingRef = comboRef.collection(RATINGS).document(uid);
+        DocumentReference mineRef = user(uid).collection(MY_RATINGS).document(comboId);
+
+        return store().runTransaction(transaction -> {
+            DocumentSnapshot comboDoc = transaction.get(comboRef);
+            DocumentSnapshot oldRating = transaction.get(ratingRef);
+
+            Double avg = comboDoc.getDouble("ratingAvg");
+            Long count = comboDoc.getLong("ratingCount");
+            double sum = (avg == null ? 0 : avg) * (count == null ? 0 : count);
+            long newCount = count == null ? 0 : count;
+            if (oldRating.exists()) {
+                Long oldScore = oldRating.getLong("score");   // 다시 평가: 예전 점수를 빼고 새 점수로
+                sum -= oldScore == null ? 0 : oldScore;
+            } else {
+                newCount++;                                    // 처음 평가: 개수 +1
+            }
+            sum += score;
+            double newAvg = newCount == 0 ? 0 : Math.round(sum / newCount * 10) / 10.0;   // 소수 첫째 자리
+
+            Map<String, Object> rating = new HashMap<>();
+            rating.put("uid", uid);
+            rating.put("nickname", nickname);
+            rating.put("score", score);
+            rating.put("comment", comment);
+            rating.put("createdAt", FieldValue.serverTimestamp());
+            transaction.set(ratingRef, rating);
+
+            transaction.update(comboRef, "ratingAvg", newAvg, "ratingCount", newCount);
+
+            Map<String, Object> mine = new HashMap<>();
+            mine.put("comboId", comboId);
+            mine.put("comboTitle", comboTitle);
+            mine.put("comboPhotoUrl", comboPhotoUrl);
+            mine.put("score", score);
+            mine.put("comment", comment);
+            mine.put("createdAt", FieldValue.serverTimestamp());
+            transaction.set(mineRef, mine);
+            return null;
+        });
     }
 
     // =====================================================================

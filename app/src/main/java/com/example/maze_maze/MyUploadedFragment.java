@@ -110,7 +110,7 @@ public class MyUploadedFragment extends Fragment {
         SavedCombo combo = Ui.comboOf(card);
         if (item.getItemId() == R.id.context_edit) {
             Intent intent = new Intent(requireContext(), ComboRegisterActivity.class);
-            intent.putExtra(ComboRegisterActivity.EXTRA_EDIT_MODE, true);
+            intent.putExtra(ComboRegisterActivity.EXTRA_EDIT_ID, combo.comboId);
             startActivity(intent);
             return true;
         }

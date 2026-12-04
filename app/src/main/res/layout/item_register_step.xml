@@ -49,35 +49,50 @@
         android:textSize="14sp" />
 
     <!--
-        조리 사진 상자 (누르면 사진 추가)
+        조리 사진 상자 (누르면 사진 추가, 사진이 있으면 다시 눌러 바꾸기 · 빼기)
         - 96 × 96dp 정사각형 회색 점선 상자 (bg_photo_add_gray)
           · 너비를 비율(weight)로 정하면 화면마다 너비가 달라져 정사각형이 안 되므로 크기를 고정함
         - 입력칸 최소 높이도 같은 96dp
+        - 사진을 고르면 iv_reg_step_photo 에 미리보기가 보이고, 카메라 아이콘 칸은 숨김
     -->
-    <LinearLayout
+    <FrameLayout
         android:id="@+id/btn_reg_step_photo"
         android:layout_width="96dp"
         android:layout_height="96dp"
         android:background="@drawable/bg_photo_add_gray"
         android:clickable="true"
-        android:focusable="true"
-        android:gravity="center"
-        android:orientation="vertical">
+        android:focusable="true">
+
+        <LinearLayout
+            android:id="@+id/layout_reg_step_photo_empty"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="조리 사진 추가"
+                android:src="@drawable/ic_camera" />
+
+            <TextView
+                style="@style/MazeCaption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:includeFontPadding="false"
+                android:text="사진 (선택)"
+                android:textSize="12sp" />
+        </LinearLayout>
 
         <ImageView
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:contentDescription="조리 사진 추가"
-            android:src="@drawable/ic_camera" />
-
-        <TextView
-            style="@style/MazeCaption"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:includeFontPadding="false"
-            android:text="사진 (선택)"
-            android:textSize="12sp" />
-    </LinearLayout>
+            android:id="@+id/iv_reg_step_photo"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="조리 사진"
+            android:scaleType="centerCrop"
+            android:visibility="gone" />
+    </FrameLayout>
 
 </LinearLayout>

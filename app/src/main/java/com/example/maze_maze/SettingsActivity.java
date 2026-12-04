@@ -20,6 +20,7 @@ import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.UserProfileChangeRequest;
+import com.google.firebase.firestore.DocumentSnapshot;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -78,7 +79,7 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     /**
-     * 회원 탈퇴: ① 저장한 조합(users/{uid}/saved) 삭제 → ② users/{uid} 문서 삭제 → ③ Firebase 계정 삭제
+     * 회원 탈퇴: ① 저장한 조합(users/{uid}/saved) · 내 평가 사본(myRatings) 삭제 → ② users/{uid} 문서 삭제 → ③ Firebase 계정 삭제
      *          → ④ 이 휴대폰의 SQLite 사본 삭제 → 홈
      * (Firestore 를 먼저 지우는 이유: 계정을 먼저 지우면 로그인이 풀려서 보안 규칙상 문서를 지울 수 없음.
      *  하위 컬렉션 saved 는 users 문서를 지워도 자동으로 지워지지 않아서 하나씩 지움)
@@ -97,6 +98,17 @@ public class SettingsActivity extends AppCompatActivity {
                     if (task.isSuccessful()) {
                         for (SavedCombo combo : task.getResult()) {
                             deletes.add(Db.deleteSaved(uid, combo.comboId));
+                        }
+                    }
+                    return Tasks.whenAll(deletes);
+                })
+                // 내 평가 사본(users/{uid}/myRatings)도 하나씩 지움 (조합에 남긴 평가 원본은 다른 사람이 보는 내용이라 그대로 둠)
+                .continueWithTask(task -> Db.myRatings(uid))
+                .continueWithTask(task -> {
+                    List<Task<Void>> deletes = new ArrayList<>();
+                    if (task.isSuccessful()) {
+                        for (DocumentSnapshot doc : task.getResult().getDocuments()) {
+                            deletes.add(doc.getReference().delete());
                         }
                     }
                     return Tasks.whenAll(deletes);

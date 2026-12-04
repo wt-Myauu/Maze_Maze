@@ -1,43 +1,95 @@
 package com.example.maze_maze;
 
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.CheckBox;
+import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.android.gms.tasks.Task;
+import com.google.android.gms.tasks.Tasks;
+import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.FieldValue;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 /**
- * [조합 등록] activity_combo_register.xml  (와이어프레임: 조합 등록 흐름)
+ * [조합 등록 · 수정] activity_combo_register.xml  (와이어프레임: 조합 등록 흐름)
  *
- * - 로그인 안 한 상태로 들어오면 → '로그인이 필요해요' 대화상자 (나중에 → 닫기, 로그인 → 로그인 화면)
- * - ✕ 닫기                  → 이 화면 닫기
- * - 대표 사진 칸 · 순서의 사진 칸 → 사진 추가 시트
- * - 제품 추가                  → 제품 추가 화면 (AddProductActivity)
- * - 제품 줄의 ✕               → 그 제품 빼기
- * - 순서 추가                  → 조리 순서 한 칸 더 (item_register_step.xml)
- * - 맛 · 상황 태그              → 최대 3개 (넘으면 토스트)
- * - 등록하기                   → 조합 상세(등록 완료)로 이동
- * - 마이 > 올린 조합의 '수정하기'로 들어오면 제목 · 버튼이 '수정' 으로 바뀜 (EXTRA_EDIT_MODE)
+ * - 로그인 안 한 상태로 들어오면   → '로그인이 필요해요' 대화상자 (나중에 → 닫기, 로그인 → 로그인 화면)
+ * - 대표 사진 칸                 → 사진 추가 시트 → 카메라 촬영 / 갤러리 선택 (최대 5장, 첫 장이 대표)
+ * - 순서의 사진 칸               → 같은 시트 → 그 순서의 사진 (1장)
+ * - 제품 추가                    → 제품 추가 화면 → 결과를 받아 제품 줄 추가,  줄의 ✕ → 빼기
+ * - 순서 추가                    → 조리 순서 한 칸 더
+ * - 맛 · 상황 태그                → 최대 3개
+ * - 등록하기                     → 입력 확인 → 사진을 Storage 에 올림 → Firestore combos 에 저장 → 조합 상세
+ * - 마이 > 올린 조합의 '수정하기'  → EXTRA_EDIT_ID 로 조합 id 를 받아 내용을 채워 두고, '수정하기'는 같은 문서를 고침
  */
 public class ComboRegisterActivity extends AppCompatActivity {
 
-    /** 수정 모드로 열 때 putExtra 에 쓰는 이름표 */
-    public static final String EXTRA_EDIT_MODE = "edit_mode";
+    /** 수정할 조합 id (없으면 새로 등록) */
+    public static final String EXTRA_EDIT_ID = "edit_id";
 
+    private static final int MAX_PHOTOS = 5;
     private static final int MAX_TAGS = 3;
     private static final int[] TAG_IDS = {
             R.id.tag_reg_spicy, R.id.tag_reg_sweet, R.id.tag_reg_salty, R.id.tag_reg_nutty, R.id.tag_reg_light,
             R.id.tag_reg_energy, R.id.tag_reg_meal, R.id.tag_reg_snack, R.id.tag_reg_hangover, R.id.tag_reg_korean
     };
 
-    private ViewGroup steps;
+    private String editId;
+    private EditText etName;
+    private ViewGroup photoList;
     private ViewGroup products;
+    private ViewGroup steps;
+    private Button btnSubmit;
     private AlertDialog loginDialog;
+
+    /** 대표 사진들 (순서대로, 첫 장이 대표) */
+    private final List<Photos.Item> photos = new ArrayList<>();
+    /** 지금 고르는 사진이 들어갈 곳: null = 대표 사진, 아니면 그 순서 칸 */
+    private View photoTarget;
+    /** 카메라가 사진을 저장할 임시 주소 */
+    private Uri cameraUri;
+
+    // ----- 다른 화면 · 앱에서 결과 받기 (수업의 startActivityForResult 를 요즘 방식으로) -----
+    private final ActivityResultLauncher<PickVisualMediaRequest> pickGallery =
+            registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), uri -> {
+                if (uri != null) {
+                    onPhotoPicked(uri);
+                }
+            });
+
+    private final ActivityResultLauncher<Uri> takePicture =
+            registerForActivityResult(new ActivityResultContracts.TakePicture(), saved -> {
+                if (saved && cameraUri != null) {
+                    onPhotoPicked(cameraUri);
+                }
+            });
+
+    private final ActivityResultLauncher<Intent> addProduct =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                Intent data = result.getData();
+                if (result.getResultCode() == RESULT_OK && data != null) {
+                    addProductRow(AddProductActivity.productOf(data));
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -46,48 +98,57 @@ public class ComboRegisterActivity extends AppCompatActivity {
         setContentView(R.layout.activity_combo_register);
         Ui.fitSystemBars(this, true);
 
-        if (getIntent().getBooleanExtra(EXTRA_EDIT_MODE, false)) {
-            ((TextView) findViewById(R.id.tv_register_title)).setText("조합 수정");
-            ((TextView) findViewById(R.id.btn_register_submit)).setText("수정하기");
-        }
+        etName = findViewById(R.id.et_combo_name);
+        photoList = findViewById(R.id.list_main_photos);
+        products = findViewById(R.id.list_register_products);
+        steps = findViewById(R.id.list_register_steps);
+        btnSubmit = findViewById(R.id.btn_register_submit);
 
         findViewById(R.id.btn_register_close).setOnClickListener(v -> finish());
-        findViewById(R.id.btn_add_main_photo).setOnClickListener(v -> Ui.showPhotoAdd(this));
 
-        // ----- 필요한 제품 -----
-        products = findViewById(R.id.list_register_products);
-        for (int i = 0; i < products.getChildCount(); i++) {
-            bindProductRow(products.getChildAt(i));
-        }
+        // ----- 대표 사진 -----
+        findViewById(R.id.btn_add_main_photo).setOnClickListener(v -> {
+            if (photos.size() >= MAX_PHOTOS) {
+                Ui.toast(this, "대표 사진은 " + MAX_PHOTOS + "장까지 올릴 수 있어요");
+                return;
+            }
+            askPhoto(null);
+        });
+
+        // ----- 필요한 제품 (미리보기 예시 줄은 지우고 시작) -----
+        products.removeAllViews();
         findViewById(R.id.btn_add_product).setOnClickListener(v ->
-                startActivity(new Intent(this, AddProductActivity.class)));
+                addProduct.launch(new Intent(this, AddProductActivity.class)));
 
-        // ----- 조리 순서 -----
-        steps = findViewById(R.id.list_register_steps);
-        for (int i = 0; i < steps.getChildCount(); i++) {
-            bindStep(steps.getChildAt(i));
-        }
-        findViewById(R.id.btn_add_step).setOnClickListener(v -> addStep());
+        // ----- 조리 순서 (미리보기 예시 칸은 지우고 시작) -----
+        steps.removeAllViews();
+        findViewById(R.id.btn_add_step).setOnClickListener(v -> addStep("", null));
 
         // ----- 맛 · 상황 태그 (최대 3개) -----
         for (int id : TAG_IDS) {
             CheckBox tag = findViewById(id);
+            tag.setChecked(false);
             tag.setOnCheckedChangeListener((button, isChecked) -> {
-                if (isChecked && countCheckedTags() > MAX_TAGS) {
+                if (isChecked && checkedTags().size() > MAX_TAGS) {
                     button.setChecked(false);
                     Ui.toast(this, "태그는 최대 " + MAX_TAGS + "개까지 고를 수 있어요");
                 }
-                updateTagCount();
+                updateCounts();
             });
         }
-        updateTagCount();
 
-        // ----- 등록하기 → 2차에서 Firestore combos 에 저장할 부분 -----
-        findViewById(R.id.btn_register_submit).setOnClickListener(v -> {
-            Ui.toast(this, "조합을 등록했어요");
-            Ui.openComboDetail(this);
-            finish();
-        });
+        btnSubmit.setOnClickListener(v -> submit());
+
+        editId = getIntent().getStringExtra(EXTRA_EDIT_ID);
+        if (editId != null) {
+            ((TextView) findViewById(R.id.tv_register_title)).setText("조합 수정");
+            btnSubmit.setText("수정하기");
+            loadForEdit();
+        } else {
+            addStep("", null);
+        }
+        renderPhotos();
+        updateCounts();
     }
 
     @Override
@@ -100,60 +161,324 @@ public class ComboRegisterActivity extends AppCompatActivity {
         }
     }
 
-    /** 제품 줄의 ✕ → 그 줄 빼기 */
-    private void bindProductRow(View row) {
-        View remove = row.findViewById(R.id.btn_reg_product_remove);
-        if (remove != null) {
-            remove.setOnClickListener(v -> {
-                products.removeView(row);
-                updateProductCount();
+    // =====================================================================
+    // 사진 고르기
+    // =====================================================================
+
+    /** 사진 추가 시트 → 카메라 / 갤러리. target: null = 대표 사진, 아니면 순서 칸 */
+    private void askPhoto(View target) {
+        photoTarget = target;
+        Ui.showPhotoAdd(this, () -> {
+            try {
+                cameraUri = Photos.newCameraUri(this);
+                takePicture.launch(cameraUri);
+            } catch (IOException e) {
+                Ui.toast(this, "카메라를 열 수 없어요");
+            }
+        }, () -> pickGallery.launch(new PickVisualMediaRequest.Builder()
+                .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                .build()));
+    }
+
+    /** 고른 사진을 줄여서 대표 사진 목록이나 순서 칸에 넣음 */
+    private void onPhotoPicked(Uri uri) {
+        Photos.Item item;
+        try {
+            item = new Photos.Item(Photos.toJpeg(this, uri), null);
+        } catch (IOException e) {
+            Ui.toast(this, "사진을 불러오지 못했어요");
+            return;
+        }
+        if (photoTarget == null) {
+            photos.add(item);
+            renderPhotos();
+        } else {
+            setStepPhoto(photoTarget, item);
+        }
+    }
+
+    /** 대표 사진 썸네일(item_register_photo.xml) 다시 그리기 */
+    private void renderPhotos() {
+        photoList.removeAllViews();
+        for (Photos.Item item : photos) {
+            View thumb = getLayoutInflater().inflate(R.layout.item_register_photo, photoList, false);
+            item.showIn(thumb.findViewById(R.id.iv_reg_photo));
+            thumb.findViewById(R.id.btn_reg_photo_remove).setOnClickListener(v -> {
+                photos.remove(item);
+                renderPhotos();
             });
+            photoList.addView(thumb);
         }
+        // 사진이 없을 때만 '대표 사진을 올려 주세요' 안내
+        if (photos.isEmpty()) {
+            TextView guide = new TextView(this, null, 0, R.style.MazeCaption);
+            guide.setText("완성된 조합 대표 사진을\n1장 이상 올려 주세요");
+            guide.setPadding(dp(8), 0, 0, 0);
+            photoList.addView(guide);
+        }
+        updateCounts();
     }
 
-    private void updateProductCount() {
-        int count = 0;
-        for (int i = 0; i < products.getChildCount(); i++) {
-            if (products.getChildAt(i).findViewById(R.id.btn_reg_product_remove) != null) {
-                count++;
-            }
-        }
-        ((TextView) findViewById(R.id.tv_register_product_count)).setText(count + "개");
+    // =====================================================================
+    // 필요한 제품
+    // =====================================================================
+
+    /** 제품 줄(item_register_product.xml) 하나 추가. 줄의 tag 에 제품 정보(Map)를 달아 둠 */
+    private void addProductRow(Map<String, Object> product) {
+        View row = getLayoutInflater().inflate(R.layout.item_register_product, products, false);
+        row.setTag(product);
+        ((TextView) row.findViewById(R.id.tv_reg_product_name)).setText(String.valueOf(product.get("name")));
+        Object nameJp = product.get("nameJp");
+        ((TextView) row.findViewById(R.id.tv_reg_product_name_jp)).setText(nameJp == null ? "" : nameJp.toString());
+        ((TextView) row.findViewById(R.id.tv_reg_product_store)).setText(storeText(product));
+        Object photoUrl = product.get("photoUrl");
+        Ui.loadPhoto(row.findViewById(R.id.iv_reg_product_photo), photoUrl == null ? null : photoUrl.toString());
+        row.findViewById(R.id.btn_reg_product_remove).setOnClickListener(v -> {
+            products.removeView(row);
+            updateCounts();
+        });
+        products.addView(row);
+        updateCounts();
     }
 
-    /** 조리 순서 한 칸: 사진 칸을 누르면 사진 추가 시트 */
-    private void bindStep(View step) {
-        View photo = step.findViewById(R.id.btn_reg_step_photo);
-        if (photo != null) {
-            photo.setOnClickListener(v -> Ui.showPhotoAdd(this));
+    /** "편의점 · 세븐일레븐 난바역점" */
+    private static String storeText(Map<String, Object> product) {
+        Object type = product.get("storeType");
+        Object name = product.get("storeName");
+        if (name != null && !name.toString().isEmpty() && !name.equals(type)) {
+            return (type == null ? "" : type + " · ") + name;
         }
+        return type == null ? "" : type.toString();
     }
 
-    /** 순서 추가 → item_register_step.xml 을 한 칸 더 붙이고 번호를 매김 */
-    private void addStep() {
+    // =====================================================================
+    // 조리 순서
+    // =====================================================================
+
+    /** 순서 칸(item_register_step.xml) 하나 추가 */
+    private void addStep(String text, Photos.Item photo) {
         View step = getLayoutInflater().inflate(R.layout.item_register_step, steps, false);
-        int number = 1;
-        for (int i = 0; i < steps.getChildCount(); i++) {
-            if (steps.getChildAt(i).findViewById(R.id.tv_reg_step_number) != null) {
-                number++;
+        ((EditText) step.findViewById(R.id.et_reg_step)).setText(text);
+        step.findViewById(R.id.btn_reg_step_photo).setOnClickListener(v -> {
+            if (step.getTag() == null) {
+                askPhoto(step);
+            } else {
+                // 이미 사진이 있으면: 바꾸기 / 빼기 (수업 7장 목록 대화상자)
+                new AlertDialog.Builder(this)
+                        .setItems(new String[]{"다른 사진으로 바꾸기", "사진 빼기"}, (d, which) -> {
+                            if (which == 0) {
+                                askPhoto(step);
+                            } else {
+                                setStepPhoto(step, null);
+                            }
+                        })
+                        .show();
             }
-        }
-        ((TextView) step.findViewById(R.id.tv_reg_step_number)).setText(String.valueOf(number));
-        bindStep(step);
+        });
         steps.addView(step);
+        setStepPhoto(step, photo);
+        renumberSteps();
     }
 
-    private int countCheckedTags() {
-        int count = 0;
+    /** 순서 칸의 사진 넣기 / 빼기 (사진은 칸의 tag 에 보관) */
+    private void setStepPhoto(View step, Photos.Item photo) {
+        step.setTag(photo);
+        ImageView preview = step.findViewById(R.id.iv_reg_step_photo);
+        step.findViewById(R.id.layout_reg_step_photo_empty).setVisibility(photo == null ? View.VISIBLE : View.GONE);
+        preview.setVisibility(photo == null ? View.GONE : View.VISIBLE);
+        if (photo != null) {
+            photo.showIn(preview);
+        }
+    }
+
+    private void renumberSteps() {
+        for (int i = 0; i < steps.getChildCount(); i++) {
+            ((TextView) steps.getChildAt(i).findViewById(R.id.tv_reg_step_number)).setText(String.valueOf(i + 1));
+        }
+    }
+
+    // =====================================================================
+    // 태그 · 개수 표시
+    // =====================================================================
+
+    private List<String> checkedTags() {
+        List<String> tags = new ArrayList<>();
         for (int id : TAG_IDS) {
-            if (((CheckBox) findViewById(id)).isChecked()) {
-                count++;
+            CheckBox tag = findViewById(id);
+            if (tag.isChecked()) {
+                tags.add(tag.getText().toString());
             }
         }
-        return count;
+        return tags;
     }
 
-    private void updateTagCount() {
-        ((TextView) findViewById(R.id.tv_tag_count)).setText("최대 " + MAX_TAGS + "개 · " + countCheckedTags() + "개 선택");
+    private void updateCounts() {
+        ((TextView) findViewById(R.id.tv_photo_count)).setText(photos.size() + " / " + MAX_PHOTOS);
+        ((TextView) findViewById(R.id.tv_register_product_count)).setText(products.getChildCount() + "개");
+        ((TextView) findViewById(R.id.tv_tag_count)).setText("최대 " + MAX_TAGS + "개 · " + checkedTags().size() + "개 선택");
+    }
+
+    // =====================================================================
+    // 수정 모드: 기존 내용 채우기
+    // =====================================================================
+
+    @SuppressWarnings("unchecked")
+    private void loadForEdit() {
+        Db.combo(editId).get().addOnSuccessListener(doc -> {
+            if (!doc.exists()) {
+                Ui.toast(this, "조합을 찾을 수 없어요");
+                finish();
+                return;
+            }
+            etName.setText(doc.getString("title"));
+            for (String url : Db.photoUrlsOf(doc)) {
+                photos.add(new Photos.Item(null, url));
+            }
+            renderPhotos();
+
+            List<Map<String, Object>> productList = (List<Map<String, Object>>) doc.get("products");
+            if (productList != null) {
+                for (Map<String, Object> p : productList) {
+                    addProductRow(new HashMap<>(p));
+                }
+            }
+            List<Map<String, Object>> stepList = (List<Map<String, Object>>) doc.get("steps");
+            if (stepList != null) {
+                for (Map<String, Object> s : stepList) {
+                    Object photoUrl = s.get("photoUrl");
+                    Photos.Item photo = photoUrl == null || photoUrl.toString().isEmpty()
+                            ? null : new Photos.Item(null, photoUrl.toString());
+                    addStep(String.valueOf(s.get("text")), photo);
+                }
+            }
+            if (steps.getChildCount() == 0) {
+                addStep("", null);
+            }
+            List<String> tags = (List<String>) doc.get("tags");
+            if (tags != null) {
+                for (int id : TAG_IDS) {
+                    CheckBox tag = findViewById(id);
+                    tag.setChecked(tags.contains(tag.getText().toString()));
+                }
+            }
+            updateCounts();
+        }).addOnFailureListener(e -> Ui.toast(this, "조합을 불러오지 못했어요"));
+    }
+
+    // =====================================================================
+    // 등록하기
+    // =====================================================================
+
+    @SuppressWarnings("unchecked")
+    private void submit() {
+        if (!AppState.isLoggedIn()) {
+            return;
+        }
+        String title = etName.getText().toString().trim();
+        if (title.isEmpty()) {
+            etName.setError("조합 이름을 입력해 주세요");
+            etName.requestFocus();
+            return;
+        }
+        if (products.getChildCount() == 0) {
+            Ui.toast(this, "필요한 제품을 1개 이상 추가해 주세요");
+            return;
+        }
+        // 글자를 적은 순서 칸만 저장 (빈 칸은 건너뜀)
+        List<String> stepTexts = new ArrayList<>();
+        List<Photos.Item> stepPhotos = new ArrayList<>();
+        for (int i = 0; i < steps.getChildCount(); i++) {
+            View step = steps.getChildAt(i);
+            String text = ((EditText) step.findViewById(R.id.et_reg_step)).getText().toString().trim();
+            if (!text.isEmpty()) {
+                stepTexts.add(text);
+                stepPhotos.add((Photos.Item) step.getTag());
+            }
+        }
+        if (stepTexts.isEmpty()) {
+            Ui.toast(this, "조리 순서를 1개 이상 적어 주세요");
+            return;
+        }
+        List<Map<String, Object>> productMaps = new ArrayList<>();
+        for (int i = 0; i < products.getChildCount(); i++) {
+            productMaps.add((Map<String, Object>) products.getChildAt(i).getTag());
+        }
+        List<String> tags = checkedTags();
+        int photoCount = photos.size();
+
+        setLoading(true);
+        DocumentReference doc = editId != null ? Db.combo(editId) : Db.store().collection(Db.COMBOS).document();
+        String comboId = doc.getId();
+        long stamp = System.currentTimeMillis();   // 같은 이름 파일을 덮어쓰지 않도록 파일 이름에 붙임
+
+        // ① 사진 올리기: 대표 사진들 + 순서 사진들 (이미 올라가 있던 사진은 주소 그대로)
+        List<Task<String>> uploads = new ArrayList<>();
+        for (int i = 0; i < photoCount; i++) {
+            uploads.add(uploadOrKeep(photos.get(i), "combos/" + comboId + "/main_" + stamp + "_" + i + ".jpg"));
+        }
+        for (int i = 0; i < stepPhotos.size(); i++) {
+            uploads.add(uploadOrKeep(stepPhotos.get(i), "combos/" + comboId + "/steps/" + stamp + "_" + (i + 1) + ".jpg"));
+        }
+
+        // ② 모두 올라가면 받은 주소로 문서 쓰기 (whenAllSuccess 는 넣은 순서대로 결과를 돌려줌)
+        Tasks.<String>whenAllSuccess(uploads).continueWithTask(task -> {
+            List<String> urls = task.getResult();
+            List<String> photoUrls = new ArrayList<>(urls.subList(0, photoCount));
+            List<Map<String, Object>> stepMaps = new ArrayList<>();
+            for (int i = 0; i < stepTexts.size(); i++) {
+                Map<String, Object> s = new HashMap<>();
+                s.put("order", i + 1);
+                s.put("text", stepTexts.get(i));
+                s.put("photoUrl", urls.get(photoCount + i));
+                stepMaps.add(s);
+            }
+
+            Map<String, Object> data = new HashMap<>();
+            data.put("title", title);
+            data.put("mainPhotoUrl", photoUrls.isEmpty() ? "" : photoUrls.get(0));
+            data.put("photoUrls", photoUrls);
+            data.put("products", productMaps);
+            data.put("steps", stepMaps);
+            data.put("tags", tags);
+            data.put("updatedAt", FieldValue.serverTimestamp());
+            if (editId != null) {
+                // 수정: 작성자 · 별점 · 저장 수 · 등록 시각은 그대로 두고 내용만 바꿈
+                return doc.update(data);
+            }
+            data.put("authorUid", AppState.user().getUid());
+            data.put("authorNickname", AppState.nickname());
+            data.put("ratingAvg", 0);
+            data.put("ratingCount", 0);
+            data.put("saveCount", 0);
+            data.put("createdAt", FieldValue.serverTimestamp());
+            return doc.set(data);
+        }).addOnSuccessListener(unused -> {
+            Ui.toast(this, editId != null ? "조합을 수정했어요" : "조합을 등록했어요");
+            Ui.openComboDetail(this, new SavedCombo(comboId, title));
+            finish();
+        }).addOnFailureListener(e -> {
+            setLoading(false);
+            Ui.toast(this, "올리지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요");
+        });
+    }
+
+    /** 새 사진이면 Storage 에 올리고, 원래 있던 사진이면 주소 그대로, 사진이 없으면 "" */
+    private static Task<String> uploadOrKeep(Photos.Item item, String path) {
+        if (item == null) {
+            return Tasks.forResult("");
+        }
+        if (item.bytes == null) {
+            return Tasks.forResult(item.url);
+        }
+        return Photos.upload(path, item.bytes);
+    }
+
+    private void setLoading(boolean loading) {
+        btnSubmit.setEnabled(!loading);
+        btnSubmit.setText(loading ? "올리는 중…" : (editId != null ? "수정하기" : getString(R.string.btn_register)));
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
     }
 }
