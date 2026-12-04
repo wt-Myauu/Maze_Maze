@@ -3,6 +3,7 @@ package com.example.maze_maze;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
@@ -39,6 +40,9 @@ public class HomeFragment extends Fragment {
             refreshAll();
         }
     };
+
+    /** 목록 불러오기를 몇 번까지 다시 시도할지 */
+    private static final int MAX_TRY = 3;
 
     /** 지금 정렬 기준 (인기순: saveCount / 최신순: createdAt) */
     private String sortField = Db.SORT_POPULAR;
@@ -117,6 +121,11 @@ public class HomeFragment extends Fragment {
 
     /** Firestore combos 를 정렬 기준대로 불러와 '조합 둘러보기' 카드로 그림 */
     private void loadCombos() {
+        loadCombos(1);
+    }
+
+    /** attempt: 몇 번째 시도인지. 실패하면 1.5초 뒤 다시 (최대 MAX_TRY 번) */
+    private void loadCombos(int attempt) {
         Db.loadCombos(sortField)
                 .addOnSuccessListener(snapshot -> {
                     if (!isAdded() || getView() == null) {
@@ -137,9 +146,21 @@ public class HomeFragment extends Fragment {
                     refreshCards();
                 })
                 .addOnFailureListener(e -> {
-                    if (isAdded() && getView() != null) {
-                        showCombosMessage("조합을 불러오지 못했어요. 인터넷 연결을 확인해 주세요");
+                    if (!isAdded() || getView() == null) {
+                        return;
                     }
+                    // 로그인 · 로그아웃 직후에는 Firebase 가 서버에 다시 연결하는 중이라 잠깐 실패할 수 있음 → 다시 시도
+                    if (attempt < MAX_TRY) {
+                        root.postDelayed(() -> {
+                            if (isAdded() && getView() != null) {
+                                loadCombos(attempt + 1);
+                            }
+                        }, 1500);
+                        return;
+                    }
+                    // Logcat 에서 'MazeHome' 으로 검색하면 실패한 까닭을 볼 수 있음
+                    Log.w("MazeHome", "조합 목록 불러오기 실패", e);
+                    showCombosMessage("조합을 불러오지 못했어요. 인터넷 연결을 확인해 주세요");
                 });
     }
 
