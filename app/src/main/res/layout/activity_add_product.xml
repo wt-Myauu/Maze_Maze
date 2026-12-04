@@ -7,7 +7,6 @@
     │                                              │
     │  [검색 전: 새 제품 직접 입력]                      │
     │   검색해서 고르거나, 없으면 아래에 새로 입력해요        │
-    │   ──── 찾는 제품이 없나요? ────                   │
     │   새 제품 직접 입력                              │
     │   [📷] 상품명이 보이게 앞면을 찍어 주세요            │
     │   한국어 이름   [ 예: 매운 컵라면      ]           │
@@ -121,8 +120,6 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:text="검색해서 고르거나, 없으면 아래에 새로 입력해요" />
-
-                <!-- ──── 찾는 제품이 없나요? ──── -->
 
                 <TextView
                     style="@style/MazeSectionTitle"
