@@ -212,6 +212,65 @@ public final class Db {
         });
     }
 
+    public static DocumentReference product(String productId) {
+        return store().collection(PRODUCTS).document(productId);
+    }
+
+    /** 최근 10일 동안 들어온 발견 매장 제보 (최신순, 최대 10개) */
+    public static Task<QuerySnapshot> recentFoundStores(String productId) {
+        Timestamp tenDaysAgo = new Timestamp(new java.util.Date(System.currentTimeMillis() - 10L * 24 * 60 * 60 * 1000));
+        return product(productId).collection(FOUND_STORES)
+                .whereGreaterThanOrEqualTo("createdAt", tenDaysAgo)
+                .orderBy("createdAt", Query.Direction.DESCENDING)
+                .limit(10)
+                .get();
+    }
+
+    /**
+     * '여기서 봤어요' 제보 (WriteBatch):
+     * ① products/{id}/foundStores 에 제보 추가  ② 제품의 품절 · 단종 신고 수를 0 으로, 마지막 발견 시각을 지금으로
+     */
+    public static Task<Void> reportFound(String productId, String storeType, String branch) {
+        DocumentReference productRef = product(productId);
+        Map<String, Object> found = new HashMap<>();
+        found.put("uid", AppState.user().getUid());
+        found.put("storeType", storeType);
+        found.put("branch", branch);
+        found.put("createdAt", FieldValue.serverTimestamp());
+
+        Map<String, Object> reset = new HashMap<>();
+        reset.put("reportCount", 0);
+        reset.put("lastSeenAt", FieldValue.serverTimestamp());
+
+        WriteBatch batch = store().batch();
+        batch.set(productRef.collection(FOUND_STORES).document(), found);
+        batch.update(productRef, reset);
+        return batch.commit();
+    }
+
+    /**
+     * '매장에 없어요' 신고 (트랜잭션):
+     * ① products/{id}/reports/{uid} 쓰기 (계정당 하나, 다시 신고하면 내용만 바뀜)
+     * ② 처음 신고하는 사람일 때만 제품의 reportCount + 1
+     */
+    public static Task<Void> reportMissing(String productId, String type, String memo) {
+        String uid = AppState.user().getUid();
+        DocumentReference productRef = product(productId);
+        DocumentReference reportRef = productRef.collection(REPORTS).document(uid);
+        return store().runTransaction(transaction -> {
+            DocumentSnapshot old = transaction.get(reportRef);
+            Map<String, Object> report = new HashMap<>();
+            report.put("type", type);
+            report.put("memo", memo);
+            report.put("createdAt", FieldValue.serverTimestamp());
+            transaction.set(reportRef, report);
+            if (!old.exists()) {
+                transaction.update(productRef, "reportCount", FieldValue.increment(1));
+            }
+            return null;
+        });
+    }
+
     // =====================================================================
     // combos/{comboId}/ratings/{uid} : 평가  +  users/{uid}/myRatings/{comboId} : 내 평가 사본
     // =====================================================================

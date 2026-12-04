@@ -127,6 +127,7 @@
                           알약 상자의 정가운데에 오도록 함
                     -->
                     <TextView
+                        android:id="@+id/tv_info_store_type"
                         style="@style/MazePill"
                         android:layout_height="26dp"
                         android:layout_marginEnd="6dp"
@@ -136,6 +137,7 @@
                         android:textSize="12sp" />
 
                     <TextView
+                        android:id="@+id/tv_info_store_name"
                         style="@style/MazePill"
                         android:layout_height="26dp"
                         android:clickable="false"
@@ -167,7 +169,7 @@
                         android:text="사용자 제보" />
                 </LinearLayout>
 
-                <!-- 발견 매장 목록 상자 (예시 3줄) -->
+                <!-- 발견 매장 목록 상자 (예시 3줄, 실행하면 Firestore foundStores 최근 10일 제보로 바뀜) -->
                 <LinearLayout
                     android:id="@+id/list_found_stores"
                     android:layout_width="match_parent"
