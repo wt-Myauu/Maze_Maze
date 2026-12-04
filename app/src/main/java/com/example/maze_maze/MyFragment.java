@@ -112,9 +112,27 @@ public class MyFragment extends Fragment {
         if (loggedIn) {
             ((TextView) root.findViewById(R.id.tv_my_nickname)).setText(AppState.nickname());
             ((TextView) root.findViewById(R.id.tv_my_email)).setText(AppState.email());
+            showCounts();
             String nickname = AppState.nickname();
             ((TextView) root.findViewById(R.id.tv_my_initial)).setText(nickname.isEmpty() ? "?" : nickname.substring(0, 1));
         }
+    }
+
+    /** 프로필 아래 숫자: 올린 조합(Firestore) · 저장한 조합(SQLite 사본) · 내 평가 */
+    private void showCounts() {
+        String uid = AppState.user().getUid();
+        TextView uploaded = root.findViewById(R.id.tv_count_uploaded);
+        TextView saved = root.findViewById(R.id.tv_count_saved);
+        TextView reviews = root.findViewById(R.id.tv_count_reviews);
+
+        saved.setText(String.valueOf(LocalDb.get(requireContext()).getSavedCombos(uid).size()));
+        reviews.setText("0");   // 평가하기를 연결하면 내 ratings 개수로 바꿀 부분
+        uploaded.setText("-");  // 불러오는 동안
+        Db.myCombos(uid).addOnSuccessListener(snapshot -> {
+            if (isAdded() && getView() != null) {
+                uploaded.setText(String.valueOf(snapshot.size()));
+            }
+        });
     }
 
     /** 선택된 탭만 분홍 굵은 글씨 + 밑줄 */

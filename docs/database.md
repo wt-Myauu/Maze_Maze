@@ -464,7 +464,8 @@ sequenceDiagram
 | `users` (가입 시 저장, 닉네임 · 언어 변경) | 구현 |
 | `users/{uid}/saved` 원본 + SQLite `saved_combos` 사본 (저장 · 취소 · 동기화 · 마이 > 저장한 조합 · 홈의 저장한 조합 칸) | 구현 |
 | SQLite `recent_searches` (추가 · 한 개 삭제 · 전체 삭제) | 구현 |
-| `combos` 읽기 (홈 '조합 둘러보기' 인기순·최신순, 조합 상세의 이름·작성자·사진·태그·제품·조리 순서) | 구현 |
+| `combos` 읽기 (홈 '조합 둘러보기' 인기순·최신순, 조합 상세의 이름·작성자·사진·태그·제품·조리 순서, 마이 > 올린 조합) | 구현 |
+| `combos` 삭제 (마이 > 올린 조합의 삭제하기, Storage 대표 사진 포함) | 구현 |
 | Storage 대표 사진 (예시 조합 5개) | 구현 |
 | `combos` 쓰기 (조합 등록 화면), `ratings`, `products`, `foundStores`, `reports` | 설계 완료, 화면 연결 예정 |
 

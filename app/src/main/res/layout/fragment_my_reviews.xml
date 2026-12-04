@@ -5,23 +5,67 @@
     │ [내 평가 줄] [내 평가 줄] [내 평가 줄]               │
     └──────────────────────────────────────────────┘
     - 내가 남긴 평가 목록. 하나를 누르면 그 평가를 단 조합의 상세 화면으로 이동
+    - 남긴 평가가 없으면 아래 빈 상태 안내를 보여 줌
     - 기획서 IA: 내 평가 내역 (2순위)
 -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <!-- 내 평가 목록 (예시 3개) -->
-    <LinearLayout
-        android:id="@+id/list_my_reviews"
+    <ScrollView
+        android:id="@+id/scroll_reviews"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="12dp">
+        android:layout_height="match_parent">
 
-        <include layout="@layout/item_my_review" />
-        <include layout="@layout/item_my_review" />
-        <include layout="@layout/item_my_review" />
+        <!-- 내 평가 목록 (아래 3개는 미리보기용 예시, 실행하면 지워짐) -->
+        <LinearLayout
+            android:id="@+id/list_my_reviews"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <include layout="@layout/item_my_review" />
+            <include layout="@layout/item_my_review" />
+            <include layout="@layout/item_my_review" />
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- 남긴 평가가 없을 때 -->
+    <LinearLayout
+        android:id="@+id/layout_reviews_empty"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="24dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:background="@drawable/bg_circle_pink"
+            android:contentDescription="남긴 평가 없음"
+            android:padding="15dp"
+            android:src="@drawable/ic_star_border"
+            android:tint="@color/primary" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="아직 남긴 평가가 없어요"
+            android:textColor="@color/text_main"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            style="@style/MazeCaption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center"
+            android:text="먹어 본 조합의 상세 화면에서\n'먹어봤어요 · 평가하기'를 눌러 보세요" />
     </LinearLayout>
-</ScrollView>
+</FrameLayout>

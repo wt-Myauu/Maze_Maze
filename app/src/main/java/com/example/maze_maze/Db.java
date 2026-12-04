@@ -1,6 +1,7 @@
 package com.example.maze_maze;
 
 import com.google.android.gms.tasks.Task;
+import com.google.firebase.Timestamp;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -83,6 +84,17 @@ public final class Db {
                 .orderBy(sortField, Query.Direction.DESCENDING)
                 .limit(30)
                 .get();
+    }
+
+    /** 마이 > 올린 조합: 작성자가 uid 인 조합 */
+    public static Task<QuerySnapshot> myCombos(String uid) {
+        return store().collection(COMBOS).whereEqualTo("authorUid", uid).get();
+    }
+
+    /** 문서의 createdAt 을 밀리초로 (없으면 0) → 앱에서 최신순 정렬할 때 사용 */
+    public static long createdMillis(DocumentSnapshot doc) {
+        Timestamp t = doc.getTimestamp("createdAt");
+        return t == null ? 0 : t.toDate().getTime();
     }
 
     /** combos 문서 → 카드 한 장에 필요한 내용 (SavedCombo 모양) */
