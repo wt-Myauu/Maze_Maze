@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    [분홍 버튼 배경 - 상태에 따라 바뀜]
+    - selector(선택기)는 "버튼 상태에 따라 다른 그림을 보여주는" 파일입니다.
+    - 누를 수 없는 상태(enabled=false)면 회색, 평소에는 분홍색이 됩니다.
+      예) 닉네임 변경 창에서 아무것도 안 적었을 때 [변경] 버튼이 회색으로 보임
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 1) 누를 수 없는 상태 → 회색 -->
+    <item android:state_enabled="false">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/disabled" />
+            <corners android:radius="10dp" />
+        </shape>
+    </item>
+    <!-- 2) 그 외 평소 상태 → 분홍 -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/primary" />
+            <corners android:radius="10dp" />
+        </shape>
+    </item>
+</selector>

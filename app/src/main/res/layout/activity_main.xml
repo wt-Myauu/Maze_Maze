@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ┌──────────────────────────────────────────────┐
+    │ [activity_main.xml]  앱의 "틀" 화면              │
+    │                                              │
+    │  ┌────────────────────┐                      │
+    │  │  가운데 내용 칸        │ ← 홈/검색/마이 화면이     │
+    │  │  (FrameLayout)     │   번갈아 끼워짐          │
+    │  ├────────────────────┤                      │
+    │  │ 홈 │ 검색 │ 등록 │ 마이 │ ← 하단 탭             │
+    │  └────────────────────┘                      │
+    └──────────────────────────────────────────────┘
+    - 5장 강의자료 '하단 탭 보여주기 (BottomNavigationView)' + '프래그먼트' 방식입니다.
+    - 탭을 누를 때마다 가운데 칸(container)에 fragment_home / fragment_search / fragment_my 를
+      갈아 끼워 보여줍니다. (갈아 끼우는 동작은 백엔드 Java 코드에서 처리)
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    android:orientation="vertical">
+
+    <!--
+        가운데 내용 칸
+        - layout_height="0dp" + layout_weight="1" :
+          "하단 탭이 차지하고 남은 세로 공간을 전부 이 칸이 쓴다"는 뜻입니다.
+    -->
+    <FrameLayout
+        android:id="@+id/container"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <!-- 하단 탭 위 얇은 구분선 -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/divider" />
+
+    <!--
+        하단 탭 (홈 · 검색 · 등록 · 마이)
+        - app:menu           : 탭 항목 목록 파일 (res/menu/menu_bottom.xml)
+        - itemIconTint/TextColor : 선택된 탭은 분홍, 나머지는 회색 (res/color/selector_nav.xml)
+        - labelVisibilityMode="labeled" : 모든 탭 아래에 글자를 항상 보여줌
+    -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottom_navigation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/white"
+        app:itemIconSize="22dp"
+        app:itemIconTint="@color/selector_nav"
+        app:itemTextColor="@color/selector_nav"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/menu_bottom" />
+
+</LinearLayout>

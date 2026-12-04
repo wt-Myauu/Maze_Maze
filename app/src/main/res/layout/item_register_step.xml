@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    [item_register_step.xml]  조합 등록 > '조리 순서' 입력 칸 하나
+    ┌────────────────────────────────────────┐
+    │ (1) [ 다음 순서를 적어 주세요      ]  [📷 사진 (선택)] │
+    └────────────────────────────────────────┘
+    - 순서마다 사진은 1장까지 (선택). 사진 상자를 누르면 사진 추가 창(dialog_photo_add)
+    - 기획서: 조리법 입력 - 간단한 조리법을 텍스트로 입력
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/bg_card"
+    android:orientation="horizontal"
+    android:padding="10dp">
+
+    <!-- 순서 번호 -->
+    <TextView
+        android:id="@+id/tv_reg_step_number"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/bg_circle_green"
+        android:gravity="center"
+        android:text="1"
+        android:textColor="@color/white"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+    <!-- 조리 설명 입력 (여러 줄 가능, 테두리 없는 입력칸) -->
+    <EditText
+        android:id="@+id/et_reg_step"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_marginEnd="8dp"
+        android:layout_weight="1"
+        android:background="@null"
+        android:gravity="top"
+        android:hint="다음 순서를 적어 주세요"
+        android:inputType="textMultiLine"
+        android:minHeight="64dp"
+        android:paddingTop="4dp"
+        android:textColor="@color/text_main"
+        android:textColorHint="@color/text_hint"
+        android:textSize="13sp" />
+
+    <!-- 조리 사진 상자 (누르면 사진 추가) -->
+    <LinearLayout
+        android:id="@+id/btn_reg_step_photo"
+        android:layout_width="68dp"
+        android:layout_height="64dp"
+        android:background="@drawable/bg_photo_add"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:contentDescription="조리 사진 추가"
+            android:src="@drawable/ic_camera" />
+
+        <TextView
+            style="@style/MazeCaption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="사진 (선택)"
+            android:textSize="10sp" />
+    </LinearLayout>
+
+</LinearLayout>

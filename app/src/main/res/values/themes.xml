@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    [themes.xml] 앱의 "기본 옷차림(테마)"과 자주 쓰는 "스타일 세트"
+    - 테마: 앱 전체에 한 번에 적용되는 기본 모양입니다.
+    - 스타일: 버튼·입력칸처럼 여러 번 반복되는 모양을 "세트"로 묶은 것입니다.
+      화면 파일에서 style="@style/이름" 한 줄만 쓰면 세트 안의 속성이 한꺼번에 적용됩니다.
+      (똑같은 속성을 수십 번 복사하지 않아도 되어 파일이 짧고 읽기 쉬워집니다.)
+-->
+<resources>
+
+    <!--
+        앱 기본 테마
+        - NoActionBar: 화면 맨 위 기본 제목줄(액션바)을 없앱니다.
+          와이어프레임은 화면마다 '뒤로가기 + 제목'을 직접 그리기 때문입니다. (5장 강의자료 바로가기 메뉴 부분 참고)
+        - Bridge: 하단 탭(BottomNavigationView)은 쓸 수 있으면서도,
+          일반 Button 에 우리가 만든 배경(drawable)이 그대로 입혀지도록 하는 테마입니다.
+        ※ AndroidManifest.xml 의 android:theme 이 이 이름(Theme.MazeMaze)과 같아야 합니다.
+    -->
+    <style name="Theme.MazeMaze" parent="Theme.MaterialComponents.Light.NoActionBar.Bridge">
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorPrimaryVariant">@color/primary</item>
+        <item name="colorSecondary">@color/green</item>
+        <item name="colorAccent">@color/primary</item>
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:statusBarColor">@color/background</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <!-- ===================== 글자 스타일 ===================== -->
+
+    <!-- 화면 맨 위 제목 (예: "설정", "제품 정보") -->
+    <style name="MazeTitle">
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text_main</item>
+    </style>
+
+    <!-- 구역 제목 (예: "조합 둘러보기", "필요한 제품") -->
+    <style name="MazeSectionTitle">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text_main</item>
+    </style>
+
+    <!-- 입력칸 위의 작은 이름표 (예: "이메일", "비밀번호") -->
+    <style name="MazeLabel">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">16dp</item>
+        <item name="android:layout_marginBottom">6dp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text_main</item>
+    </style>
+
+    <!-- 회색 작은 설명 글자 -->
+    <style name="MazeCaption">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/text_sub</item>
+    </style>
+
+    <!-- ===================== 입력칸 스타일 ===================== -->
+
+    <!-- 흰 바탕 + 연한 테두리의 입력칸 (EditText) -->
+    <style name="MazeInput">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:background">@drawable/bg_input</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/text_main</item>
+        <item name="android:textColorHint">@color/text_hint</item>
+    </style>
+
+    <!-- ===================== 버튼 스타일 ===================== -->
+
+    <!-- 꽉 찬 분홍 버튼 (가장 중요한 동작: 로그인, 등록하기 등) -->
+    <style name="MazeButtonPrimary">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">52dp</item>
+        <item name="android:background">@drawable/selector_button_primary</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:stateListAnimator">@null</item>   <!-- 버튼 그림자 없애기 -->
+        <item name="android:textAllCaps">false</item>          <!-- 영어가 자동으로 대문자가 되지 않게 -->
+        <!-- 머티리얼 테마가 버튼 색을 덮어씌우지 않도록 막기 (우리가 만든 배경이 그대로 보이게) -->
+        <item name="backgroundTint">@null</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+
+    <!-- 테두리만 분홍인 버튼 (두 번째로 중요한 동작: 이메일로 가입하기 등) -->
+    <style name="MazeButtonOutline" parent="MazeButtonPrimary">
+        <item name="android:background">@drawable/bg_button_outline</item>
+        <item name="android:textColor">@color/primary</item>
+    </style>
+
+    <!-- 테두리가 회색인 버튼 (취소 등) -->
+    <style name="MazeButtonGray" parent="MazeButtonPrimary">
+        <item name="android:background">@drawable/bg_button_outline_gray</item>
+        <item name="android:textColor">@color/text_main</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+
+    <!-- 꽉 찬 초록 버튼 (발견 매장 제보하기) -->
+    <style name="MazeButtonGreen" parent="MazeButtonPrimary">
+        <item name="android:background">@drawable/bg_button_green</item>
+    </style>
+
+    <!-- 작고 둥근 알약 모양 버튼 (필터, 인기순, 오른쪽 위 로그인 등) -->
+    <style name="MazePill">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">32dp</item>
+        <item name="android:background">@drawable/bg_pill_outline</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/text_main</item>
+        <item name="android:drawablePadding">4dp</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <!-- ===================== 태그 · 칩 스타일 ===================== -->
+
+    <!--
+        [보기 전용 태그] 카드 안에 붙는 작은 초록 이름표 (예: 매운맛)
+        - 누를 수 없고 보여주기만 합니다.
+    -->
+    <style name="MazeTag">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginEnd">4dp</item>
+        <item name="android:background">@drawable/bg_tag_green</item>
+        <item name="android:paddingStart">7dp</item>
+        <item name="android:paddingEnd">7dp</item>
+        <item name="android:paddingTop">2dp</item>
+        <item name="android:paddingBottom">2dp</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:textColor">@color/green</item>
+    </style>
+
+    <!--
+        [누를 수 있는 큰 태그] 검색 화면의 '맛 · 상황으로 찾기' 버튼
+        - 누르면 바로 검색 결과로 이동하는 용도입니다.
+    -->
+    <style name="MazeTagButton" parent="MazeTag">
+        <item name="android:layout_marginEnd">6dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:paddingTop">6dp</item>
+        <item name="android:paddingBottom">6dp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <!--
+        [고르는 칩] 필터·태그 선택처럼 "켰다/껐다" 하는 버튼
+        - 실제로는 체크박스(CheckBox)입니다. 네모 체크 표시(button)를 없애고(@null)
+          둥근 배경을 입혀서 버튼처럼 보이게 했습니다.
+        - 선택하면 배경이 연초록 + 앞에 ✓ 표시로 바뀝니다. (selector_chip 파일이 담당)
+        - 여러 개를 동시에 고를 수 있습니다.
+    -->
+    <style name="MazeChip">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">34dp</item>
+        <item name="android:layout_marginEnd">6dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:button">@null</item>
+        <item name="buttonCompat">@null</item>   <!-- 새 버전 안드로이드에서도 네모 체크 표시를 확실히 숨김 -->
+        <item name="android:background">@drawable/selector_chip</item>
+        <item name="android:drawableStart">@drawable/selector_chip_check</item>
+        <item name="android:drawablePadding">2dp</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/selector_chip_text</item>
+    </style>
+
+    <!--
+        [하나만 고르는 칩] 매장 종류처럼 "하나만" 고르는 버튼
+        - 실제로는 라디오버튼(RadioButton)입니다. 같은 RadioGroup 안에서는 하나만 선택됩니다.
+        - 모양은 위의 MazeChip 과 똑같습니다.
+    -->
+    <style name="MazeRadioChip" parent="MazeChip" />
+
+    <!--
+        [카드형 선택지] 대화상자 안의 '품절 같아요 / 단종된 것 같아요' 같은 큰 선택지
+        - 선택되면 분홍 테두리로 바뀝니다. (RadioButton, CheckBox 둘 다 사용)
+    -->
+    <style name="MazeOptionCard">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">46dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:background">@drawable/selector_option_card</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/text_main</item>
+        <item name="android:buttonTint">@color/primary</item>
+    </style>
+
+    <!-- 'beta' 작은 회색 표시 -->
+    <style name="MazeBetaBadge">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">6dp</item>
+        <item name="android:background">@drawable/bg_beta</item>
+        <item name="android:paddingStart">5dp</item>
+        <item name="android:paddingEnd">5dp</item>
+        <item name="android:text">@string/beta</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:textColor">@color/text_sub</item>
+    </style>
+
+    <!-- '! 품절 많음' 주황 경고 배지 -->
+    <style name="MazeWarningBadge">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">6dp</item>
+        <item name="android:background">@drawable/bg_badge_warning</item>
+        <item name="android:paddingStart">5dp</item>
+        <item name="android:paddingEnd">5dp</item>
+        <item name="android:paddingTop">1dp</item>
+        <item name="android:paddingBottom">1dp</item>
+        <item name="android:text">@string/badge_soldout</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/warning_text</item>
+    </style>
+
+    <!-- ===================== 화면 윗부분(헤더) ===================== -->
+
+    <!-- 뒤로가기·닫기·책갈피 같은 작은 아이콘 버튼 -->
+    <style name="MazeIconButton">
+        <item name="android:layout_width">40dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:padding">8dp</item>
+        <item name="android:tint">@color/text_main</item>
+    </style>
+
+    <!-- 설정 화면의 한 줄 항목 (예: "닉네임   오사카먹방러  >") -->
+    <style name="MazeSettingRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">50dp</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+    </style>
+</resources>

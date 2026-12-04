@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ┌──────────────────────────────────────────────┐
+    │ [dialog_report_missing.xml]  단종·품절 신고 대화상자 │
+    │  매장에 없었나요?                               │
+    │  제품 이름 2의 상태를 알려주세요                    │
+    │  ( ● 품절 같아요 (일시적으로 없음) )               │
+    │  ( ○ 단종된 것 같아요            )               │
+    │  덧붙일 설명 (선택)                              │
+    │  [ 예: 난바역점 진열대에 자리만 비어 있었어요 ]       │
+    │                                     0 / 100  │
+    │  같은 제품에 신고가 여러 번 쌓이면 ... 한 번만 신고 가능 │
+    │  [  취소  ]  [  신고하기  ]                      │
+    └──────────────────────────────────────────────┘
+    - 화면 가운데에 뜨는 대화상자입니다. (6장 강의자료: 대화상자에 직접 만든 XML 넣기, 실습 7-3 dialog1.xml 방식)
+    - 기획서: 로그인 필요, 한 계정당 한 제품에 1회 / 3회 이상 쌓이면 '품절 많음' 또는 '단종 의심' 자동 표시
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_dialog"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <!-- 제목 -->
+    <TextView
+        style="@style/MazeTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="매장에 없었나요?" />
+
+    <!-- 부제목 (제품 이름 자리는 백엔드가 실제 이름으로 바꿈) -->
+    <TextView
+        android:id="@+id/tv_report_product"
+        style="@style/MazeCaption"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="제품 이름 2의 상태를 알려주세요" />
+
+    <!--
+        상태 고르기 (둘 중 하나만 선택: 라디오버튼)
+        - RadioGroup 으로 묶여 있어야 하나를 고르면 다른 하나가 자동으로 꺼집니다.
+    -->
+    <RadioGroup
+        android:id="@+id/rg_report_type"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:orientation="vertical">
+
+        <RadioButton
+            android:id="@+id/rb_soldout"
+            style="@style/MazeOptionCard"
+            android:checked="true"
+            android:text="품절 같아요 (일시적으로 없음)" />
+
+        <RadioButton
+            android:id="@+id/rb_discontinued"
+            style="@style/MazeOptionCard"
+            android:text="단종된 것 같아요" />
+    </RadioGroup>
+
+    <!-- 덧붙일 설명 (선택) -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="6dp"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="덧붙일 설명"
+            android:textColor="@color/text_main"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            style="@style/MazeCaption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:text="(선택)" />
+    </LinearLayout>
+
+    <!--
+        여러 줄 입력칸
+        - inputType="textMultiLine" : 엔터로 줄바꿈 가능
+        - gravity="top"             : 글자가 칸의 위쪽부터 시작
+        - maxLength="100"           : 최대 100자
+    -->
+    <EditText
+        android:id="@+id/et_report_memo"
+        style="@style/MazeInput"
+        android:layout_height="80dp"
+        android:gravity="top"
+        android:hint="예: 난바역점 진열대에 자리만 비어 있었어요"
+        android:inputType="textMultiLine"
+        android:maxLength="100"
+        android:paddingTop="10dp"
+        android:textSize="13sp" />
+
+    <!-- 글자 수 표시 (입력할 때마다 백엔드가 숫자를 바꿈) -->
+    <TextView
+        android:id="@+id/tv_report_count"
+        style="@style/MazeCaption"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end"
+        android:layout_marginTop="4dp"
+        android:text="0 / 100" />
+
+    <!-- 신고 규칙 안내 -->
+    <TextView
+        style="@style/MazeCaption"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:lineSpacingExtra="2dp"
+        android:text="같은 제품에 신고가 여러 번 쌓이면 '품절 많음' 또는 '단종 의심'이 표시돼요. 계정당 한 번만 신고할 수 있어요." />
+
+    <!-- 아래 버튼: 취소 / 신고하기 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btn_report_cancel"
+            style="@style/MazeButtonGray"
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:text="@string/btn_cancel" />
+
+        <Button
+            android:id="@+id/btn_report_submit"
+            style="@style/MazeButtonPrimary"
+            android:layout_width="0dp"
+            android:layout_height="46dp"
+            android:layout_weight="1"
+            android:text="신고하기" />
+    </LinearLayout>
+
+</LinearLayout>

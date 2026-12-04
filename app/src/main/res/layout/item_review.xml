@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    [item_review.xml]  조합 상세 > '평가'의 한 줄 평 하나
+    ┌────────────────────────────────────────┐
+    │ (오) 오사카먹방러                     11.06  │
+    │      ★★★★★                               │
+    │      치즈가 매운맛을 잡아줘서 딱 좋아요            │
+    └────────────────────────────────────────┘
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:paddingTop="10dp"
+    android:paddingBottom="10dp">
+
+    <!-- 작성자 닉네임 첫 글자 동그라미 -->
+    <TextView
+        android:id="@+id/tv_review_initial"
+        android:layout_width="26dp"
+        android:layout_height="26dp"
+        android:background="@drawable/bg_circle_pink"
+        android:gravity="center"
+        android:text="오"
+        android:textColor="@color/primary"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <!-- 닉네임 ............. 날짜 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tv_review_nickname"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="오사카먹방러"
+                android:textColor="@color/text_main"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_review_date"
+                style="@style/MazeCaption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="11.06" />
+        </LinearLayout>
+
+        <!--
+            별점 (레이팅바: 별 모양으로 점수를 보여주는 위젯, 5장 강의자료)
+            - isIndicator="true" : 보여주기만 하고 손으로 바꿀 수 없게 함
+            - ?android:attr/ratingBarStyleSmall : 작은 크기의 별
+            - numStars=5 (별 5개), stepSize=1 (1점 단위), rating=5 (예시 점수)
+        -->
+        <RatingBar
+            android:id="@+id/rb_review"
+            style="?android:attr/ratingBarStyleSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:isIndicator="true"
+            android:numStars="5"
+            android:progressTint="@color/star"
+            android:rating="5"
+            android:stepSize="1" />
+
+        <!-- 한 줄 평 내용 -->
+        <TextView
+            android:id="@+id/tv_review_comment"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="치즈가 매운맛을 잡아줘서 딱 좋아요"
+            android:textColor="@color/text_main"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+</LinearLayout>

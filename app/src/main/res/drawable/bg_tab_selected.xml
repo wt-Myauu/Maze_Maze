@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    [선택된 탭 밑줄] 마이 화면의 '올린 조합 / 저장한 조합 / 내 평가' 중 선택된 탭 아래 분홍 줄
+    - layer-list 는 그림을 "겹쳐 쌓는" 파일입니다.
+    - 아래 쪽 2dp 만 분홍 막대가 보이도록 위쪽을 비워(top) 두었습니다.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:gravity="bottom" android:height="2dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/primary" />
+        </shape>
+    </item>
+</layer-list>

@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ┌──────────────────────────────────────────────┐
+    │ [dialog_filter.xml]  필터 창 (아래에서 올라오는 창)   │
+    │                     ───                      │
+    │  필터                                     ×   │
+    │  맛  여러 개 선택할 수 있어요                       │
+    │  [✓매운맛] [달달한 맛] [짭짤한 맛] ...              │
+    │  상황  [활력 충전] [든든한 한 끼] ...               │
+    │  구매처  조합 재료를 살 수 있는 곳                   │
+    │  [✓편의점] [돈키호테] [슈퍼마켓] [백화점]            │
+    │  [⟲ 초기화]        [   조합 N개 보기   ]          │
+    └──────────────────────────────────────────────┘
+    - 홈과 검색 결과 화면의 [필터] 버튼을 누르면 화면 아래에서 올라옵니다.
+      (화면에 띄우는 동작은 백엔드에서 처리. 6장 강의자료의 '대화상자에 XML 화면 넣기' 방식과 같음)
+    - 기획서 IA: 입맛 필터(1순위), 매장 필터(2순위)
+    - 각 칩은 체크박스라서 여러 개를 동시에 고를 수 있습니다.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_bottom_sheet"
+    android:orientation="vertical"
+    android:paddingStart="20dp"
+    android:paddingEnd="20dp"
+    android:paddingBottom="20dp">
+
+    <!-- 맨 위 손잡이 막대 (아래로 끌어내리면 닫힐 수 있다는 표시) -->
+    <View
+        android:layout_width="36dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_sheet_handle" />
+
+    <!-- 제목 줄: 필터 ............ × -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/MazeTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="필터" />
+
+        <ImageButton
+            android:id="@+id/btn_filter_close"
+            style="@style/MazeIconButton"
+            android:contentDescription="닫기"
+            android:src="@drawable/ic_close" />
+    </LinearLayout>
+
+    <!-- ===================== ① 맛 ===================== -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="8dp"
+        android:gravity="bottom"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/MazeSectionTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="맛" />
+
+        <TextView
+            style="@style/MazeCaption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:text="여러 개 선택할 수 있어요" />
+    </LinearLayout>
+
+    <!-- 맛 칩 1줄째 (checked="true" 는 미리보기용 예시: 매운맛이 선택된 모습) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <CheckBox
+            android:id="@+id/filter_spicy"
+            style="@style/MazeChip"
+            android:checked="true"
+            android:text="@string/taste_spicy" />
+
+        <CheckBox
+            android:id="@+id/filter_sweet"
+            style="@style/MazeChip"
+            android:text="@string/taste_sweet" />
+
+        <CheckBox
+            android:id="@+id/filter_salty"
+            style="@style/MazeChip"
+            android:text="@string/taste_salty" />
+    </LinearLayout>
+
+    <!-- 맛 칩 2줄째 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <CheckBox
+            android:id="@+id/filter_nutty"
+            style="@style/MazeChip"
+            android:text="@string/taste_nutty" />
+
+        <CheckBox
+            android:id="@+id/filter_light"
+            style="@style/MazeChip"
+            android:text="@string/taste_light" />
+    </LinearLayout>
+
+    <!-- ===================== ② 상황 ===================== -->
+    <TextView
+        style="@style/MazeSectionTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="8dp"
+        android:text="상황" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <CheckBox
+            android:id="@+id/filter_energy"
+            style="@style/MazeChip"
+            android:text="@string/situation_energy" />
+
+        <CheckBox
+            android:id="@+id/filter_meal"
+            style="@style/MazeChip"
+            android:text="@string/situation_meal" />
+
+        <CheckBox
+            android:id="@+id/filter_snack"
+            style="@style/MazeChip"
+            android:text="@string/situation_snack" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <CheckBox
+            android:id="@+id/filter_hangover"
+            style="@style/MazeChip"
+            android:text="@string/situation_hangover" />
+
+        <CheckBox
+            android:id="@+id/filter_korean"
+            style="@style/MazeChip"
+            android:text="@string/situation_korean" />
+    </LinearLayout>
+
+    <!-- 구분선 -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="8dp"
+        android:background="@color/divider" />
+
+    <!-- ===================== ③ 구매처 ===================== -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="8dp"
+        android:gravity="bottom"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/MazeSectionTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="구매처" />
+
+        <TextView
+            style="@style/MazeCaption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:text="조합 재료를 살 수 있는 곳" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <CheckBox
+            android:id="@+id/filter_store_cvs"
+            style="@style/MazeChip"
+            android:checked="true"
+            android:text="@string/store_cvs" />
+
+        <CheckBox
+            android:id="@+id/filter_store_donki"
+            style="@style/MazeChip"
+            android:text="@string/store_donki" />
+
+        <CheckBox
+            android:id="@+id/filter_store_super"
+            style="@style/MazeChip"
+            android:text="@string/store_super" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <CheckBox
+            android:id="@+id/filter_store_department"
+            style="@style/MazeChip"
+            android:text="@string/store_department" />
+    </LinearLayout>
+
+    <!-- ===================== ④ 아래 버튼 2개 ===================== -->
+    <!-- [초기화]는 좁게, [조합 N개 보기]는 넓게: weight 1 : 2.5 비율로 나눔 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:orientation="horizontal">
+
+        <!-- 초기화: 선택한 칩을 전부 해제 -->
+        <Button
+            android:id="@+id/btn_filter_reset"
+            style="@style/MazeButtonGray"
+            android:layout_width="0dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:drawableStart="@drawable/ic_refresh"
+            android:paddingStart="14dp"
+            android:text="초기화" />
+
+        <!-- 조합 N개 보기: 고른 조건으로 목록을 거르고 창 닫기 (N 은 조건에 맞는 개수) -->
+        <Button
+            android:id="@+id/btn_filter_apply"
+            style="@style/MazeButtonPrimary"
+            android:layout_width="0dp"
+            android:layout_weight="2.5"
+            android:text="조합 N개 보기" />
+    </LinearLayout>
+
+</LinearLayout>

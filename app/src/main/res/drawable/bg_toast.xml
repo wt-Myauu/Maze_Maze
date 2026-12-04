@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [토스트 배경] 잠깐 떴다 사라지는 알림('조합을 삭제했어요')의 진회색 둥근 상자 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/toast_bg" />
+    <corners android:radius="20dp" />
+</shape>

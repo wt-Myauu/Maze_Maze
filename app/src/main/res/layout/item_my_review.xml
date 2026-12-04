@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    [item_my_review.xml]  마이 > '내 평가' 탭의 평가 하나
+    ┌────────────────────────────────────────┐
+    │ [사진] 조합 이름                       11.06  │
+    │        ★★★★★                              │
+    │        치즈가 매운맛을 잡아줘서 딱 좋아요           │
+    └────────────────────────────────────────┘
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/card_my_review"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="10dp"
+    android:background="@drawable/bg_card"
+    android:clickable="true"
+    android:focusable="true"
+    android:orientation="horizontal"
+    android:padding="12dp">
+
+    <!-- 평가한 조합의 사진 -->
+    <ImageView
+        android:id="@+id/iv_my_review_photo"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="@drawable/bg_photo_placeholder"
+        android:contentDescription="조합 사진"
+        android:scaleType="centerCrop" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <!-- 조합 이름 ........ 평가한 날짜 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tv_my_review_combo"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="조합 이름"
+                android:textColor="@color/text_main"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_my_review_date"
+                style="@style/MazeCaption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="11.06"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- 내가 준 별점 (보기 전용) -->
+        <RatingBar
+            android:id="@+id/rb_my_review"
+            style="?android:attr/ratingBarStyleSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:isIndicator="true"
+            android:numStars="5"
+            android:progressTint="@color/star"
+            android:rating="5"
+            android:stepSize="1" />
+
+        <!-- 내가 쓴 한 줄 평 -->
+        <TextView
+            android:id="@+id/tv_my_review_comment"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="치즈가 매운맛을 잡아줘서 딱 좋아요"
+            android:textColor="@color/text_main"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+</LinearLayout>

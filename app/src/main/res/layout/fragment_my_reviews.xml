@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    [fragment_my_reviews.xml]  마이 > '내 평가' 탭 내용 (와이어프레임 ③)
+    ┌──────────────────────────────────────────────┐
+    │ [내 평가 줄] [내 평가 줄] [내 평가 줄]               │
+    └──────────────────────────────────────────────┘
+    - 내가 남긴 평가 목록. 하나를 누르면 그 평가를 단 조합의 상세 화면으로 이동
+    - 기획서 IA: 내 평가 내역 (2순위)
+-->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- 내 평가 목록 (예시 3개) -->
+    <LinearLayout
+        android:id="@+id/list_my_reviews"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <include layout="@layout/item_my_review" />
+        <include layout="@layout/item_my_review" />
+        <include layout="@layout/item_my_review" />
+    </LinearLayout>
+</ScrollView>

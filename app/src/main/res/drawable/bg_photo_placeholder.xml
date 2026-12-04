@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [사진 자리 배경] 실제 사진이 들어오기 전 보이는 회분홍 상자 (와이어프레임의 '사진' 상자) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/photo_placeholder" />
+    <corners android:radius="8dp" />
+</shape>

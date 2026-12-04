@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    [하단 탭 메뉴] 화면 맨 아래 4칸짜리 탭 (홈 · 검색 · 등록 · 마이)
+    - 5장 강의자료 '하단 탭 보여주기'처럼 메뉴 XML 로 탭 항목을 정의하고,
+      activity_main.xml 의 BottomNavigationView 가 이 파일을 불러와 탭으로 그립니다.
+    - id     : 나중에 Java 코드에서 "어느 탭을 눌렀는지" 구분할 때 쓰는 이름
+    - icon   : 탭 그림 / title : 탭 아래 글자
+    - '등록' 탭을 누르면 조합 등록 화면(activity_combo_register)을 띄우도록 백엔드에서 연결할 예정
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/tab_home"
+        android:icon="@drawable/ic_home"
+        android:title="@string/nav_home" />
+    <item
+        android:id="@+id/tab_search"
+        android:icon="@drawable/ic_search"
+        android:title="@string/nav_search" />
+    <item
+        android:id="@+id/tab_register"
+        android:icon="@drawable/ic_add_box"
+        android:title="@string/nav_register" />
+    <item
+        android:id="@+id/tab_my"
+        android:icon="@drawable/ic_person"
+        android:title="@string/nav_my" />
+</menu>

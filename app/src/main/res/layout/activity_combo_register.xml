@@ -1,0 +1,347 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ┌──────────────────────────────────────────────┐
+    │ [activity_combo_register.xml]  조합 등록 화면     │
+    │  × 조합 등록                                   │
+    │  [📷 0/5]  완성된 조합 대표 사진을 1장 이상 올려 주세요 │
+    │  조합 이름   [ 예: 매콤 치즈 컵라면        ]        │
+    │  필요한 제품 2개                                 │
+    │   [제품 줄 ×] [제품 줄 ×]                        │
+    │   [ + 제품 추가 ]  ← 점선                        │
+    │  조리 순서                                      │
+    │   (1)[설명 입력][조리 사진] (2)... (3)...         │
+    │   [ + 순서 추가 ]                               │
+    │  태그  최대 3개 · 2개 선택                        │
+    │   맛 [✓매운맛] ...  상황 [✓한국 맛 그리울 때] ...    │
+    │  [               등록하기               ]  ← 아래 고정 │
+    └──────────────────────────────────────────────┘
+    - 진입: 하단 탭 '등록', 검색 결과 없음의 [조합 등록하기]
+    - 로그인 안 했으면 먼저 로그인 유도 팝업(dialog_login_required)
+    - 마이 > 올린 조합 > 수정하기 를 누르면 이 화면을 '수정 모드'로 재사용 (기존 내용이 채워진 상태)
+    - 등록 완료 → 내가 올린 조합 상세 화면으로 이동
+    - 기획서 IA: 사진 업로드, 제품 추가, 조리법 입력, 입맛 태그 선택 (모두 1순위, 로그인 필요)
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    android:orientation="vertical">
+
+    <!-- ===================== 맨 위: 닫기(×) + 제목 ===================== -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="8dp">
+
+        <!-- × 닫기: 등록하지 않고 이전 화면으로 -->
+        <ImageButton
+            android:id="@+id/btn_register_close"
+            style="@style/MazeIconButton"
+            android:contentDescription="닫기"
+            android:src="@drawable/ic_close" />
+
+        <!-- 제목 (수정 모드에서는 '조합 수정'으로 바꿔 쓸 수 있음) -->
+        <TextView
+            android:id="@+id/tv_register_title"
+            style="@style/MazeTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="조합 등록" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="24dp">
+
+            <!-- ===================== ① 대표 사진 ===================== -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <!--
+                    사진 추가 상자 → 누르면 사진 추가 창(dialog_photo_add: 카메라/갤러리)
+                    - 안에 카메라 아이콘과 '0 / 5'(올린 장수/최대 장수)를 세로로 놓음
+                -->
+                <LinearLayout
+                    android:id="@+id/btn_add_main_photo"
+                    android:layout_width="76dp"
+                    android:layout_height="76dp"
+                    android:background="@drawable/bg_photo_add"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:contentDescription="사진 추가"
+                        android:src="@drawable/ic_camera" />
+
+                    <TextView
+                        android:id="@+id/tv_photo_count"
+                        style="@style/MazeCaption"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="0 / 5" />
+                </LinearLayout>
+
+                <!-- 올린 사진들이 옆으로 나란히 붙는 자리 (가로 스크롤) -->
+                <HorizontalScrollView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:scrollbars="none">
+
+                    <LinearLayout
+                        android:id="@+id/list_main_photos"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <!-- 사진이 하나도 없을 때 보이는 안내 글 (사진을 올리면 숨김) -->
+                        <TextView
+                            android:id="@+id/tv_photo_guide"
+                            style="@style/MazeCaption"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="완성된 조합 대표 사진을\n1장 이상 올려 주세요" />
+                    </LinearLayout>
+                </HorizontalScrollView>
+            </LinearLayout>
+
+            <!-- ===================== ② 조합 이름 ===================== -->
+            <TextView
+                style="@style/MazeLabel"
+                android:layout_marginTop="20dp"
+                android:text="조합 이름" />
+
+            <EditText
+                android:id="@+id/et_combo_name"
+                style="@style/MazeInput"
+                android:hint="예: 매콤 치즈 컵라면"
+                android:inputType="text" />
+
+            <!-- ===================== ③ 필요한 제품 ===================== -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="8dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/MazeSectionTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="필요한 제품" />
+
+                <TextView
+                    android:id="@+id/tv_register_product_count"
+                    style="@style/MazeCaption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:text="2개" />
+            </LinearLayout>
+
+            <!-- 추가한 제품 목록 (예시 2개). [제품 추가]로 하나씩 늘어남 -->
+            <LinearLayout
+                android:id="@+id/list_register_products"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <include layout="@layout/item_register_product" />
+                <include layout="@layout/item_register_product" />
+            </LinearLayout>
+
+            <!-- + 제품 추가 → 제품 추가 화면(activity_add_product) -->
+            <Button
+                android:id="@+id/btn_add_product"
+                style="@style/MazeButtonOutline"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_button_dashed"
+                android:text="+  제품 추가"
+                android:textSize="13sp" />
+
+            <!-- ===================== ④ 조리 순서 ===================== -->
+            <TextView
+                style="@style/MazeSectionTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:layout_marginBottom="8dp"
+                android:text="조리 순서" />
+
+            <!-- 순서 입력 칸 목록 (예시 3단계) -->
+            <LinearLayout
+                android:id="@+id/list_register_steps"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <include layout="@layout/item_register_step" />
+                <include layout="@layout/item_register_step" />
+                <include layout="@layout/item_register_step" />
+            </LinearLayout>
+
+            <!-- + 순서 추가: 빈 순서 입력 칸을 하나 더 붙임 -->
+            <Button
+                android:id="@+id/btn_add_step"
+                style="@style/MazeButtonOutline"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_button_dashed"
+                android:text="+  순서 추가"
+                android:textSize="13sp" />
+
+            <!-- ===================== ⑤ 태그 (최대 3개) ===================== -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:layout_marginBottom="8dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/MazeSectionTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="태그" />
+
+                <!-- 고른 개수 안내 (백엔드가 숫자를 바꾸고, 3개를 넘으면 더 못 고르게 막음) -->
+                <TextView
+                    android:id="@+id/tv_tag_count"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="최대 3개 · 2개 선택"
+                    android:textColor="@color/primary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- 맛 -->
+            <TextView
+                style="@style/MazeCaption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="6dp"
+                android:text="맛" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <CheckBox
+                    android:id="@+id/tag_reg_spicy"
+                    style="@style/MazeChip"
+                    android:checked="true"
+                    android:text="@string/taste_spicy" />
+
+                <CheckBox
+                    android:id="@+id/tag_reg_sweet"
+                    style="@style/MazeChip"
+                    android:text="@string/taste_sweet" />
+
+                <CheckBox
+                    android:id="@+id/tag_reg_salty"
+                    style="@style/MazeChip"
+                    android:text="@string/taste_salty" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <CheckBox
+                    android:id="@+id/tag_reg_nutty"
+                    style="@style/MazeChip"
+                    android:text="@string/taste_nutty" />
+
+                <CheckBox
+                    android:id="@+id/tag_reg_light"
+                    style="@style/MazeChip"
+                    android:text="@string/taste_light" />
+            </LinearLayout>
+
+            <!-- 상황 -->
+            <TextView
+                style="@style/MazeCaption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="6dp"
+                android:text="상황" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <CheckBox
+                    android:id="@+id/tag_reg_energy"
+                    style="@style/MazeChip"
+                    android:text="@string/situation_energy" />
+
+                <CheckBox
+                    android:id="@+id/tag_reg_meal"
+                    style="@style/MazeChip"
+                    android:text="@string/situation_meal" />
+
+                <CheckBox
+                    android:id="@+id/tag_reg_snack"
+                    style="@style/MazeChip"
+                    android:text="@string/situation_snack" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <CheckBox
+                    android:id="@+id/tag_reg_hangover"
+                    style="@style/MazeChip"
+                    android:text="@string/situation_hangover" />
+
+                <CheckBox
+                    android:id="@+id/tag_reg_korean"
+                    style="@style/MazeChip"
+                    android:checked="true"
+                    android:text="@string/situation_korean" />
+            </LinearLayout>
+
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- ===================== 아래 고정: 등록하기 ===================== -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/white"
+        android:padding="12dp">
+
+        <Button
+            android:id="@+id/btn_register_submit"
+            style="@style/MazeButtonPrimary"
+            android:text="@string/btn_register" />
+    </LinearLayout>
+
+</LinearLayout>

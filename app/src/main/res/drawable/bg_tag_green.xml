@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [초록 태그 배경] 연초록 바탕 + 초록 테두리의 둥근 이름표. '매운맛' 같은 태그에 사용 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/green_light" />
+    <corners android:radius="14dp" />
+    <stroke android:width="1dp" android:color="@color/green_line" />
+</shape>

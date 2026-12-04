@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ┌──────────────────────────────────────────────┐
+    │ [fragment_search.xml]  검색 화면 (메인)           │
+    │                                              │
+    │  ‹  ( 🔍 제품명, 재료로 조합 검색 )               │
+    │  최근 검색어                       전체 삭제     │
+    │  [컵라면 ×] [푸딩 ×] [삼각김밥 ×]                │
+    │  맛 · 상황으로 찾기                             │
+    │  맛   [매운맛] [달달한 맛] ...                    │
+    │  상황 [활력 충전] [든든한 한 끼] ...               │
+    └──────────────────────────────────────────────┘
+    - 진입: 홈의 검색창, 하단 탭 '검색'
+    - 검색어 입력 후 키보드의 검색(돋보기) 키, 또는 최근 검색어·태그를 누르면
+      검색 결과 화면(fragment_search_result)으로 이동합니다.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    android:orientation="vertical">
+
+    <!-- ===================== ① 맨 위: 뒤로가기 + 검색 입력칸 ===================== -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="8dp">
+
+        <!-- 뒤로가기 → 이전 화면(홈)으로 -->
+        <ImageButton
+            android:id="@+id/btn_search_back"
+            style="@style/MazeIconButton"
+            android:contentDescription="뒤로가기"
+            android:src="@drawable/ic_back" />
+
+        <!--
+            검색어 입력칸 (EditText: 글자를 직접 입력받는 칸, 2장 강의자료 에디트텍스트)
+            - hint        : 비어 있을 때 보이는 연한 안내 글자
+            - imeOptions="actionSearch" : 키보드의 엔터 키가 '검색(돋보기)' 키로 바뀜
+            - inputType="text" + maxLines="1" : 한 줄짜리 입력칸
+        -->
+        <EditText
+            android:id="@+id/et_search"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_search_bar"
+            android:drawableStart="@drawable/ic_search"
+            android:drawablePadding="8dp"
+            android:drawableTint="@color/text_sub"
+            android:hint="@string/search_hint"
+            android:imeOptions="actionSearch"
+            android:inputType="text"
+            android:maxLines="1"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:textColor="@color/text_main"
+            android:textColorHint="@color/text_hint"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="16dp">
+
+            <!-- ===================== ② 최근 검색어 ===================== -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/MazeSectionTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="최근 검색어" />
+
+                <!-- 전체 삭제: 최근 검색어를 모두 지움 -->
+                <TextView
+                    android:id="@+id/btn_recent_clear"
+                    style="@style/MazeCaption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="전체 삭제" />
+            </LinearLayout>
+
+            <!--
+                최근 검색어 칩 목록 (예시 3개)
+                - 글자를 누르면 그 단어로 검색, 뒤의 × 를 누르면 그 검색어만 삭제
+            -->
+            <LinearLayout
+                android:id="@+id/list_recent_keywords"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/MazePill"
+                    android:layout_marginEnd="6dp"
+                    android:drawableEnd="@drawable/ic_close_small"
+                    android:text="컵라면" />
+
+                <TextView
+                    style="@style/MazePill"
+                    android:layout_marginEnd="6dp"
+                    android:drawableEnd="@drawable/ic_close_small"
+                    android:text="푸딩" />
+
+                <TextView
+                    style="@style/MazePill"
+                    android:drawableEnd="@drawable/ic_close_small"
+                    android:text="삼각김밥" />
+            </LinearLayout>
+
+            <!-- ===================== ③ 맛 · 상황으로 찾기 ===================== -->
+            <TextView
+                style="@style/MazeSectionTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:text="맛 · 상황으로 찾기" />
+
+            <!-- 맛 태그 (누르면 해당 태그로 바로 검색 결과 이동) -->
+            <TextView
+                style="@style/MazeCaption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="6dp"
+                android:text="맛" />
+
+            <!--
+                태그를 여러 줄로 놓기 위해 '가로 줄(LinearLayout)'을 두 개 쌓았습니다.
+                (강의에서 배운 LinearLayout 만으로 줄바꿈 효과를 낸 방법)
+            -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tag_spicy"
+                    style="@style/MazeTagButton"
+                    android:text="@string/taste_spicy" />
+
+                <TextView
+                    android:id="@+id/tag_sweet"
+                    style="@style/MazeTagButton"
+                    android:text="@string/taste_sweet" />
+
+                <TextView
+                    android:id="@+id/tag_salty"
+                    style="@style/MazeTagButton"
+                    android:text="@string/taste_salty" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tag_nutty"
+                    style="@style/MazeTagButton"
+                    android:text="@string/taste_nutty" />
+
+                <TextView
+                    android:id="@+id/tag_light"
+                    style="@style/MazeTagButton"
+                    android:text="@string/taste_light" />
+            </LinearLayout>
+
+            <!-- 상황 태그 -->
+            <TextView
+                style="@style/MazeCaption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="6dp"
+                android:text="상황" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tag_energy"
+                    style="@style/MazeTagButton"
+                    android:text="@string/situation_energy" />
+
+                <TextView
+                    android:id="@+id/tag_meal"
+                    style="@style/MazeTagButton"
+                    android:text="@string/situation_meal" />
+
+                <TextView
+                    android:id="@+id/tag_snack"
+                    style="@style/MazeTagButton"
+                    android:text="@string/situation_snack" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tag_hangover"
+                    style="@style/MazeTagButton"
+                    android:text="@string/situation_hangover" />
+
+                <TextView
+                    android:id="@+id/tag_korean"
+                    style="@style/MazeTagButton"
+                    android:text="@string/situation_korean" />
+            </LinearLayout>
+
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

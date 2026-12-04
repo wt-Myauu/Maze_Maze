@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [경고 배지 배경] '! 품절 많음' 표시의 연주황 바탕 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/warning_bg" />
+    <corners android:radius="4dp" />
+</shape>

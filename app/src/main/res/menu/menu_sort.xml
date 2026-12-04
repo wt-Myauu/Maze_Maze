@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    [정렬 메뉴] '인기순 ⌄' 버튼을 누르면 나오는 작은 목록
+    - 기획서 IA 의 '인기 조합(평점 순)'과 '신규 조합(최근 등록 순)'에 해당합니다.
+    - 6장 강의자료의 컨텍스트 메뉴 방식(registerForContextMenu)으로 버튼에 연결할 수 있습니다.
+    - checkableBehavior="single" : 둘 중 하나만 선택(●)되게 합니다.
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <group android:checkableBehavior="single">
+        <item
+            android:id="@+id/sort_popular"
+            android:checked="true"
+            android:title="인기순" />
+        <item
+            android:id="@+id/sort_latest"
+            android:title="최신순" />
+    </group>
+</menu>

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    [item_register_product.xml]  조합 등록 > '필요한 제품'에 추가된 제품 한 줄
+    ┌────────────────────────────────────────┐
+    │ [사진] 제품 이름 1                         ×  │
+    │        日本語の商品名                          │
+    │        📍 편의점 · 난바역점 · 11.05 구매          │
+    └────────────────────────────────────────┘
+    - × 를 누르면 이 제품을 목록에서 뺍니다.
+    - 새로 입력한 제품: '매장 · 지점 · 구매일' / 다른 사용자가 올린 제품: '판매처 · 편의점, 돈키호테'
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/bg_card"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="10dp">
+
+    <ImageView
+        android:id="@+id/iv_reg_product_photo"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:background="@drawable/bg_photo_placeholder"
+        android:contentDescription="제품 사진"
+        android:scaleType="centerCrop" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tv_reg_product_name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="제품 이름 1"
+            android:textColor="@color/text_main"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tv_reg_product_name_jp"
+            style="@style/MazeCaption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="日本語の商品名"
+            android:textSize="11sp" />
+
+        <TextView
+            android:id="@+id/tv_reg_product_store"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:drawableStart="@drawable/ic_place"
+            android:drawablePadding="3dp"
+            android:gravity="center_vertical"
+            android:text="편의점 · 난바역점 · 11.05 구매"
+            android:textColor="@color/green"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <!-- × 이 제품 빼기 -->
+    <ImageButton
+        android:id="@+id/btn_reg_product_remove"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="제품 빼기"
+        android:padding="8dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_close"
+        android:tint="@color/text_sub" />
+
+</LinearLayout>

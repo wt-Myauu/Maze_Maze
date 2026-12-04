@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [연분홍 동그라미] 프로필 첫 글자, 자물쇠·책갈피 아이콘 뒤 동그란 배경 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/primary_light" />
+</shape>
