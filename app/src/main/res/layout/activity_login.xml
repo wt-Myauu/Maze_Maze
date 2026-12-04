@@ -43,8 +43,8 @@
 
         <!-- ===================== ① 로고 영역 ===================== -->
         <ImageView
-            android:layout_width="72dp"
-            android:layout_height="72dp"
+            android:layout_width="80dp"
+            android:layout_height="80dp"
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="16dp"
             android:contentDescription="마제마제 로고"
@@ -55,19 +55,20 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
             android:fontFamily="@font/jua_regular"
-            android:text="@string/app_name"
-            android:textColor="@color/primary"
-            android:textSize="30sp" />
+            android:text="@string/logo_wordmark"
+            android:textColor="@color/accent"
+            android:textSize="38sp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
-            android:letterSpacing="0.3"
+            android:letterSpacing="0.45"
             android:fontFamily="@font/zen_maru_gothic_bold"
             android:text="@string/app_name_jp"
             android:textColor="@color/text_sub"
-            android:textSize="12sp" />
+            android:textSize="13sp"
+            android:layout_marginTop="4dp" />
 
         <!-- ===================== ② 이메일 입력 ===================== -->
         <TextView
@@ -110,7 +111,9 @@
                 android:layout_gravity="end|center_vertical"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="비밀번호 보기"
-                android:src="@drawable/ic_visibility" />
+                android:src="@drawable/ic_visibility"
+                android:padding="12dp"
+                android:tint="@color/text_sub" />
         </FrameLayout>
 
         <!-- 비밀번호를 잊으셨나요? → 비밀번호 찾기 화면(activity_find_password) -->
@@ -180,14 +183,18 @@
         <TextView
             android:id="@+id/btn_browse_without_login"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="36dp"
             android:layout_gravity="center_horizontal"
             android:drawableEnd="@drawable/ic_chevron_right"
             android:gravity="center_vertical"
-            android:padding="6dp"
+            android:padding="0dp"
             android:text="로그인 없이 둘러보기"
             android:textColor="@color/text_main"
-            android:textSize="13sp" />
+            android:textSize="13sp"
+            android:background="@drawable/bg_pill_outline"
+            android:paddingStart="16dp"
+            android:paddingEnd="10dp"
+            android:textFontWeight="500" />
 
         <TextView
             style="@style/MazeCaption"

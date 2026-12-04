@@ -12,6 +12,7 @@
     - 한 번만 만들어 두고 다른 화면에서 <include> 로 불러 씁니다.
     - 지금 적힌 글자('조합 이름' 등)는 와이어프레임의 예시이고,
       실제 내용은 나중에 백엔드가 Firebase 데이터로 채웁니다.
+    - 크기는 와이어프레임과 같게: 사진 96 × 96, 이름 15sp, 설명 · 별점 12sp, 태그 11sp
     - 기획서: '조합 정보를 필요한 제품 + 간단한 조리법의 카드 형태로 요약'
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -28,8 +29,8 @@
     <!-- ① 왼쪽: 조합 대표 사진 (사진이 없을 땐 회분홍 상자) -->
     <ImageView
         android:id="@+id/iv_combo_photo"
-        android:layout_width="76dp"
-        android:layout_height="76dp"
+        android:layout_width="96dp"
+        android:layout_height="96dp"
         android:background="@drawable/bg_photo_placeholder"
         android:contentDescription="조합 사진"
         android:scaleType="centerCrop" />
@@ -40,7 +41,8 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"
         android:layout_weight="1"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:layout_gravity="center_vertical">
 
         <!-- 조합 이름 -->
         <TextView
@@ -51,7 +53,7 @@
             android:maxLines="1"
             android:text="조합 이름"
             android:textColor="@color/text_main"
-            android:textSize="14sp"
+            android:textSize="15sp"
             android:textStyle="bold" />
 
         <!-- 제품 개수 · 구매처  +  (필요할 때만) 품절 경고 배지 -->
@@ -69,7 +71,7 @@
                 android:layout_height="wrap_content"
                 android:text="제품 3개 · 편의점"
                 android:textColor="@color/text_sub"
-                android:textSize="11sp" />
+                android:textSize="12sp" />
 
             <!--
                 '! 품절 많음' 배지
@@ -91,16 +93,16 @@
             android:drawableStart="@drawable/ic_star"
             android:drawablePadding="3dp"
             android:gravity="center_vertical"
-            android:text="4.5 (3)"
+            android:text="@string/sample_rating"
             android:textColor="@color/text_main"
-            android:textSize="11sp" />
+            android:textSize="12sp" />
 
         <!-- 태그 줄 (최대 3개, 기획서·와이어프레임 기준) -->
         <LinearLayout
             android:id="@+id/layout_combo_tags"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
+            android:layout_marginTop="6dp"
             android:orientation="horizontal">
 
             <TextView
@@ -164,8 +166,8 @@
             android:drawablePadding="1dp"
             android:gravity="center_vertical"
             android:text="12"
-            android:textColor="@color/text_sub"
-            android:textSize="10sp" />
+            android:textColor="@color/text_hint"
+            android:textSize="11sp" />
     </LinearLayout>
 
 </LinearLayout>

@@ -124,7 +124,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@color/white"
+                android:background="@color/background"
                 android:orientation="vertical"
                 android:padding="16dp">
 
@@ -184,13 +184,13 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="8dp"
-                android:background="@color/background" />
+                android:background="@color/line_soft" />
 
             <!-- ===================== ④ 필요한 제품 ===================== -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@color/white"
+                android:background="@color/background"
                 android:orientation="vertical"
                 android:padding="16dp">
 
@@ -232,13 +232,13 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="8dp"
-                android:background="@color/background" />
+                android:background="@color/line_soft" />
 
             <!-- ===================== ⑤ 조리 순서 ===================== -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@color/white"
+                android:background="@color/background"
                 android:orientation="vertical"
                 android:padding="16dp">
 
@@ -279,13 +279,13 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="8dp"
-                android:background="@color/background" />
+                android:background="@color/line_soft" />
 
             <!-- ===================== ⑥ 평가 (한 줄 평) ===================== -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@color/white"
+                android:background="@color/background"
                 android:orientation="vertical"
                 android:padding="16dp">
 

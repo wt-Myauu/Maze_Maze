@@ -9,6 +9,10 @@
     <!-- 앱 이름 -->
     <string name="app_name">마제마제</string>
     <string name="app_name_jp">まぜまぜ</string>
+    <!-- 카드 별점 예시: 점수만 굵게 -->
+    <string name="sample_rating"><b>4.5</b> (3)</string>
+    <!-- 로고 글자: '마'는 분홍, '제'는 초록 (와이어프레임 로고와 같은 색 배치) -->
+    <string name="logo_wordmark"><font color="#DD5A77">마</font><font color="#30663D">제</font><font color="#DD5A77">마</font><font color="#30663D">제</font></string>
 
     <!-- 하단 탭 4개 이름 -->
     <string name="nav_home">홈</string>

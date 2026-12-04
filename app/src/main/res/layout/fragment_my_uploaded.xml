@@ -51,9 +51,9 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
-                <include layout="@layout/item_combo_card" />
-                <include layout="@layout/item_combo_card" />
-                <include layout="@layout/item_combo_card" />
+                <include layout="@layout/item_my_combo_card" />
+                <include layout="@layout/item_my_combo_card" />
+                <include layout="@layout/item_my_combo_card" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

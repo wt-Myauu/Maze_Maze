@@ -43,8 +43,8 @@
 
             <!-- 로고 그림 -->
             <ImageView
-                android:layout_width="26dp"
-                android:layout_height="26dp"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
                 android:contentDescription="마제마제 로고"
                 android:src="@drawable/ic_logo" />
 
@@ -55,9 +55,9 @@
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
                 android:fontFamily="@font/jua_regular"
-                android:text="@string/app_name"
-                android:textColor="@color/primary"
-                android:textSize="20sp" />
+                android:text="@string/logo_wordmark"
+                android:textColor="@color/accent"
+                android:textSize="24sp" />
 
             <!--
                 오른쪽 위 [로그인] 버튼 → 로그인 화면(activity_login)으로 이동
@@ -67,7 +67,9 @@
                 android:id="@+id/btn_home_login"
                 style="@style/MazePill"
                 android:text="@string/btn_login"
-                android:textColor="@color/primary" />
+                android:textColor="@color/primary"
+                android:background="@drawable/bg_pill_outline_primary"
+                android:layout_height="32dp" />
         </LinearLayout>
 
         <!-- ===================== ② 검색창 ===================== -->
@@ -78,19 +80,19 @@
         <TextView
             android:id="@+id/btn_home_search"
             android:layout_width="match_parent"
-            android:layout_height="46dp"
-            android:layout_marginTop="8dp"
+            android:layout_height="48dp"
+            android:layout_marginTop="4dp"
             android:background="@drawable/bg_search_bar"
             android:clickable="true"
             android:drawableStart="@drawable/ic_search"
             android:drawablePadding="8dp"
-            android:drawableTint="@color/text_sub"
+            android:drawableTint="@color/text_main"
             android:focusable="true"
             android:gravity="center_vertical"
             android:paddingStart="16dp"
             android:text="@string/search_hint"
             android:textColor="@color/text_hint"
-            android:textSize="14sp" />
+            android:textSize="15sp" />
 
         <!-- ===================== ③-A 저장한 조합 (로그인 전 모습) ===================== -->
         <!-- 로그인하지 않았을 때만 보이는 안내 상자 -->
@@ -204,7 +206,8 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="조합 둘러보기" />
+                android:text="조합 둘러보기"
+                android:textSize="17sp" />
 
             <!--
                 [필터] 버튼 → 필터 창(dialog_filter) 열기
@@ -222,7 +225,10 @@
                 android:id="@+id/btn_home_sort"
                 style="@style/MazePill"
                 android:drawableEnd="@drawable/ic_expand_more"
-                android:text="인기순" />
+                android:text="인기순"
+                android:background="@drawable/bg_pill_outline_primary"
+                android:textColor="@color/primary"
+                android:drawableTint="@color/primary" />
         </LinearLayout>
 
         <!-- ===================== ⑤ 적용된 필터 줄 (필터 적용 시에만 보임) ===================== -->

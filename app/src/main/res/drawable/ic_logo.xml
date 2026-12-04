@@ -1,19 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    [앱 로고] 초록 그릇 + 분홍 재료 + 젓가락 (와이어프레임 로고를 단순하게 따라 그림)
-    - 그림 조각(path) 3개를 순서대로 겹쳐 그립니다.
-    - 나중에 디자인된 로고 이미지가 있으면 이 파일만 교체하면 됩니다.
+    [앱 로고 마크] 초록 그릇 속에서 분홍 · 초록 재료가 섞이고, 젓가락이 꽂힌 모양
+    - 와이어프레임 '로고 A. 섞는 그릇'과 같은 그림입니다. (64 × 64 칸 기준으로 그림)
+    - 화면에서는 ImageView 의 android:src="@drawable/ic_logo" 로 씁니다.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="48dp" android:height="48dp"
-    android:viewportWidth="24" android:viewportHeight="24">
-    <!-- 1) 분홍 재료 (그릇 위로 볼록 나온 반원) -->
-    <path android:fillColor="@color/primary"
-        android:pathData="M7,12a5,5 0,0 1,10 0z" />
-    <!-- 2) 초록 그릇 -->
-    <path android:fillColor="@color/green"
-        android:pathData="M2,12h20c0,4.97 -4.48,9 -10,9S2,16.97 2,12z" />
-    <!-- 3) 젓가락 두 개 (가는 선) -->
-    <path android:strokeColor="@color/text_main" android:strokeWidth="0.9"
-        android:pathData="M13,10L19,2M15,10.5L21,3" />
+    android:width="64dp" android:height="64dp"
+    android:viewportWidth="64" android:viewportHeight="64">
+    <!-- 분홍 재료 -->
+    <path android:fillColor="#DD5A77" android:pathData="M14,31a11,11 0,1 0,22 0a11,11 0,1 0,-22 0z" />
+    <!-- 초록 재료 -->
+    <path android:fillColor="#7CA87D" android:pathData="M28,30a10,10 0,1 0,20 0a10,10 0,1 0,-20 0z" />
+    <!-- 두 재료가 섞이는 부분 -->
+    <path android:fillColor="#B8546C" android:fillAlpha="0.55" android:pathData="M30.5,21.6a10,10 0,0 1,4.3 18.1a11,11 0,0 1,-4.3 -18.1z" />
+    <!-- 초록 그릇과 받침 -->
+    <path android:fillColor="#30663D" android:pathData="M6,33h52a26,23 0,0 1,-52 0z" />
+    <path android:fillColor="#30663D" android:pathData="M25,55h14a2,2 0,0 1,0 4h-14a2,2 0,0 1,0 -4z" />
+    <!-- 그릇 위 하이라이트 -->
+    <path android:strokeColor="#FCF0F2" android:strokeAlpha="0.6" android:strokeWidth="2" android:strokeLineCap="round" android:pathData="M14,40c6,3 30,3 36,0" />
+    <!-- 젓가락 두 개 -->
+    <path android:strokeColor="#2E2A2B" android:strokeWidth="2.8" android:strokeLineCap="round" android:pathData="M44,3L33,30" />
+    <path android:strokeColor="#2E2A2B" android:strokeWidth="2.8" android:strokeLineCap="round" android:pathData="M52,6L37,31" />
 </vector>
