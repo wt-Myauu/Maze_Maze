@@ -28,10 +28,27 @@
         <item name="android:fontFamily">@font/noto_sans_kr</item>
         <item name="fontFamily">@font/noto_sans_kr</item>
         <!--
+            모든 TextView 의 기본 모양 (MazeTextView)
+            - Noto Sans KR 는 글자 위쪽에 여분 공간이 커서, 상자 · 아이콘과 가운데를 맞춰도
+              글자만 아래로 치우쳐 보입니다. 기본값으로 그 여분 공간을 없앱니다.
+        -->
+        <item name="android:textViewStyle">@style/MazeTextView</item>
+        <!--
             ※ 화면에서 다른 글꼴(로고의 Jua 등)을 쓰려면 TextView 에
               android:fontFamily 와 app:fontFamily 를 "둘 다" 적어야 합니다.
               한쪽만 적으면 위 테마 글꼴(fontFamily)이 우선 적용되어 Noto Sans KR 로 보입니다.
         -->
+    </style>
+
+    <!--
+        모든 TextView 에 기본으로 적용되는 스타일 (위 테마의 android:textViewStyle)
+        - includeFontPadding="false" : 글꼴 위아래 여분 공간을 없애 글자가 상자 · 아이콘의 정가운데에 오게 함
+        - 화면에서 includeFontPadding="true" 를 적으면 그 글자만 원래대로 돌아갑니다. (로고 글자에 사용)
+        - 버튼 · 칩 · 선택 카드(Button, RadioButton, CheckBox)는 이 기본값이 닿지 않아서
+          아래 MazeButtonPrimary, MazeChip, MazeOptionCard 스타일에 따로 넣었습니다.
+    -->
+    <style name="MazeTextView" parent="android:Widget.Material.TextView">
+        <item name="android:includeFontPadding">false</item>
     </style>
 
     <!-- 하단 탭 글자 (머티리얼 기본 글꼴 대신 Noto Sans KR 중간 굵기) -->
@@ -113,6 +130,7 @@
         <item name="android:fontFamily">@font/noto_sans_kr</item>
         <item name="android:stateListAnimator">@null</item>   <!-- 버튼 그림자 없애기 -->
         <item name="android:textAllCaps">false</item>          <!-- 영어가 자동으로 대문자가 되지 않게 -->
+        <item name="android:includeFontPadding">false</item>   <!-- 글자가 버튼 정가운데에 오게 (글꼴 여백 없앰) -->
         <!-- 머티리얼 테마가 버튼 색을 덮어씌우지 않도록 막기 (우리가 만든 배경이 그대로 보이게) -->
         <item name="backgroundTint">@null</item>
         <item name="android:insetTop">0dp</item>
@@ -208,6 +226,8 @@
         <item name="android:paddingStart">14dp</item>
         <item name="android:paddingEnd">14dp</item>
         <item name="android:gravity">center</item>
+        <!-- 글꼴 위아래 여분 공간을 없애 글자가 칩의 정가운데에 오도록 함 -->
+        <item name="android:includeFontPadding">false</item>
         <item name="android:textSize">14sp</item>
         <item name="android:textColor">@color/selector_chip_text</item>
     </style>
@@ -229,6 +249,7 @@
         <item name="android:layout_marginBottom">8dp</item>
         <item name="android:background">@drawable/selector_option_card</item>
         <item name="android:paddingStart">10dp</item>
+        <item name="android:includeFontPadding">false</item>   <!-- 글자가 카드 세로 가운데에 오게 (글꼴 여백 없앰) -->
         <item name="android:textSize">14sp</item>
         <item name="android:textColor">@color/text_main</item>
         <item name="android:buttonTint">@color/primary</item>

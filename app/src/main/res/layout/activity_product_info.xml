@@ -73,11 +73,16 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
-                <!-- ② 제품 이름 (한국어 / 일본어) -->
+                <!--
+                    ② 제품 이름 (한국어 / 일본어)
+                    - includeFontPadding="false" : 글꼴 위아래 여분 공간을 없애 세 줄(이름 · 일본어 이름 · 칩)을 붙임
+                    - 간격: 한국어 이름 → 일본어 이름 4dp, 일본어 이름 → 칩 8dp
+                -->
                 <TextView
                     android:id="@+id/tv_info_name"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:includeFontPadding="false"
                     android:text="제품 이름 2"
                     android:textColor="@color/text_main"
                     android:textSize="22sp"
@@ -88,7 +93,8 @@
                     style="@style/MazeCaption"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
+                    android:layout_marginTop="4dp"
+                    android:includeFontPadding="false"
                     android:text="日本語の商品名"
                     android:textSize="14sp" />
 
@@ -96,27 +102,36 @@
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="8dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <!-- 품절 많음 · 신고 N건 (신고가 3건 이상 쌓였을 때만 보임) -->
+                    <!--
+                        품절 많음 · 신고 N건 (신고가 3건 이상 쌓였을 때만 보임)
+                        - 노란 상자 안쪽 여백을 줄임: 위아래 3dp → 2dp, includeFontPadding="false" 로 글꼴 여백도 없앰
+                    -->
                     <TextView
                         android:id="@+id/tv_info_warning"
                         style="@style/MazeWarningBadge"
                         android:layout_marginStart="0dp"
                         android:layout_marginEnd="6dp"
-                        android:paddingTop="3dp"
-                        android:paddingBottom="3dp"
+                        android:includeFontPadding="false"
+                        android:paddingTop="2dp"
+                        android:paddingBottom="2dp"
                         android:text="! 품절 많음 · 신고 3건"
                         android:textSize="12sp" />
 
-                    <!-- 이 제품을 파는 매장 종류 (판매처) -->
+                    <!--
+                        이 제품을 파는 매장 종류 (판매처)
+                        - includeFontPadding="false" : 글꼴 위아래 여분 공간 때문에 글자가 아래로 치우치지 않고
+                          알약 상자의 정가운데에 오도록 함
+                    -->
                     <TextView
                         style="@style/MazePill"
                         android:layout_height="26dp"
                         android:layout_marginEnd="6dp"
                         android:clickable="false"
+                        android:includeFontPadding="false"
                         android:text="@string/store_donki"
                         android:textSize="12sp" />
 
@@ -124,6 +139,7 @@
                         style="@style/MazePill"
                         android:layout_height="26dp"
                         android:clickable="false"
+                        android:includeFontPadding="false"
                         android:text="@string/store_cvs"
                         android:textSize="12sp" />
                 </LinearLayout>

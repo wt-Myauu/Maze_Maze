@@ -8,6 +8,10 @@
     └────────────────────────────────────────┘
     - × 를 누르면 이 제품을 목록에서 뺍니다.
     - 새로 입력한 제품: '매장 · 지점 · 구매일' / 다른 사용자가 올린 제품: '판매처 · 편의점, 돈키호테'
+    - 배치는 item_product_row 와 같은 방식
+      : 사진 64 × 64 (44 에서 키움), 글자 3줄 묶음도 사진과 같은 64dp 높이
+        줄 사이에 늘어나는 빈칸(Space, weight=1)을 넣어 첫 줄은 사진 윗변, 마지막 줄은 사진 아랫변에 맞춤
+      : includeFontPadding="false" 로 글꼴 위아래 여분 공간을 없앰
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/main"
@@ -17,47 +21,73 @@
     android:background="@drawable/bg_card"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:padding="10dp">
+    android:padding="12dp">
 
+    <!-- 제품 사진 -->
     <ImageView
         android:id="@+id/iv_reg_product_photo"
-        android:layout_width="44dp"
-        android:layout_height="44dp"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
         android:background="@drawable/bg_photo_placeholder"
         android:contentDescription="제품 사진"
         android:scaleType="centerCrop" />
 
+    <!-- 글자 3줄 묶음 (사진과 같은 64dp 높이) -->
     <LinearLayout
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="10dp"
+        android:layout_height="64dp"
+        android:layout_marginStart="12dp"
         android:layout_weight="1"
         android:orientation="vertical">
 
+        <!-- ① 한국어 제품 이름 -->
         <TextView
             android:id="@+id/tv_reg_product_name"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
             android:text="제품 이름 1"
             android:textColor="@color/text_main"
             android:textSize="14sp"
             android:textStyle="bold" />
 
+        <!-- 줄 사이 빈칸 (남는 높이를 나눠 가짐) -->
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <!-- ② 일본어 원문 상품명 -->
         <TextView
             android:id="@+id/tv_reg_product_name_jp"
             style="@style/MazeCaption"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
             android:text="日本語の商品名"
             android:textSize="12sp" />
 
+        <!-- 줄 사이 빈칸 -->
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <!-- ③ 산 곳 / 판매처 -->
         <TextView
             android:id="@+id/tv_reg_product_store"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:drawableStart="@drawable/ic_place"
             android:drawablePadding="3dp"
+            android:ellipsize="end"
             android:gravity="center_vertical"
+            android:includeFontPadding="false"
+            android:maxLines="1"
             android:text="편의점 · 난바역점 · 11.05 구매"
             android:textColor="@color/green"
             android:textSize="12sp" />

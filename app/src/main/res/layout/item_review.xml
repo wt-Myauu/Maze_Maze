@@ -6,6 +6,9 @@
     │      ★★★★★                               │
     │      치즈가 매운맛을 잡아줘서 딱 좋아요            │
     └────────────────────────────────────────┘
+    - 동그라미 안 첫 글자: includeFontPadding="false" 로 글꼴 여백을 없애 동그라미 정중앙에 옴
+    - 닉네임 · 날짜 줄은 동그라미와 같은 높이(26dp) + 세로 가운데 정렬
+      → 닉네임이 동그라미의 세로 가운데와 같은 높이에 옴. 별점 · 한 줄 평은 그 아래로
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/main"
@@ -22,6 +25,7 @@
         android:layout_height="26dp"
         android:background="@drawable/bg_circle_pink"
         android:gravity="center"
+        android:includeFontPadding="false"
         android:text="오"
         android:textColor="@color/primary"
         android:textSize="12sp"
@@ -34,10 +38,11 @@
         android:layout_weight="1"
         android:orientation="vertical">
 
-        <!-- 닉네임 ............. 날짜 -->
+        <!-- 닉네임 ............. 날짜 (동그라미와 같은 높이 26dp, 세로 가운데) -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="26dp"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <TextView
@@ -45,6 +50,9 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:maxLines="1"
                 android:text="오사카먹방러"
                 android:textColor="@color/text_main"
                 android:textSize="14sp"
@@ -55,6 +63,8 @@
                 style="@style/MazeCaption"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:includeFontPadding="false"
                 android:text="11.06" />
         </LinearLayout>
 

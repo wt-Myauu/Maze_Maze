@@ -7,7 +7,7 @@
     │  [◉ 한국어 ]                                   │
     │  [○ 日本語 ]                                   │
     │  ─────────────────────                       │
-    │  게시글 실시간 번역                       (●  )   │
+    │  게시글 실시간 번역 [beta]                (●  )   │
     │  다른 언어로 쓴 조합 · 평가를 골라 둔 언어로 번역해 보여 줘요 │
     │       [ 취소 ]      [ 확인 ]                    │
     └──────────────────────────────────────────────┘
@@ -85,13 +85,23 @@
             android:layout_weight="1"
             android:orientation="vertical">
 
-            <TextView
+            <!-- 제목 + beta 칩 (제목 '언어' 옆과 같은 MazeBetaBadge) -->
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="게시글 실시간 번역"
-                android:textColor="@color/text_main"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="게시글 실시간 번역"
+                    android:textColor="@color/text_main"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView style="@style/MazeBetaBadge" />
+            </LinearLayout>
 
             <TextView
                 style="@style/MazeCaption"
