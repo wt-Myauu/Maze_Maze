@@ -383,7 +383,7 @@ sequenceDiagram
 | `SavedCombo.java` | `saved_combos` 한 줄을 담는 클래스 |
 | `firestore.rules` | Firestore 보안 규칙 |
 | `SignupActivity`, `LoginActivity`, `FindPasswordActivity`, `SettingsActivity` | 회원가입, 로그인, 비밀번호 재설정, 닉네임·언어 변경, 탈퇴 |
-| `Ui.java` (`toggleSave`), `ComboDetailActivity`, `MySavedFragment` | 조합 저장·취소, 저장한 조합 목록 |
+| `Ui.java` (`toggleSave`), `ComboDetailActivity`, `MySavedFragment`, `HomeFragment` | 조합 저장·취소, 저장한 조합 목록, 홈의 최근 저장 1장 |
 | `SearchFragment`, `SearchResultFragment` | 최근 검색어 |
 
 ---
@@ -394,7 +394,7 @@ sequenceDiagram
 |---|---|
 | Authentication (가입 · 로그인 · 로그아웃 · 비밀번호 재설정 · 탈퇴) | 구현 |
 | `users` (가입 시 저장, 닉네임 · 언어 변경) | 구현 |
-| SQLite `saved_combos` (저장 · 취소 · 마이 > 저장한 조합 목록) | 구현 |
+| SQLite `saved_combos` (저장 · 취소 · 마이 > 저장한 조합 목록 · 홈의 저장한 조합 칸) | 구현 |
 | SQLite `recent_searches` (추가 · 한 개 삭제 · 전체 삭제) | 구현 |
 | `combos`, `ratings`, `products`, `foundStores`, `reports`, Storage | 설계 완료, 화면 연결 예정 |
 
