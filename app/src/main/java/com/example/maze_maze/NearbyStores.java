@@ -212,7 +212,9 @@ public final class NearbyStores {
         Exception last = null;
         for (String url : OVERPASS_URLS) {
             try {
-                return query(url, lat, lon);
+                List<Store> found = query(url, lat, lon);
+                Log.i(TAG, url + " 에서 찾은 매장: " + found.size() + "곳");
+                return found;
             } catch (Exception e) {
                 Log.w(TAG, "서버 실패, 다음 서버로: " + url + " (" + e.getMessage() + ")");
                 last = e;
@@ -256,6 +258,7 @@ public final class NearbyStores {
             try {
                 body = get(url);
                 anyOk = true;
+                Log.i(TAG, "Nominatim '" + searches[i][0] + "' 응답 받음");
             } catch (Exception e) {
                 Log.w(TAG, "Nominatim 실패: " + searches[i][0] + " (" + e.getMessage() + ")");
                 continue;
@@ -283,6 +286,7 @@ public final class NearbyStores {
         if (!anyOk) {
             throw new IllegalStateException("Nominatim 응답 없음");
         }
+        Log.i(TAG, "Nominatim 으로 찾은 매장: " + stores.size() + "곳");
         stores.sort((a, b) -> Integer.compare(a.distance, b.distance));
         return stores.size() > MAX_RESULTS ? new ArrayList<>(stores.subList(0, MAX_RESULTS)) : stores;
     }
@@ -365,6 +369,11 @@ public final class NearbyStores {
             conn.disconnect();
         }
 
+        if (body.trim().startsWith("<")) {
+            // 200 인데 JSON 이 아니라 오류 안내 페이지(XML/HTML)를 준 경우: 서버 고장 · 바쁨. 안내 글 앞부분을 기록
+            String text = body.replaceAll("<[^>]*>", " ").replaceAll("\\s+", " ").trim();
+            throw new IllegalStateException("서버 오류 페이지: " + (text.length() > 200 ? text.substring(0, 200) : text));
+        }
         JSONArray elements = new JSONObject(body).optJSONArray("elements");
         List<Store> stores = new ArrayList<>();
         java.util.Set<String> seen = new java.util.HashSet<>();
