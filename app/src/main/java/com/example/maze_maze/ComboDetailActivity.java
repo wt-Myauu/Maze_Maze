@@ -56,6 +56,8 @@ public class ComboDetailActivity extends AppCompatActivity {
     private SavedCombo current;
     /** 조합 작성자 uid (문서를 읽은 뒤 채워짐, 내 조합인지 확인용) */
     private String authorUid;
+    /** 대표 사진 주소들 (크게 보기 · 좌우로 넘기기에 씀, 없으면 빈 목록) */
+    private List<String> photoUrls = new java.util.ArrayList<>();
     private boolean showAllReviews = false;
 
     @Override
@@ -84,13 +86,43 @@ public class ComboDetailActivity extends AppCompatActivity {
         Ui.showSaved(save, Ui.isSaved(this, current.comboId));
         save.setOnClickListener(v -> Ui.toggleSave(this, current, save, null));
 
-        // 대표 사진: 누를 때마다 다음 사진, 오른쪽 아래 '1 / 3' 도 같이 바뀜
+        // 대표 사진
+        // - 좌우로 밀기: 앞 · 뒤 사진 (오른쪽 아래 '1 / 3' 도 같이 바뀜)
+        // - 한 번 톡: 지금 사진부터 화면 전체로 크게 보기 (두 손가락 확대, 좌우로 밀어 넘김)
+        // - 사진이 없으면 로고 자리만 보이고 아무 동작 없음
         ViewFlipper flipper = findViewById(R.id.flipper_combo_photos);
         TextView photoIndex = findViewById(R.id.tv_photo_index);
-        flipper.setOnClickListener(v -> {
-            flipper.showNext();
-            photoIndex.setText((flipper.getDisplayedChild() + 1) + " / " + flipper.getChildCount());
-        });
+        android.view.GestureDetector photoGesture = new android.view.GestureDetector(this,
+                new android.view.GestureDetector.SimpleOnGestureListener() {
+                    @Override
+                    public boolean onDown(@androidx.annotation.NonNull android.view.MotionEvent e) {
+                        return true;
+                    }
+
+                    @Override
+                    public boolean onSingleTapConfirmed(@androidx.annotation.NonNull android.view.MotionEvent e) {
+                        if (!photoUrls.isEmpty()) {
+                            Ui.showPhotoViewer(ComboDetailActivity.this, photoUrls, flipper.getDisplayedChild());
+                        }
+                        return true;
+                    }
+
+                    @Override
+                    public boolean onFling(@androidx.annotation.Nullable android.view.MotionEvent e1,
+                                           @androidx.annotation.NonNull android.view.MotionEvent e2, float vx, float vy) {
+                        if (photoUrls.size() < 2 || Math.abs(vx) < Math.abs(vy)) {
+                            return false;
+                        }
+                        if (vx < 0) {
+                            flipper.showNext();
+                        } else {
+                            flipper.showPrevious();
+                        }
+                        photoIndex.setText((flipper.getDisplayedChild() + 1) + " / " + flipper.getChildCount());
+                        return true;
+                    }
+                });
+        flipper.setOnTouchListener((v, event) -> photoGesture.onTouchEvent(event));
 
         // 필요한 제품의 각 줄 → 제품 정보 (예시 조합일 때)
         ViewGroup products = findViewById(R.id.list_detail_products);
@@ -207,6 +239,7 @@ public class ComboDetailActivity extends AppCompatActivity {
 
     /** ViewFlipper 칸을 사진 수만큼 맞추고 사진 불러오기 */
     private void showPhotos(List<String> urls) {
+        photoUrls = urls;
         ViewFlipper flipper = findViewById(R.id.flipper_combo_photos);
         View first = flipper.getChildAt(0);
         ViewGroup.LayoutParams params = first.getLayoutParams();
@@ -217,12 +250,13 @@ public class ComboDetailActivity extends AppCompatActivity {
             photo.setLayoutParams(new ViewGroup.LayoutParams(params));
             photo.setBackgroundResource(R.color.photo_placeholder);
             photo.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            if (i < urls.size()) {
-                Ui.loadPhoto(photo, urls.get(i));
-            }
+            // 사진이 없으면 로고 자리 (Ui.loadPhoto 가 주소가 없을 때 bg_photo_empty 로)
+            Ui.loadPhoto(photo, i < urls.size() ? urls.get(i) : null);
             flipper.addView(photo);
         }
-        ((TextView) findViewById(R.id.tv_photo_index)).setText("1 / " + count);
+        TextView index = findViewById(R.id.tv_photo_index);
+        index.setText("1 / " + count);
+        index.setVisibility(urls.size() > 1 ? View.VISIBLE : View.GONE);   // 한 장 · 없음이면 숨김
     }
 
     // =====================================================================

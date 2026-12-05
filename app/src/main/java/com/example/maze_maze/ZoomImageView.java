@@ -31,6 +31,12 @@ public class ZoomImageView extends AppCompatImageView {
     private float baseScale = 1f;      // 사진 전체가 들어오는 배율 (= 1배)
     private float zoom = 1f;           // 지금 몇 배인지 (baseScale 기준)
     private ScaleGestureDetector scaleDetector;
+    /** 확대하지 않은 상태에서 좌우로 밀었을 때 (+1: 다음 사진, -1: 이전 사진) */
+    private java.util.function.IntConsumer onSwipe;
+
+    public void setOnSwipeListener(java.util.function.IntConsumer listener) {
+        onSwipe = listener;
+    }
     private GestureDetector gestureDetector;
 
     public ZoomImageView(@NonNull Context context) {
@@ -60,6 +66,16 @@ public class ZoomImageView extends AppCompatImageView {
                     keepInside();
                 }
                 return true;
+            }
+
+            @Override
+            public boolean onFling(@Nullable MotionEvent e1, @NonNull MotionEvent e2, float vx, float vy) {
+                // 확대 안 한 상태에서 옆으로 빠르게 밀면 앞 · 뒤 사진
+                if (zoom <= 1.01f && onSwipe != null && Math.abs(vx) > Math.abs(vy) && Math.abs(vx) > 800) {
+                    onSwipe.accept(vx < 0 ? 1 : -1);
+                    return true;
+                }
+                return false;
             }
 
             @Override

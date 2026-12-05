@@ -244,11 +244,36 @@ public final class Ui {
         if (url == null || url.isEmpty()) {
             return;
         }
+        showPhotoViewer(activity, java.util.Collections.singletonList(url), 0);
+    }
+
+    /**
+     * 여러 장을 크게 보기 (조합 대표 사진): start 번째부터, 확대하지 않은 상태에서 좌우로 밀면 앞 · 뒤 사진
+     * - 아래 가운데 '2 / 3' (사진이 2장 이상일 때만)
+     */
+    public static void showPhotoViewer(Activity activity, List<String> urls, int start) {
+        if (urls == null || urls.isEmpty()) {
+            return;
+        }
         android.app.Dialog dialog = new android.app.Dialog(activity, R.style.Theme_MazeMaze_PhotoViewer);
         View view = LayoutInflater.from(activity).inflate(R.layout.dialog_photo_viewer, null);
         dialog.setContentView(view);
-        ImageView photo = view.findViewById(R.id.iv_viewer_photo);
-        Glide.with(activity).load(url).into(photo);
+        ZoomImageView photo = view.findViewById(R.id.iv_viewer_photo);
+        TextView index = view.findViewById(R.id.tv_viewer_index);
+        int[] current = {Math.max(0, Math.min(start, urls.size() - 1))};
+        Runnable show = () -> {
+            Glide.with(activity).load(urls.get(current[0])).into(photo);
+            index.setText((current[0] + 1) + " / " + urls.size());
+            index.setVisibility(urls.size() > 1 ? View.VISIBLE : View.GONE);
+        };
+        show.run();
+        photo.setOnSwipeListener(direction -> {   // direction: +1 다음, -1 이전
+            int next = current[0] + direction;
+            if (next >= 0 && next < urls.size()) {
+                current[0] = next;
+                show.run();
+            }
+        });
         photo.setOnClickListener(v -> dialog.dismiss());
         View close = view.findViewById(R.id.btn_viewer_close);
         close.setOnClickListener(v -> dialog.dismiss());
@@ -264,7 +289,13 @@ public final class Ui {
 
     /** 인터넷 주소(Firebase Storage)의 사진을 ImageView 에 불러오기 (Glide). 주소가 없으면 회색 빈 칸 그대로 */
     public static void loadPhoto(ImageView view, String url) {
-        if (view == null || url == null || url.isEmpty()) {
+        if (view == null) {
+            return;
+        }
+        if (url == null || url.isEmpty()) {
+            // 사진이 없으면 회분홍 칸 가운데에 로고 (빈 회색 칸보다 '사진 없음'이 분명하게 보임)
+            view.setImageDrawable(null);
+            view.setBackgroundResource(R.drawable.bg_photo_empty);
             return;
         }
         Glide.with(view).load(url).centerCrop().into(view);
