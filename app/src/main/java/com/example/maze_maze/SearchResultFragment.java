@@ -26,14 +26,15 @@ import java.util.Map;
  * 검색 방법 (태그 칩 + 검색어)
  * 1. Firestore 에서 첫 태그가 들어간 조합을 받아 옴 (태그가 없으면 전체) → Db.searchCombos
  * 2. 앱에서 나머지 태그도 모두 들어 있는지 확인
- * 3. 검색어가 있으면 조합 이름(또는 들어간 제품 이름)에 검색어가 들어 있는지 확인
- *    - 띄어쓰기 · 대소문자는 무시 ("몽고 탄멘" = "몽고탄멘")
+ * 3. 검색어가 있으면 조합 이름(또는 들어간 제품 이름)에 검색어가 들어 있는지 확인 (SearchMatch)
+ *    - 띄어쓰기 · 대소문자 무시, 초성 검색("ㅁㄱㅌㅁ"), 조합 중인 끝 자모는 빼고 찾음
  * 4. 필터(ComboFilter)를 적용하고 인기순(저장 수) / 최신순으로 정렬해서 카드로 보여 줌
  * 5. 결과 조합의 평가(ratings)를 다시 읽어 별점을 실제 값으로 맞춤
  *
  * 버튼 → 이동
  * - ‹ 뒤로             → 검색 화면 (뒤로 가기 기록에서 꺼냄, 고른 태그는 그대로)
- * - 키보드의 검색 키      → 지금 태그 + 새 검색어로 이 화면에서 다시 검색
+ * - 검색어 입력          → 한 글자 칠 때마다 결과가 바로 바뀜 (엔터 필요 없음, 받아 둔 후보 안에서 거름)
+ * - 키보드의 검색 키      → 최근 검색어에 남기고 키보드 닫기
  * - 검색창의 태그 칩      → 그 태그를 빼고 다시 검색
  * - ⊗                 → 검색어 지우기
  * - 필터 · 인기순        → 홈과 같은 필터 시트 · 정렬 메뉴
@@ -51,6 +52,11 @@ public class SearchResultFragment extends Fragment {
     private final ComboFilter filter = new ComboFilter();
     /** 조합 id → 평가에서 다시 계산한 {평균, 개수} */
     private final java.util.Map<String, double[]> ratingCache = new java.util.HashMap<>();
+
+    /** Firestore 에서 받은 후보 (태그로만 거른 것). 글자를 칠 때마다 이 안에서 검색어로 다시 거름 */
+    private List<DocumentSnapshot> candidates;
+    /** 글자 입력이 잠깐 멈추면 거르기 (한 글자마다 바로 하면 화면이 깜빡임) */
+    private final Runnable liveFilter = this::filterCandidates;
 
     /** 마지막 검색 결과 (정렬을 바꾸거나 상세에서 돌아왔을 때 다시 그리는 데 씀). null 이면 아직 검색 중 */
     private List<DocumentSnapshot> results;
@@ -98,19 +104,39 @@ public class SearchResultFragment extends Fragment {
         search.setText(keyword);
         search.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                // 결과는 이미 글자마다 바뀌어 있으니, 검색 키는 최근 검색어에 남기고 키보드만 닫음
                 String newKeyword = search.getText().toString().trim();
-                if (newKeyword.isEmpty() && tags.isEmpty()) {
-                    Ui.toast(requireContext(), "검색어를 입력하거나 태그를 골라 주세요");
-                    return true;
-                }
                 if (!newKeyword.isEmpty()) {
                     LocalDb.get(requireContext()).addRecentSearch(newKeyword);
                 }
                 keyword = newKeyword;
-                runSearch();
+                search.removeCallbacks(liveFilter);
+                filterCandidates();
+                Ui.hideKeyboard(search);
                 return true;
             }
             return false;
+        });
+        // 한 글자 칠 때마다 결과 새로고침 (엔터 없이)
+        search.addTextChangedListener(new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+                String typed = s.toString().trim();
+                if (typed.equals(keyword)) {
+                    return;
+                }
+                keyword = typed;
+                search.removeCallbacks(liveFilter);
+                search.postDelayed(liveFilter, 150);
+            }
         });
         view.findViewById(R.id.btn_result_clear).setOnClickListener(v -> search.setText(""));
 
@@ -169,7 +195,6 @@ public class SearchResultFragment extends Fragment {
         int seq = ++searchSeq;
         results = null;
         showLoading();
-        String normalizedKeyword = normalize(keyword);
         List<String> searchTags = new ArrayList<>(tags);
 
         Db.searchCombos(searchTags).addOnCompleteListener(task -> {
@@ -181,16 +206,31 @@ public class SearchResultFragment extends Fragment {
                 showError();
                 return;
             }
-            List<DocumentSnapshot> found = new ArrayList<>();
+            List<DocumentSnapshot> withTags = new ArrayList<>();
             for (DocumentSnapshot doc : task.getResult().getDocuments()) {
-                if (hasAllTags(doc, searchTags) && matchesKeyword(doc, normalizedKeyword)) {
-                    found.add(doc);
+                if (hasAllTags(doc, searchTags)) {
+                    withTags.add(doc);
                 }
             }
-            results = found;
-            render();
-            loadRatings(found, false);
+            candidates = withTags;
+            filterCandidates();
         });
+    }
+
+    /** 받아 둔 후보에서 지금 검색어로 거르기 (Firestore 를 다시 읽지 않음) */
+    private void filterCandidates() {
+        if (candidates == null || getView() == null) {
+            return;
+        }
+        List<DocumentSnapshot> found = new ArrayList<>();
+        for (DocumentSnapshot doc : candidates) {
+            if (SearchMatch.matches(doc, keyword)) {
+                found.add(doc);
+            }
+        }
+        results = found;
+        render();
+        loadRatings(found, false);
     }
 
     /** 결과 조합의 평가를 읽어 별점을 맞춤 (요약과 다르면 카드를 다시 그리고 문서도 고쳐 둠) */
@@ -216,32 +256,6 @@ public class SearchResultFragment extends Fragment {
     private static boolean hasAllTags(DocumentSnapshot doc, List<String> wanted) {
         List<String> comboTags = (List<String>) doc.get("tags");
         return wanted.isEmpty() || (comboTags != null && comboTags.containsAll(wanted));
-    }
-
-    /** 조합 이름(없으면 들어간 제품의 한국어 · 일본어 이름)에 검색어가 들어 있는지. 검색어가 없으면 통과 */
-    @SuppressWarnings("unchecked")
-    private static boolean matchesKeyword(DocumentSnapshot doc, String normalizedKeyword) {
-        if (normalizedKeyword.isEmpty()) {
-            return true;
-        }
-        if (normalize(doc.getString("title")).contains(normalizedKeyword)) {
-            return true;
-        }
-        List<Map<String, Object>> products = (List<Map<String, Object>>) doc.get("products");
-        if (products != null) {
-            for (Map<String, Object> p : products) {
-                if (normalize((String) p.get("name")).contains(normalizedKeyword)
-                        || normalize((String) p.get("nameJp")).contains(normalizedKeyword)) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    /** 띄어쓰기를 없애고 소문자로 ("몽고 탄멘" → "몽고탄멘") */
-    private static String normalize(String text) {
-        return text == null ? "" : text.replaceAll("\\s+", "").toLowerCase(Locale.ROOT);
     }
 
     /** 결과 목록을 정렬해서 카드로 그리기 (결과가 없으면 '결과 없음' 화면) */

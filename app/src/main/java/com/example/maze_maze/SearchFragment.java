@@ -22,7 +22,8 @@ import java.util.List;
  *
  * 버튼 → 이동
  * - ‹ 뒤로             → 홈 탭
- * - 키보드의 검색 키      → 최근 검색어(SQLite)에 남기고 → 검색 결과 (SearchResultFragment)
+ * - 검색어 입력          → 한 글자 칠 때마다 아래에 바로 결과 카드 (엔터 필요 없음, SearchMatch)
+ * - 키보드의 검색 키      → 최근 검색어(SQLite)에 남기고 → 검색 결과 (SearchResultFragment, 필터 · 정렬)
  * - 최근 검색어 글자      → 그 단어로 검색,  × → 그 검색어만 삭제
  * - 전체 삭제           → 최근 검색어 모두 삭제
  * - 인기 태그 (6개)      → 누르면 바로 그 태그로 검색 결과 (검색창에 글자가 있으면 같이)
@@ -40,6 +41,11 @@ public class SearchFragment extends Fragment {
     private MainActivity main;
     private ViewGroup recentList;
     private EditText search;
+    /** 바로 결과용 조합 후보 (화면에 들어올 때 한 번 받아 둠, 글자마다 이 안에서 거름). null 이면 받는 중 */
+    private List<com.google.firebase.firestore.DocumentSnapshot> candidates;
+    private boolean candidatesFailed = false;
+    /** 글자 입력이 잠깐(0.15초) 멈추면 거르기 */
+    private final Runnable liveFilter = this::renderLive;
 
     public SearchFragment() {
         super(R.layout.fragment_search);
@@ -63,6 +69,24 @@ public class SearchFragment extends Fragment {
             return false;
         });
 
+        // 한 글자 칠 때마다 바로 결과 (엔터 없이)
+        search.addTextChangedListener(new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+                search.removeCallbacks(liveFilter);
+                search.postDelayed(liveFilter, 150);
+            }
+        });
+        loadCandidates();
+
         view.findViewById(R.id.btn_recent_clear).setOnClickListener(v -> {
             LocalDb.get(requireContext()).clearRecentSearches();
             renderRecent();
@@ -72,6 +96,69 @@ public class SearchFragment extends Fragment {
         view.findViewById(R.id.btn_all_tags).setOnClickListener(v -> showAllTags());
         renderPopular();
         loadTagCounts();
+    }
+
+    /** 바로 결과용 조합 후보 받기 (최대 100개, Db.searchCombos) */
+    private void loadCandidates() {
+        candidatesFailed = false;
+        Db.searchCombos(new ArrayList<>()).addOnCompleteListener(task -> {
+            if (!isAdded() || getView() == null) {
+                return;
+            }
+            if (task.isSuccessful()) {
+                candidates = task.getResult().getDocuments();
+            } else {
+                candidatesFailed = true;
+            }
+            renderLive();
+        });
+    }
+
+    /** 검색창 글자로 바로 결과 그리기 (비어 있으면 최근 검색어 · 인기 태그 화면) */
+    private void renderLive() {
+        View view = getView();
+        if (view == null) {
+            return;
+        }
+        String keyword = search.getText().toString().trim();
+        boolean typing = !keyword.isEmpty();
+        view.findViewById(R.id.scroll_search_home).setVisibility(typing ? View.GONE : View.VISIBLE);
+        view.findViewById(R.id.scroll_live_results).setVisibility(typing ? View.VISIBLE : View.GONE);
+        ViewGroup list = view.findViewById(R.id.list_live_combos);
+        list.removeAllViews();
+        if (!typing) {
+            return;
+        }
+        TextView count = view.findViewById(R.id.tv_live_count);
+        if (candidates == null) {
+            count.setText(getString(candidatesFailed ? R.string.j_search_error : R.string.j_searching));
+            if (candidatesFailed) {
+                loadCandidates();   // 다시 시도
+            }
+            return;
+        }
+        List<com.google.firebase.firestore.DocumentSnapshot> found = new ArrayList<>();
+        for (com.google.firebase.firestore.DocumentSnapshot doc : candidates) {
+            if (SearchMatch.matches(doc, keyword)) {
+                found.add(doc);
+            }
+        }
+        // 인기순 (저장 수 많은 순)
+        found.sort((a, b) -> Long.compare(saveCountOf(b), saveCountOf(a)));
+        count.setText(found.isEmpty()
+                ? getString(R.string.j_search_no_result, "‘" + keyword + "’")
+                : getString(R.string.j_result_count, found.size()));
+        for (com.google.firebase.firestore.DocumentSnapshot doc : found) {
+            View card = getLayoutInflater().inflate(R.layout.item_combo_card, list, false);
+            Ui.fillComboCard(card, Db.cardOf(doc));
+            list.addView(card);
+        }
+        Ui.bindComboCards(requireActivity(), list);
+    }
+
+    private static long saveCountOf(com.google.firebase.firestore.DocumentSnapshot doc) {
+        Long n = doc.getLong("saveCount");
+        return n == null ? 0 : n;
     }
 
     /** 태그별 조합 수 세기 (Db.tagCounts) → 인기 태그 다시 그리기 */
@@ -152,6 +239,9 @@ public class SearchFragment extends Fragment {
     public void onResume() {
         super.onResume();
         renderRecent();
+        if (candidates != null) {
+            loadCandidates();   // 상세에서 저장 · 평가하고 돌아왔을 수 있으니 다시 받아 둠
+        }
     }
 
     /** 검색어를 SQLite 최근 검색어에 남기고 결과 화면 열기 */

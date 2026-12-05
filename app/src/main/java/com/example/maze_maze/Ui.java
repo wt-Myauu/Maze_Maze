@@ -670,4 +670,13 @@ public final class Ui {
         });
         popup.show();
     }
+
+    /** 키보드 닫기 */
+    public static void hideKeyboard(View view) {
+        android.view.inputmethod.InputMethodManager imm = (android.view.inputmethod.InputMethodManager)
+                view.getContext().getSystemService(android.content.Context.INPUT_METHOD_SERVICE);
+        if (imm != null) {
+            imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
+        }
+    }
 }
