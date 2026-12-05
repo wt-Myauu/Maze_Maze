@@ -54,7 +54,9 @@ public final class Ui {
         View root = activity.findViewById(R.id.main);
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(bars.left, bars.top, bars.right, includeBottom ? bars.bottom : 0);
+            // 키보드가 올라오면 그 높이만큼 아래 여백 (화면 끝까지 그리기(EdgeToEdge)에서는 adjustResize 가 저절로 안 되기 때문)
+            int ime = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom;
+            v.setPadding(bars.left, bars.top, bars.right, includeBottom ? Math.max(bars.bottom, ime) : 0);
             return insets;
         });
     }
@@ -72,10 +74,27 @@ public final class Ui {
         int basePadding = scroll.getPaddingBottom();
         ViewCompat.setOnApplyWindowInsetsListener(bar, (v, insets) -> {
             int nav = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom;
+            int ime = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom;   // 키보드 높이 (안 올라왔으면 0)
+            boolean typing = ime > 0;
             ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
             lp.bottomMargin = baseMargin + nav;
             v.setLayoutParams(lp);
-            scroll.setPadding(scroll.getPaddingLeft(), scroll.getPaddingTop(), scroll.getPaddingRight(), basePadding + nav);
+            // 글자 입력 중에는 떠 있는 버튼을 숨기고, 스크롤 아래 여백을 키보드 높이만큼 → 키보드에 가린 칸도 올려서 볼 수 있음
+            v.setVisibility(typing ? View.INVISIBLE : View.VISIBLE);
+            scroll.setPadding(scroll.getPaddingLeft(), scroll.getPaddingTop(), scroll.getPaddingRight(),
+                    typing ? ime + baseMargin : basePadding + nav);
+            if (typing) {
+                // 지금 입력 중인 칸이 키보드 위로 보이게 스크롤
+                scroll.post(() -> {
+                    View focused = activity.getCurrentFocus();
+                    if (focused != null) {
+                        android.graphics.Rect rect = new android.graphics.Rect();
+                        focused.getDrawingRect(rect);
+                        rect.bottom += Math.round(24 * density);   // 칸 아래로 조금 더 여유
+                        focused.requestRectangleOnScreen(rect, false);
+                    }
+                });
+            }
             return insets;
         });
     }
