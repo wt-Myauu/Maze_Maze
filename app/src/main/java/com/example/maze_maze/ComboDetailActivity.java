@@ -197,6 +197,8 @@ public class ComboDetailActivity extends AppCompatActivity {
                 String photoUrl = textOf(s, "photoUrl");
                 photo.setVisibility(photoUrl.isEmpty() ? View.GONE : View.VISIBLE);   // 순서 사진이 없으면 글자만
                 Ui.loadPhoto(photo, photoUrl);
+                photo.setClipToOutline(true);   // 사진 모서리도 둥글게 (배경 모양을 따라 자름)
+                photo.setOnClickListener(v -> Ui.showPhotoViewer(this, photoUrl));   // 누르면 크게 보기
                 stepList.addView(row);
             }
         }

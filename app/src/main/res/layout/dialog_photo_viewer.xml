@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    [dialog_photo_viewer.xml] 사진 크게 보기 (화면 전체, 검은 바탕)
+    - 조리 순서 사진을 누르면 뜸 (Ui.showPhotoViewer)
+    - 두 손가락으로 확대 · 축소, 확대한 뒤 끌어서 이동, 두 번 톡톡 2.5배 (ZoomImageView)
+    - 한 번 톡 또는 오른쪽 위 × · 뒤로 가기 → 닫기
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F2000000">
+
+    <com.example.maze_maze.ZoomImageView
+        android:id="@+id/iv_viewer_photo"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="크게 본 사진" />
+
+    <ImageButton
+        android:id="@+id/btn_viewer_close"
+        style="@style/MazeIconButton"
+        android:layout_gravity="top|end"
+        android:layout_margin="12dp"
+        android:contentDescription="닫기"
+        android:src="@drawable/ic_close"
+        android:tint="@color/white" />
+
+    <TextView
+        android:id="@+id/tv_viewer_hint"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="32dp"
+        android:text="@string/j_viewer_hint"
+        android:textColor="#CCFFFFFF"
+        android:textSize="12sp" />
+</FrameLayout>

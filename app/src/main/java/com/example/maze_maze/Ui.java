@@ -235,6 +235,33 @@ public final class Ui {
         }
     }
 
+    /**
+     * 사진 크게 보기 (화면 전체, dialog_photo_viewer.xml)
+     * - 두 손가락으로 확대 · 이동 (ZoomImageView), 한 번 톡 · × · 뒤로 가기로 닫기
+     * - 위쪽 상태 표시줄 높이만큼 × 버튼을 내려서 가리지 않게 함
+     */
+    public static void showPhotoViewer(Activity activity, String url) {
+        if (url == null || url.isEmpty()) {
+            return;
+        }
+        android.app.Dialog dialog = new android.app.Dialog(activity, R.style.Theme_MazeMaze_PhotoViewer);
+        View view = LayoutInflater.from(activity).inflate(R.layout.dialog_photo_viewer, null);
+        dialog.setContentView(view);
+        ImageView photo = view.findViewById(R.id.iv_viewer_photo);
+        Glide.with(activity).load(url).into(photo);
+        photo.setOnClickListener(v -> dialog.dismiss());
+        View close = view.findViewById(R.id.btn_viewer_close);
+        close.setOnClickListener(v -> dialog.dismiss());
+        ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) close.getLayoutParams();
+            lp.topMargin = bars.top + Math.round(12 * activity.getResources().getDisplayMetrics().density);
+            close.setLayoutParams(lp);
+            return insets;
+        });
+        dialog.show();
+    }
+
     /** 인터넷 주소(Firebase Storage)의 사진을 ImageView 에 불러오기 (Glide). 주소가 없으면 회색 빈 칸 그대로 */
     public static void loadPhoto(ImageView view, String url) {
         if (view == null || url == null || url.isEmpty()) {

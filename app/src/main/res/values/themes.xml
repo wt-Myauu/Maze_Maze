@@ -316,4 +316,18 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightNavigationBar">true</item>
     </style>
+
+    <!--
+        [사진 크게 보기 창 테마] Ui.showPhotoViewer
+        - 앱 테마를 이어받아서(버튼 스타일 등이 그대로 동작) 화면 전체 · 검은 바탕 · 제목 없음으로
+    -->
+    <style name="Theme.MazeMaze.PhotoViewer" parent="Theme.MazeMaze">
+        <item name="android:windowNoTitle">true</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
 </resources>
