@@ -36,6 +36,9 @@ import java.util.Map;
  * - 대표 사진 칸                 → 사진 추가 시트 → 카메라 촬영 / 갤러리 선택 (최대 5장, 첫 장이 대표)
  * - 순서의 사진 칸               → 같은 시트 → 그 순서의 사진 (1장)
  * - 제품 추가                    → 제품 추가 화면 → 결과를 받아 제품 줄 추가,  줄의 ✕ → 빼기
+ * - 제품 줄 누르기               → '어디서 샀나요?' 시트 → 그 제품의 구매처만 바꿈
+ * - 등록 · 수정이 끝나면          → 새로 넣은 제품 · 구매처를 바꾼 제품을 그 매장의 '발견 매장'으로도 기록
+ *                                  (이 화면에서 새로 만든 제품은 만들 때 이미 기록됨)
  * - 순서 추가                    → 조리 순서 한 칸 더
  * - 맛 · 상황 태그                → 최대 3개
  * - 등록하기                     → 입력 확인 → 사진을 Storage 에 올림 → Firestore combos 에 저장 → 조합 상세
@@ -54,6 +57,8 @@ public class ComboRegisterActivity extends AppCompatActivity {
     };
 
     private String editId;
+    /** 조합을 올린 뒤 '발견 매장'으로 기록할 제품 줄 (새로 고른 제품 · 구매처를 바꾼 제품) */
+    private final java.util.Set<View> foundToRecord = new java.util.HashSet<>();
     private EditText etName;
     private ViewGroup photoList;
     private ViewGroup products;
@@ -87,7 +92,11 @@ public class ComboRegisterActivity extends AppCompatActivity {
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
                 Intent data = result.getData();
                 if (result.getResultCode() == RESULT_OK && data != null) {
-                    addProductRow(AddProductActivity.productOf(data));
+                    View row = addProductRow(AddProductActivity.productOf(data));
+                    // 이 화면에서 새로 만든 제품은 만들 때 발견 매장이 이미 기록됨
+                    if (!data.getBooleanExtra(AddProductActivity.EXTRA_NEW_PRODUCT, false)) {
+                        foundToRecord.add(row);
+                    }
                 }
             });
 
@@ -224,7 +233,7 @@ public class ComboRegisterActivity extends AppCompatActivity {
     // =====================================================================
 
     /** 제품 줄(item_register_product.xml) 하나 추가. 줄의 tag 에 제품 정보(Map)를 달아 둠 */
-    private void addProductRow(Map<String, Object> product) {
+    private View addProductRow(Map<String, Object> product) {
         View row = getLayoutInflater().inflate(R.layout.item_register_product, products, false);
         row.setTag(product);
         ((TextView) row.findViewById(R.id.tv_reg_product_name)).setText(String.valueOf(product.get("name")));
@@ -235,10 +244,33 @@ public class ComboRegisterActivity extends AppCompatActivity {
         Ui.loadPhoto(row.findViewById(R.id.iv_reg_product_photo), photoUrl == null ? null : photoUrl.toString());
         row.findViewById(R.id.btn_reg_product_remove).setOnClickListener(v -> {
             products.removeView(row);
+            foundToRecord.remove(row);
             updateCounts();
         });
+        // 줄을 누르면 이 제품의 구매처만 다시 고름
+        row.setOnClickListener(v -> changeStore(row));
         products.addView(row);
         updateCounts();
+        return row;
+    }
+
+    /** 제품 줄의 구매처 바꾸기 ('어디서 샀나요?' 시트) */
+    @SuppressWarnings("unchecked")
+    private void changeStore(View row) {
+        Map<String, Object> product = (Map<String, Object>) row.getTag();
+        Object id = product.get("productId");
+        StorePicker.showWhereBought(this, String.valueOf(product.get("name")), id == null ? null : id.toString(),
+                text(product, "storeType"), text(product, "storeName"), (type, branch) -> {
+                    product.put("storeType", type);
+                    product.put("storeName", branch);
+                    ((TextView) row.findViewById(R.id.tv_reg_product_store)).setText(storeText(product));
+                    foundToRecord.add(row);
+                });
+    }
+
+    private static String text(Map<String, Object> map, String key) {
+        Object value = map.get(key);
+        return value == null ? "" : value.toString();
     }
 
     /** "편의점 · 세븐일레븐 난바역점" */
@@ -453,6 +485,7 @@ public class ComboRegisterActivity extends AppCompatActivity {
             data.put("createdAt", FieldValue.serverTimestamp());
             return doc.set(data);
         }).addOnSuccessListener(unused -> {
+            recordFoundStores();
             Ui.toast(this, editId != null ? "조합을 수정했어요" : "조합을 등록했어요");
             Ui.openComboDetail(this, new SavedCombo(comboId, title));
             finish();
@@ -460,6 +493,27 @@ public class ComboRegisterActivity extends AppCompatActivity {
             setLoading(false);
             Ui.toast(this, "올리지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요");
         });
+    }
+
+    /**
+     * 새로 넣은 제품 · 구매처를 바꾼 제품을 그 매장의 '발견 매장'으로 기록 (그 매장에서 샀다는 뜻)
+     * - 제품 정보 화면의 '최근 10일 발견 매장'이 조합을 올리기만 해도 채워지고, 품절 표시도 풀림
+     * - 결과를 기다리지 않음 (실패해도 조합 등록은 그대로)
+     */
+    @SuppressWarnings("unchecked")
+    private void recordFoundStores() {
+        for (View row : foundToRecord) {
+            if (row.getParent() == null) {
+                continue;   // 뺀 제품
+            }
+            Map<String, Object> product = (Map<String, Object>) row.getTag();
+            String productId = text(product, "productId");
+            String type = text(product, "storeType");
+            if (!productId.isEmpty() && !type.isEmpty()) {
+                Db.reportFound(productId, type, text(product, "storeName"));
+            }
+        }
+        foundToRecord.clear();
     }
 
     /** 새 사진이면 Storage 에 올리고, 원래 있던 사진이면 주소 그대로, 사진이 없으면 "" */

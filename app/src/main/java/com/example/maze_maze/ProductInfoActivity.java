@@ -47,8 +47,6 @@ public class ProductInfoActivity extends AppCompatActivity {
     /** '최근 10일 발견 매장'에 보여 줄 매장 수 (같은 매장은 한 줄로 묶은 뒤) */
     private static final int MAX_FOUND_STORES = 5;
 
-    /** 제보 창의 '이전에 제보된 지점' 칩 수 */
-    private static final int MAX_BRANCH_SUGGESTIONS = 6;
 
     private static final int WARNING_COUNT = 3;
     private static final SimpleDateFormat DATE = new SimpleDateFormat("MM.dd", Locale.KOREA);
@@ -208,8 +206,10 @@ public class ProductInfoActivity extends AppCompatActivity {
         }
         BottomSheetDialog dialog = Ui.bottomSheet(this, R.layout.dialog_found_store);
         dialog.findViewById(R.id.btn_found_close).setOnClickListener(v -> dialog.dismiss());
-        Db.foundStoreHistory(productId).addOnSuccessListener(snapshot ->
-                showBranchSuggestions(dialog, snapshot.getDocuments()));
+        // 이전에 제보된 지점명 칩 (입력 글자 · 매장 종류로 거르고, 제보 많은 순) → StorePicker
+        StorePicker.bindSuggestions(this, dialog, productId,
+                dialog.findViewById(R.id.rg_found_store_type), dialog.findViewById(R.id.et_found_branch),
+                dialog.findViewById(R.id.scroll_found_suggest), dialog.findViewById(R.id.box_found_suggest));
         dialog.findViewById(R.id.btn_found_submit).setOnClickListener(v -> {
             RadioGroup typeGroup = dialog.findViewById(R.id.rg_found_store_type);
             RadioButton checked = dialog.findViewById(typeGroup.getCheckedRadioButtonId());
@@ -233,117 +233,6 @@ public class ProductInfoActivity extends AppCompatActivity {
         dialog.show();
     }
 
-    /** 이전에 제보된 지점 하나 (같은 매장 종류 + 지점명은 하나로 묶음) */
-    private static class BranchSuggestion {
-        final String type;
-        final String branch;
-        final String key;     // 띄어쓰기 없앤 지점명 (입력한 글자와 비교용)
-        int count;            // 제보 수 (많은 곳부터 보여 줌)
-
-        BranchSuggestion(String type, String branch) {
-            this.type = type == null ? "" : type;
-            this.branch = branch;
-            this.key = normalize(branch);
-        }
-    }
-
-    /** 띄어쓰기를 없애고 소문자로 ("세븐일레븐 시부야점" → "세븐일레븐시부야점") */
-    private static String normalize(String text) {
-        return text == null ? "" : text.replaceAll("\\s+", "").toLowerCase(Locale.ROOT);
-    }
-
-    /**
-     * 제보 창의 '이전에 제보된 지점' 칩
-     * - 같은 매장 종류 + 지점명은 하나로 묶고, 제보가 많은 곳부터 (같으면 최근 제보순)
-     * - 고른 매장 종류의 지점만 보여 줌 (편의점을 고르면 편의점 지점만)
-     * - 지점명 칸에 글자를 치면 그 글자가 들어간 지점만 남김 (자동 완성처럼)
-     * - 한 번에 최대 MAX_BRANCH_SUGGESTIONS 개
-     */
-    private void showBranchSuggestions(BottomSheetDialog dialog, java.util.List<DocumentSnapshot> docs) {
-        if (!dialog.isShowing()) {
-            return;
-        }
-        // 최신순으로 받았으니 처음 나온 순서 = 최근 제보순. 이 순서를 유지한 채 제보 수를 셈
-        java.util.LinkedHashMap<String, BranchSuggestion> byKey = new java.util.LinkedHashMap<>();
-        for (DocumentSnapshot doc : docs) {
-            String branch = doc.getString("branch");
-            if (branch == null || branch.trim().isEmpty()) {
-                continue;
-            }
-            BranchSuggestion item = new BranchSuggestion(doc.getString("storeType"), branch.trim());
-            BranchSuggestion old = byKey.putIfAbsent(item.type + "|" + item.key, item);
-            (old == null ? item : old).count++;
-        }
-        java.util.List<BranchSuggestion> all = new java.util.ArrayList<>(byKey.values());
-        all.sort((x, y) -> Integer.compare(y.count, x.count));   // 안정 정렬: 제보 수가 같으면 최근순 유지
-
-        EditText input = dialog.findViewById(R.id.et_found_branch);
-        RadioGroup typeGroup = dialog.findViewById(R.id.rg_found_store_type);
-        Runnable render = () -> renderBranchChips(dialog, all);
-        input.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-                render.run();
-            }
-        });
-        typeGroup.setOnCheckedChangeListener((group, checkedId) -> render.run());
-        render.run();
-    }
-
-    /** 지금 고른 매장 종류 · 입력한 글자에 맞는 지점만 칩으로 다시 그림 */
-    private void renderBranchChips(BottomSheetDialog dialog, java.util.List<BranchSuggestion> all) {
-        ViewGroup box = dialog.findViewById(R.id.box_found_suggest);
-        EditText input = dialog.findViewById(R.id.et_found_branch);
-        RadioGroup typeGroup = dialog.findViewById(R.id.rg_found_store_type);
-        RadioButton checked = dialog.findViewById(typeGroup.getCheckedRadioButtonId());
-        String type = checked == null ? "" : checked.getText().toString();
-        String typed = normalize(input.getText().toString());
-
-        box.removeAllViews();
-        for (BranchSuggestion item : all) {
-            if (box.getChildCount() >= MAX_BRANCH_SUGGESTIONS) {
-                break;
-            }
-            if (!type.isEmpty() && !item.type.isEmpty() && !type.equals(item.type)) {
-                continue;   // 다른 매장 종류
-            }
-            if (!typed.isEmpty() && (!item.key.contains(typed) || item.key.equals(typed))) {
-                continue;   // 입력한 글자가 안 들어 있거나, 이미 그 이름을 다 입력했음
-            }
-            TextView chip = (TextView) getLayoutInflater().inflate(R.layout.item_branch_chip, box, false);
-            chip.setText(item.count > 1 ? item.branch + " (" + item.count + ")" : item.branch);
-            chip.setOnClickListener(v -> {
-                input.setText(item.branch);
-                input.setSelection(input.length());
-                checkStoreType(dialog, item.type);
-            });
-            box.addView(chip);
-        }
-        dialog.findViewById(R.id.scroll_found_suggest)
-                .setVisibility(box.getChildCount() > 0 ? View.VISIBLE : View.GONE);
-    }
-
-    /** 매장 종류 라디오 중 글자가 type 인 것을 고름 */
-    private static void checkStoreType(BottomSheetDialog dialog, String type) {
-        RadioGroup group = dialog.findViewById(R.id.rg_found_store_type);
-        if (type == null || group == null) {
-            return;
-        }
-        for (int i = 0; i < group.getChildCount(); i++) {
-            View child = group.getChildAt(i);
-            if (child instanceof RadioButton && type.equals(((RadioButton) child).getText().toString())) {
-                ((RadioButton) child).setChecked(true);
-            }
-        }
-    }
 
     // =====================================================================
     // 매장에 없어요

@@ -11,12 +11,14 @@
     │   [📷] 상품명이 보이게 앞면을 찍어 주세요            │
     │   한국어 이름   [ 예: 매운 컵라면      ]           │
     │   일본어 상품명 [ 포장에 적힌 이름 그대로  ]          │
-    │   어디서 샀나요? [ 📍 매장 선택          › ]       │
     │                                              │
     │  [검색어 입력 시: 다른 사용자가 올린 제품]            │
     │   다른 사용자가 올린 제품                     3개   │
     │   [제품 줄 ◉] [제품 줄 ○] [제품 줄 ○]             │
     │   찾는 제품이 없나요? 새 제품으로 직접 입력 ›        │
+    │                                              │
+    │  [공통] 어디서 샀나요? [ 📍 매장 선택       › ]    │
+    │   (검색에서 고른 제품은 많이 제보된 매장으로 미리 채움) │
     │                                              │
     │  [               추가하기               ]       │
     └──────────────────────────────────────────────┘
@@ -194,50 +196,6 @@
                     android:hint="포장에 적힌 이름 그대로"
                     android:inputType="text" />
 
-                <!-- 어디서 샀나요? → 누르면 매장 선택 창(dialog_where_bought) -->
-                <TextView
-                    style="@style/MazeLabel"
-                    android:text="어디서 샀나요?" />
-
-                <LinearLayout
-                    android:id="@+id/btn_select_store"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:background="@drawable/bg_input"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingStart="14dp"
-                    android:paddingEnd="10dp">
-
-                    <!-- 매장을 고르면 '돈키호테 · 난바점 · 11.07' 처럼 바뀜 -->
-                    <TextView
-                        android:id="@+id/tv_selected_store"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:drawableStart="@drawable/ic_place"
-                        android:drawablePadding="6dp"
-                        android:gravity="center_vertical"
-                        android:text="매장 선택"
-                        android:textColor="@color/text_hint"
-                        android:textSize="14sp" />
-
-                    <ImageView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:contentDescription="매장 선택하기"
-                        android:src="@drawable/ic_chevron_right" />
-                </LinearLayout>
-
-                <TextView
-                    style="@style/MazeCaption"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="판매처 · 발견 매장에 함께 기록돼요"
-                    android:textSize="12sp" />
             </LinearLayout>
 
             <!-- ===================== B. 다른 사용자가 올린 제품 (검색 시, 처음엔 숨김) ===================== -->
@@ -316,6 +274,56 @@
                 </LinearLayout>
             </LinearLayout>
 
+            <!--
+                ===================== C. 어디서 샀나요? (A · B 공통) =====================
+                - 새 제품이든 검색해서 고른 제품이든 내가 산 매장을 꼭 고름 (안 고르면 추가 안 됨)
+                - 검색에서 제품을 고르면 그 제품에서 가장 많이 제보된 매장으로 미리 채워 둠 → 같으면 그대로, 다르면 눌러서 변경
+                - 누르면 매장 선택 창(dialog_where_bought, 이전 제보 지점 추천 칩 포함)
+            -->
+            <TextView
+                style="@style/MazeLabel"
+                android:text="어디서 샀나요?" />
+
+            <LinearLayout
+                android:id="@+id/btn_select_store"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_input"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingEnd="10dp">
+
+                <!-- 매장을 고르면 '돈키호테 · 난바점 · 11.07' 처럼 바뀜 -->
+                <TextView
+                    android:id="@+id/tv_selected_store"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:drawableStart="@drawable/ic_place"
+                    android:drawablePadding="6dp"
+                    android:gravity="center_vertical"
+                    android:text="매장 선택"
+                    android:textColor="@color/text_hint"
+                    android:textSize="14sp" />
+
+                <ImageView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="매장 선택하기"
+                    android:src="@drawable/ic_chevron_right" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_store_hint"
+                style="@style/MazeCaption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="고른 매장은 이 제품의 발견 매장에도 기록돼요"
+                android:textSize="12sp" />
         </LinearLayout>
     </ScrollView>
 

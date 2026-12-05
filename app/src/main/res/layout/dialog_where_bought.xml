@@ -13,7 +13,7 @@
     │  고른 매장은 이 제품의 판매처와 '최근 10일 발견 매장'에 함께 기록돼요 │
     │  [              선택 완료               ]        │
     └──────────────────────────────────────────────┘
-    - 제품 추가 화면의 '어디서 샀나요? > 매장 선택'을 누르면 올라옵니다. (새 제품 입력 시에만 표시)
+    - 제품 추가 화면의 '어디서 샀나요?'(새 제품 · 검색해서 고른 제품 모두), 조합 등록 화면의 제품 줄을 누르면 올라옵니다.
     - '현재 위치로 매장 찾기'는 기획서 3순위(beta) 기능입니다.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -56,7 +56,7 @@
             android:src="@drawable/ic_close" />
     </LinearLayout>
 
-    <!-- 어떤 제품의 매장인지 (백엔드가 제품 이름으로 바꿈) -->
+    <!-- 어떤 제품의 매장인지 (StorePicker 가 제품 이름으로 바꿈) -->
     <TextView
         android:id="@+id/tv_where_product"
         style="@style/MazeCaption"
@@ -167,10 +167,30 @@
             android:text="(선택)" />
     </LinearLayout>
 
+    <!--
+        이 제품에 제보된 지점명 칩 (StorePicker.bindSuggestions, 없으면 숨김)
+        - 고른 매장 종류의 지점만, 입력한 글자가 들어간 지점만, 제보 많은 순 최대 6개
+        - 누르면 매장 종류와 지점명이 채워짐
+    -->
+    <HorizontalScrollView
+        android:id="@+id/scroll_where_suggest"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:scrollbars="none"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/box_where_suggest"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
+
     <EditText
         android:id="@+id/et_where_branch"
         style="@style/MazeInput"
-        android:hint="예: 난바역점"
+        android:hint="위에 없으면 직접 입력 (예: 난바역점)"
         android:inputType="text" />
 
     <!-- ④ 구매한 날 (둘 중 하나: 오늘 / 날짜 선택) -->
@@ -184,7 +204,7 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal">
 
-        <!-- 오늘 날짜는 백엔드가 실제 날짜로 바꿈 -->
+        <!-- 오늘 날짜는 StorePicker 가 실제 날짜로 바꿈 -->
         <RadioButton
             android:id="@+id/rb_where_today"
             style="@style/MazeRadioChip"
