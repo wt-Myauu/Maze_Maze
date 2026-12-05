@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    [고르는 태그 칩 한 개] 조합 등록 · 필터 창의 맛 / 상황 / 조리 방법 (Ui.fillTagChips 가 Tags.java 목록대로 만듦)
+    - android:tag 에 저장 값(한국어)을, 글자는 지금 언어로 넣음
+-->
+<CheckBox xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/MazeChip"
+    android:text="@string/taste_spicy" />

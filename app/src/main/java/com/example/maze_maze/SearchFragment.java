@@ -31,13 +31,13 @@ import java.util.List;
 public class SearchFragment extends Fragment {
 
     /** 맛 · 상황 태그 id (누르면 태그 글자로 검색) */
-    private static final int[] TAG_IDS = {
-            R.id.tag_spicy, R.id.tag_sweet, R.id.tag_salty, R.id.tag_nutty, R.id.tag_light,
-            R.id.tag_energy, R.id.tag_meal, R.id.tag_snack, R.id.tag_hangover, R.id.tag_korean
-    };
+    /** 태그 버튼 전부 (맛 · 상황 · 조리 방법, Tags.java 목록으로 만듦) */
+    private final List<TextView> tagButtons = new ArrayList<>();
+    /** 태그 → 그 태그가 붙은 조합 수 (화면에 들어올 때 Firestore 에서 세어 둠) */
+    private final java.util.Map<String, Integer> tagCounts = new java.util.HashMap<>();
 
     /** 한 번에 고를 수 있는 태그 수 (조합 등록과 같음) */
-    private static final int MAX_TAGS = 3;
+    private static final int MAX_TAGS = 3;   // 검색은 3개까지 (너무 좁히면 결과가 안 나옴)
 
     private MainActivity main;
     private ViewGroup recentList;
@@ -74,11 +74,38 @@ public class SearchFragment extends Fragment {
         });
 
         // 맛 · 상황 태그 → 검색창에 칩으로 붙이기 / 빼기
-        for (int id : TAG_IDS) {
-            TextView tag = view.findViewById(id);
+        tagButtons.clear();
+        tagButtons.addAll(Ui.fillTagChips(view.findViewById(R.id.group_search_taste), Tags.TASTE, R.layout.item_tag_button));
+        tagButtons.addAll(Ui.fillTagChips(view.findViewById(R.id.group_search_situation), Tags.SITUATION, R.layout.item_tag_button));
+        tagButtons.addAll(Ui.fillTagChips(view.findViewById(R.id.group_search_cooking), Tags.COOKING, R.layout.item_tag_button));
+        for (TextView tag : tagButtons) {
             tag.setOnClickListener(v -> toggleTag(Labels.keyOf(tag)));   // 저장 값(한국어)으로
         }
         renderTags();
+        loadTagCounts();
+    }
+
+    /**
+     * 태그별 조합 수 세기: 조합을 최대 300개 읽어 tags 를 셈 → 태그 버튼에 '매운맛 12' 처럼
+     * - 0개인 태그는 흐리게 (눌러도 결과가 없다는 걸 미리 알 수 있게)
+     */
+    @SuppressWarnings("unchecked")
+    private void loadTagCounts() {
+        Db.store().collection(Db.COMBOS).limit(300).get().addOnSuccessListener(snapshot -> {
+            if (!isAdded() || getView() == null) {
+                return;
+            }
+            tagCounts.clear();
+            for (com.google.firebase.firestore.DocumentSnapshot doc : snapshot.getDocuments()) {
+                List<String> tags = (List<String>) doc.get("tags");
+                if (tags != null) {
+                    for (String t : tags) {
+                        tagCounts.merge(t, 1, Integer::sum);
+                    }
+                }
+            }
+            renderTags();
+        });
     }
 
     /** 태그를 고르거나 빼기 (최대 MAX_TAGS 개) */
@@ -101,11 +128,15 @@ public class SearchFragment extends Fragment {
             selectedTags.remove(tag);
             renderTags();
         });
-        for (int id : TAG_IDS) {
-            TextView tag = view.findViewById(id);
-            boolean on = selectedTags.contains(Labels.keyOf(tag));
+        for (TextView tag : tagButtons) {
+            String key = Labels.keyOf(tag);
+            boolean on = selectedTags.contains(key);
             tag.setBackgroundResource(on ? R.drawable.bg_tag_green_selected : R.drawable.bg_tag_green_outline);
             tag.setTextColor(requireContext().getColor(on ? R.color.white : R.color.green));
+            Integer count = tagCounts.get(key);
+            String label = Labels.of(requireContext(), key);
+            tag.setText(tagCounts.isEmpty() ? label : getString(R.string.j_tag_with_count, label, count == null ? 0 : count));
+            tag.setAlpha(!tagCounts.isEmpty() && count == null && !on ? 0.45f : 1f);   // 조합이 없는 태그는 흐리게
         }
         search.setHint(selectedTags.isEmpty() ? getString(R.string.search_hint) : getString(R.string.j_search_hint_tags));
     }

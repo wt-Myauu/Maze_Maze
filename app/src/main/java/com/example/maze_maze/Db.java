@@ -103,6 +103,12 @@ public final class Db {
         return query.limit(100).get();
     }
 
+    /** 태그가 하나라도 겹치는 조합 (비슷한 조합 찾기, 태그는 최대 10개까지 물어볼 수 있음) */
+    public static Task<QuerySnapshot> combosWithAnyTag(List<String> tags) {
+        List<String> ask = tags.size() > 10 ? tags.subList(0, 10) : tags;
+        return store().collection(COMBOS).whereArrayContainsAny("tags", new ArrayList<>(ask)).limit(30).get();
+    }
+
     /** 마이 > 올린 조합: 작성자가 uid 인 조합 */
     public static Task<QuerySnapshot> myCombos(String uid) {
         return store().collection(COMBOS).whereEqualTo("authorUid", uid).get();

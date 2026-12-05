@@ -50,11 +50,9 @@ public class ComboRegisterActivity extends AppCompatActivity {
     public static final String EXTRA_EDIT_ID = "edit_id";
 
     private static final int MAX_PHOTOS = 5;
-    private static final int MAX_TAGS = 3;
-    private static final int[] TAG_IDS = {
-            R.id.tag_reg_spicy, R.id.tag_reg_sweet, R.id.tag_reg_salty, R.id.tag_reg_nutty, R.id.tag_reg_light,
-            R.id.tag_reg_energy, R.id.tag_reg_meal, R.id.tag_reg_snack, R.id.tag_reg_hangover, R.id.tag_reg_korean
-    };
+    private static final int MAX_TAGS = Tags.MAX_PER_COMBO;
+    /** 맛 · 상황 · 조리 방법 태그 칩이 들어가는 칸 */
+    private static final int[] TAG_GROUPS = {R.id.group_reg_taste, R.id.group_reg_situation, R.id.group_reg_cooking};
 
     private String editId;
     /** 조합을 올린 뒤 '발견 매장'으로 기록할 제품 줄 (새로 고른 제품 · 구매처를 바꾼 제품) */
@@ -142,10 +140,11 @@ public class ComboRegisterActivity extends AppCompatActivity {
         steps.removeAllViews();
         findViewById(R.id.btn_add_step).setOnClickListener(v -> addStep("", null));
 
-        // ----- 맛 · 상황 태그 (최대 3개) -----
-        for (int id : TAG_IDS) {
-            CheckBox tag = findViewById(id);
-            tag.setChecked(false);
+        // ----- 맛 · 상황 · 조리 방법 태그 (Tags.java 목록으로 칩을 만들고, 합쳐서 최대 MAX_TAGS 개) -----
+        Ui.fillTagChips(findViewById(R.id.group_reg_taste), Tags.TASTE, R.layout.item_tag_check);
+        Ui.fillTagChips(findViewById(R.id.group_reg_situation), Tags.SITUATION, R.layout.item_tag_check);
+        Ui.fillTagChips(findViewById(R.id.group_reg_cooking), Tags.COOKING, R.layout.item_tag_check);
+        for (CheckBox tag : allTagChips()) {
             tag.setOnCheckedChangeListener((button, isChecked) -> {
                 if (isChecked && checkedTags().size() > MAX_TAGS) {
                     button.setChecked(false);
@@ -346,13 +345,22 @@ public class ComboRegisterActivity extends AppCompatActivity {
 
     private List<String> checkedTags() {
         List<String> tags = new ArrayList<>();
-        for (int id : TAG_IDS) {
-            CheckBox tag = findViewById(id);
-            if (tag.isChecked()) {
-                tags.add(Labels.keyOf(tag));   // 저장은 한국어 값 (화면 글자는 언어에 따라 다름)
-            }
+        for (int id : TAG_GROUPS) {
+            tags.addAll(Ui.checkedKeys(findViewById(id)));   // 저장은 한국어 값 (화면 글자는 언어에 따라 다름)
         }
         return tags;
+    }
+
+    /** 태그 칩 전부 (맛 · 상황 · 조리 방법) */
+    private List<CheckBox> allTagChips() {
+        List<CheckBox> chips = new ArrayList<>();
+        for (int id : TAG_GROUPS) {
+            ViewGroup group = findViewById(id);
+            for (int i = 0; i < group.getChildCount(); i++) {
+                chips.add((CheckBox) group.getChildAt(i));
+            }
+        }
+        return chips;
     }
 
     private void updateCounts() {
@@ -399,8 +407,7 @@ public class ComboRegisterActivity extends AppCompatActivity {
             }
             List<String> tags = (List<String>) doc.get("tags");
             if (tags != null) {
-                for (int id : TAG_IDS) {
-                    CheckBox tag = findViewById(id);
+                for (CheckBox tag : allTagChips()) {
                     tag.setChecked(tags.contains(Labels.keyOf(tag)));
                 }
             }

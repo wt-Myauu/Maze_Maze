@@ -175,18 +175,52 @@ public final class Ui {
                 Html.FROM_HTML_MODE_LEGACY));
 
         String[] tags = combo.tags == null || combo.tags.isEmpty() ? new String[0] : combo.tags.split(",");
-        fillTags(card.findViewById(R.id.layout_combo_tags), tags);
+        fillTags(card.findViewById(R.id.layout_combo_tags), tags, 2);   // 카드는 2개 + '+N'
     }
 
-    /** 태그 칸(레이아웃에 2개)에 태그 글자를 넣고, 남는 칸은 숨김 (카드 · 상세 화면에서 같이 씀) */
+    /** 태그를 전부 보여 줌 (조합 상세) */
     public static void fillTags(ViewGroup tagBox, String[] tags) {
-        for (int i = 0; i < tagBox.getChildCount(); i++) {
-            TextView tag = (TextView) tagBox.getChildAt(i);
-            tag.setVisibility(i < tags.length ? View.VISIBLE : View.GONE);
-            if (i < tags.length) {
-                tag.setText(Labels.of(tag.getContext(), tags[i]));   // 저장 값(한국어) → 지금 언어 글자
-            }
+        fillTags(tagBox, tags, Integer.MAX_VALUE);
+    }
+
+    /**
+     * 태그 칸을 태그 수만큼 채움 (item_tag_small)
+     * - 글자는 지금 언어, 누르면 그 태그로 검색 결과 (searchByTag)
+     * - max 개까지만 보여 주고 남는 개수는 '+N' (조합 카드: 2개 + '+N')
+     */
+    public static void fillTags(ViewGroup tagBox, String[] tags, int max) {
+        tagBox.removeAllViews();   // 레이아웃의 미리보기 예시 태그까지 지움
+        Context context = tagBox.getContext();
+        LayoutInflater inflater = LayoutInflater.from(context);
+        int shown = Math.min(tags.length, max);
+        for (int i = 0; i < shown; i++) {
+            String key = tags[i];
+            TextView tag = (TextView) inflater.inflate(R.layout.item_tag_small, tagBox, false);
+            tag.setText(Labels.of(context, key));   // 저장 값(한국어) → 지금 언어 글자
+            tag.setOnClickListener(v -> searchByTag(context, key));
+            tagBox.addView(tag);
         }
+        if (tags.length > shown) {
+            TextView more = (TextView) inflater.inflate(R.layout.item_tag_small, tagBox, false);
+            more.setText(context.getString(R.string.j_tags_more, tags.length - shown));
+            tagBox.addView(more);   // 누르면 카드처럼 상세로 (클릭을 따로 달지 않음)
+        }
+    }
+
+    /**
+     * 태그 하나로 검색 결과 열기 (태그를 눌렀을 때)
+     * - 홈 · 검색 · 마이(MainActivity) 안이면 바로 검색 결과로
+     * - 조합 상세처럼 다른 화면이면 MainActivity 로 돌아가면서 검색 결과를 열게 함 (EXTRA_SEARCH_TAG)
+     */
+    public static void searchByTag(Context context, String key) {
+        if (context instanceof MainActivity) {
+            ((MainActivity) context).searchByTag(key);
+            return;
+        }
+        Intent intent = new Intent(context, MainActivity.class);
+        intent.putExtra(MainActivity.EXTRA_SEARCH_TAG, key);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        context.startActivity(intent);
     }
 
     /**
@@ -491,13 +525,38 @@ public final class Ui {
     // 4. 필터 · 정렬 (홈과 검색 결과에서 같이 씀)
     // =====================================================================
 
-    /** 필터 칩 id 목록 (dialog_filter.xml): 맛 / 상황 / 구매처 */
-    private static final int[] TASTE_IDS = {
-            R.id.filter_spicy, R.id.filter_sweet, R.id.filter_salty, R.id.filter_nutty, R.id.filter_light
-    };
-    private static final int[] SITUATION_IDS = {
-            R.id.filter_energy, R.id.filter_meal, R.id.filter_snack, R.id.filter_hangover, R.id.filter_korean
-    };
+    /**
+     * 태그 칩 만들기: keys(Tags.TASTE 등) 를 하나씩 layoutRes(item_tag_check / item_tag_button)로 만들어 group 에 넣음
+     * - 칩의 tag 에 저장 값(한국어), 글자는 지금 언어 (Labels)
+     * - 만든 칩 목록을 돌려줌 (체크 · 클릭 연결은 부르는 쪽에서)
+     */
+    public static List<TextView> fillTagChips(ViewGroup group, List<String> keys, int layoutRes) {
+        group.removeAllViews();
+        List<TextView> chips = new ArrayList<>();
+        LayoutInflater inflater = LayoutInflater.from(group.getContext());
+        for (String key : keys) {
+            TextView chip = (TextView) inflater.inflate(layoutRes, group, false);
+            chip.setTag(key);
+            chip.setText(Labels.of(group.getContext(), key));
+            group.addView(chip);
+            chips.add(chip);
+        }
+        return chips;
+    }
+
+    /** group 안의 체크된 칩들의 저장 값 */
+    public static List<String> checkedKeys(ViewGroup group) {
+        List<String> keys = new ArrayList<>();
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            if (child instanceof CheckBox && ((CheckBox) child).isChecked()) {
+                keys.add(Labels.keyOf(child));
+            }
+        }
+        return keys;
+    }
+
+    /** 필터 창(dialog_filter.xml) 구매처 칩 id (맛 · 상황 · 조리 방법 칩은 Tags.java 목록으로 만듦) */
     private static final int[] STORE_IDS = {
             R.id.filter_store_cvs, R.id.filter_store_donki, R.id.filter_store_super,
             R.id.filter_store_department, R.id.filter_store_etc
@@ -520,21 +579,33 @@ public final class Ui {
         TextView apply = dialog.findViewById(R.id.btn_filter_apply);
         Runnable recount = () -> apply.setText(context.getString(R.string.j_filter_apply, counter.count(readFilter(dialog))));
 
-        setChecked(dialog, TASTE_IDS, current.tastes);
-        setChecked(dialog, SITUATION_IDS, current.situations);
+        // 맛 · 상황 · 조리 방법 칩 만들기 + 지금 적용된 조건대로 체크
+        List<CheckBox> chips = new ArrayList<>();
+        for (TextView chip : fillTagChips(dialog.findViewById(R.id.group_filter_taste), Tags.TASTE, R.layout.item_tag_check)) {
+            ((CheckBox) chip).setChecked(current.tastes.contains(Labels.keyOf(chip)));
+            chips.add((CheckBox) chip);
+        }
+        for (TextView chip : fillTagChips(dialog.findViewById(R.id.group_filter_situation), Tags.SITUATION, R.layout.item_tag_check)) {
+            ((CheckBox) chip).setChecked(current.situations.contains(Labels.keyOf(chip)));
+            chips.add((CheckBox) chip);
+        }
+        for (TextView chip : fillTagChips(dialog.findViewById(R.id.group_filter_cooking), Tags.COOKING, R.layout.item_tag_check)) {
+            ((CheckBox) chip).setChecked(current.cooking.contains(Labels.keyOf(chip)));
+            chips.add((CheckBox) chip);
+        }
         setChecked(dialog, STORE_IDS, current.stores);
-        for (int[] ids : new int[][]{TASTE_IDS, SITUATION_IDS, STORE_IDS}) {
-            for (int id : ids) {
-                CheckBox chip = dialog.findViewById(id);
-                chip.setOnCheckedChangeListener((b, checked) -> recount.run());
-            }
+        for (int id : STORE_IDS) {
+            chips.add(dialog.findViewById(id));
+        }
+        for (CheckBox chip : chips) {
+            chip.setOnCheckedChangeListener((b, checked) -> recount.run());
         }
         recount.run();
 
         dialog.findViewById(R.id.btn_filter_close).setOnClickListener(v -> dialog.dismiss());
         dialog.findViewById(R.id.btn_filter_reset).setOnClickListener(v -> {
-            for (int[] ids : new int[][]{TASTE_IDS, SITUATION_IDS, STORE_IDS}) {
-                setChecked(dialog, ids, java.util.Collections.emptySet());
+            for (CheckBox chip : chips) {
+                chip.setChecked(false);
             }
         });
         apply.setOnClickListener(v -> {
@@ -555,8 +626,9 @@ public final class Ui {
     /** 시트에 체크된 칩 → ComboFilter */
     private static ComboFilter readFilter(BottomSheetDialog dialog) {
         ComboFilter f = new ComboFilter();
-        addChecked(dialog, TASTE_IDS, f.tastes);
-        addChecked(dialog, SITUATION_IDS, f.situations);
+        f.tastes.addAll(checkedKeys(dialog.findViewById(R.id.group_filter_taste)));
+        f.situations.addAll(checkedKeys(dialog.findViewById(R.id.group_filter_situation)));
+        f.cooking.addAll(checkedKeys(dialog.findViewById(R.id.group_filter_cooking)));
         addChecked(dialog, STORE_IDS, f.stores);
         return f;
     }

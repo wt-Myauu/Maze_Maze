@@ -522,6 +522,14 @@ sequenceDiagram
 - 먼저 OpenStreetMap 공식 장소 검색(Nominatim)으로 현재 위치 주변 네모 칸 안에서 분류 이름(convenience store, supermarket)과 일본 주요 체인 이름(セブン-イレブン, ローソン, ファミリーマート, ドン・キホーテ)을 1초 간격으로 검색해 반경 안의 결과만 남깁니다. 결과가 없거나 실패하면 공개 Overpass 서버 4곳(overpass-api.de, kumi.systems, private.coffee, mail.ru)을 차례로 시도합니다.
 - 한계: 공개 서버라 가끔 느리거나 응답이 없고, OpenStreetMap에 등록되지 않은 매장은 나오지 않습니다. 화면에 OpenStreetMap 출처를 표시합니다.
 
+### 태그 (맛 · 상황 · 조리 방법)
+- 태그 목록은 `Tags.java` 한곳에서 관리합니다. 맛 10개, 상황 10개, 조리 방법 10개(그냥 섞기 · 뜨거운 물 · 전자레인지 등, 호텔 방에서 만들 수 있는지)이고, 한 조합에 최대 5개를 붙입니다.
+- 조합 등록 · 필터 · 검색 화면의 태그 칩은 이 목록으로 코드에서 만들어집니다(`Ui.fillTagChips`, 칸이 넘치면 자동 줄바꿈 `ChipGroup`).
+- **태그를 누르면 그 태그로 검색**됩니다(조합 카드 · 상세, `Ui.searchByTag`). 조합 카드에는 2개 + `+N`, 상세에는 전부 보입니다.
+- 검색 화면의 태그 옆 숫자는 그 태그가 붙은 조합 수입니다(조합 최대 300개를 읽어 셈). 0개인 태그는 흐리게 보입니다.
+- 조합 상세 아래 **비슷한 조합**: 태그가 하나라도 겹치는 조합(`whereArrayContainsAny`)을 겹치는 태그 수 → 저장 수 순으로 최대 3개 보여 줍니다.
+- 필터에도 조리 방법 줄이 생겼고(`ComboFilter.cooking`), 같은 줄 안에서는 하나라도, 줄끼리는 모두 맞아야 통과합니다.
+
 ### 언어 (한국어 / 일본어)
 - 화면 글자는 `res/values/strings.xml`(한국어)과 `res/values-ja/strings.xml`(일본어)에 같은 이름으로 있고, 설정 > 언어에서 고르면 `AppCompatDelegate.setApplicationLocales`로 앱 언어를 바꿉니다. 고른 언어는 `users/{uid}.language`에도 저장합니다.
 - **맛 · 상황 태그와 매장 종류는 언제나 한국어 값으로 저장 · 비교합니다**(`tags`, `storeType`). 필터와 검색이 이 값으로 동작하기 때문입니다. 레이아웃의 칩 · 라디오에는 `android:tag`에 한국어 값을 적어 두고(`Labels.keyOf`), 화면에 보일 때만 `Labels.of`로 지금 언어의 글자로 바꿉니다.

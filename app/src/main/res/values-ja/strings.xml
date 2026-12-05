@@ -205,7 +205,7 @@
     <string name="search_1">最近の検索</string>
     <string name="search_2">すべて削除</string>
     <string name="search_3">最近の検索はありません</string>
-    <string name="search_4">味・シーンで探す</string>
+    <string name="search_4">味・シーン・作り方で探す</string>
     <string name="search_result_1">検索中です</string>
     <string name="search_result_2">「検索語」に合う組み合わせがありません</string>
     <string name="search_result_3">· スペースや綴りを確認してください\n· タグを減らすか、別の名前で検索してみてください</string>
@@ -337,4 +337,30 @@
     <string name="j_nearby_demo">デモ用の位置（渋谷駅）の周辺で探します</string>
     <string name="j_report_store_title">どのお店になかったですか？</string>
     <string name="j_viewer_hint">2本指で拡大 · ダブルタップで拡大 · タップで閉じる</string>
+
+    <!-- 태그 30개로 늘림 (Tags.java) · 비슷한 조합 -->
+    <string name="taste_sour">酸っぱい</string>
+    <string name="taste_plain">淡白</string>
+    <string name="taste_rich">濃厚</string>
+    <string name="taste_bitter">ほろ苦い</string>
+    <string name="taste_creamy">クリーミー</string>
+    <string name="situation_late_night">夜食</string>
+    <string name="situation_breakfast">朝ごはん</string>
+    <string name="situation_drinks">おつまみ</string>
+    <string name="situation_dessert">デザート</string>
+    <string name="situation_share">みんなでシェア</string>
+    <string name="cooking_mix">混ぜるだけ</string>
+    <string name="cooking_hot_water">お湯</string>
+    <string name="cooking_microwave">電子レンジ</string>
+    <string name="cooking_3min">3分で完成</string>
+    <string name="cooking_no_tools">道具なし</string>
+    <string name="cooking_cold">冷やして</string>
+    <string name="cooking_ice">氷が必要</string>
+    <string name="cooking_one_bowl">器ひとつで</string>
+    <string name="cooking_no_knife">包丁・ハサミ不要</string>
+    <string name="cooking_walk">食べ歩き</string>
+    <string name="j_tag_cooking">作り方</string>
+    <string name="j_similar_title">似ている組み合わせ</string>
+    <string name="j_tag_with_count">%1$s %2$d</string>
+    <string name="j_tags_more">+%d</string>
 </resources>

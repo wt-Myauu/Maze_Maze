@@ -20,6 +20,7 @@
     - 기획서: 조합 카드(필요한 제품 + 조리법), 제품 정보, 평가, 저장하기
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -173,24 +174,13 @@
                     android:textSize="14sp"
                     android:textStyle="bold" />
 
-                <!-- 태그 -->
-                <LinearLayout
+                <!-- 태그 (최대 5개, 줄이 넘치면 자동 줄바꿈, 누르면 그 태그로 검색 · Ui.fillTags) -->
+                <com.google.android.material.chip.ChipGroup
                     android:id="@+id/layout_detail_tags"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="7dp"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        style="@style/MazeTag"
-                        android:text="@string/taste_spicy"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        style="@style/MazeTag"
-                        android:text="@string/situation_korean"
-                        android:textSize="12sp" />
-                </LinearLayout>
+                    app:chipSpacingVertical="4dp" />
             </LinearLayout>
 
             <!-- 두꺼운 구분 띠 -->
@@ -353,6 +343,35 @@
                     android:text="@string/combo_detail_8"
                     android:textColor="@color/primary"
                     android:textSize="14sp" />
+            </LinearLayout>
+
+            <!--
+                ===================== ⑥-1 비슷한 조합 =====================
+                - 이 조합과 태그가 겹치는 다른 조합을 겹치는 태그가 많은 순(같으면 저장 많은 순)으로 최대 3개
+                - 태그가 없거나 비슷한 조합이 없으면 통째로 숨김 (ComboDetailActivity.loadSimilar)
+            -->
+            <LinearLayout
+                android:id="@+id/layout_similar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="16dp"
+                android:paddingTop="20dp"
+                android:paddingEnd="16dp"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/MazeSectionTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:text="@string/j_similar_title" />
+
+                <LinearLayout
+                    android:id="@+id/list_similar"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
             </LinearLayout>
 
         </LinearLayout>

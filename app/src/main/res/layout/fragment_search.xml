@@ -172,7 +172,7 @@
                 android:text="@string/search_3"
                 android:visibility="gone" />
 
-            <!-- ===================== ③ 맛 · 상황으로 찾기 ===================== -->
+            <!-- ===================== ③ 맛 · 상황 · 조리 방법으로 찾기 (태그 옆 숫자 = 그 태그가 붙은 조합 수) ===================== -->
             <TextView
                 style="@style/MazeSectionTitle"
                 android:layout_width="wrap_content"
@@ -193,47 +193,11 @@
                 태그를 여러 줄로 놓기 위해 '가로 줄(LinearLayout)'을 두 개 쌓았습니다.
                 (강의에서 배운 LinearLayout 만으로 줄바꿈 효과를 낸 방법)
             -->
-            <LinearLayout
+            <!-- 태그 칩은 Tags.java 목록으로 코드에서 채움 (Ui.fillTagChips), 줄이 넘치면 자동 줄바꿈 -->
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/group_search_taste"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/tag_spicy"
-                    style="@style/MazeTagButton"
-                    android:text="@string/taste_spicy"
-                android:tag="매운맛" />
-
-                <TextView
-                    android:id="@+id/tag_sweet"
-                    style="@style/MazeTagButton"
-                    android:text="@string/taste_sweet"
-                android:tag="달달한 맛" />
-
-                <TextView
-                    android:id="@+id/tag_salty"
-                    style="@style/MazeTagButton"
-                    android:text="@string/taste_salty"
-                android:tag="짭짤한 맛" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/tag_nutty"
-                    style="@style/MazeTagButton"
-                    android:text="@string/taste_nutty"
-                android:tag="고소한 맛" />
-
-                <TextView
-                    android:id="@+id/tag_light"
-                    style="@style/MazeTagButton"
-                    android:text="@string/taste_light"
-                android:tag="덜 느끼한 맛" />
-            </LinearLayout>
+                android:layout_height="wrap_content" />
 
             <!-- 상황 태그 -->
             <TextView
@@ -244,47 +208,25 @@
                 android:layout_marginBottom="6dp"
                 android:text="@string/combo_register_10" />
 
-            <LinearLayout
+            <!-- 태그 칩은 Tags.java 목록으로 코드에서 채움 (Ui.fillTagChips), 줄이 넘치면 자동 줄바꿈 -->
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/group_search_situation"
                 android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <!-- 조리 방법 (호텔 방에서 만들 수 있는지: 전자레인지 · 뜨거운 물 등) -->
+            <TextView
+                style="@style/MazeCaption"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="6dp"
+                android:text="@string/j_tag_cooking" />
 
-                <TextView
-                    android:id="@+id/tag_energy"
-                    style="@style/MazeTagButton"
-                    android:text="@string/situation_energy"
-                android:tag="활력 충전" />
-
-                <TextView
-                    android:id="@+id/tag_meal"
-                    style="@style/MazeTagButton"
-                    android:text="@string/situation_meal"
-                android:tag="든든한 한 끼" />
-
-                <TextView
-                    android:id="@+id/tag_snack"
-                    style="@style/MazeTagButton"
-                    android:text="@string/situation_snack"
-                android:tag="가벼운 간식" />
-            </LinearLayout>
-
-            <LinearLayout
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/group_search_cooking"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/tag_hangover"
-                    style="@style/MazeTagButton"
-                    android:text="@string/situation_hangover"
-                android:tag="해장" />
-
-                <TextView
-                    android:id="@+id/tag_korean"
-                    style="@style/MazeTagButton"
-                    android:text="@string/situation_korean"
-                android:tag="한국 맛 그리울 때" />
-            </LinearLayout>
+                android:layout_height="wrap_content" />
 
         </LinearLayout>
     </ScrollView>

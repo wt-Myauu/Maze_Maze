@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    [누르는 태그 버튼 한 개] 검색 화면 '맛 · 상황 · 조리 방법으로 찾기' (Ui.fillTagChips)
+    - 누르면 검색창에 태그 칩이 붙음. 글자 옆 숫자는 그 태그가 붙은 조합 수
+-->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/MazeTagButton"
+    android:text="@string/taste_spicy" />

@@ -119,10 +119,7 @@ public class SearchResultFragment extends Fragment {
         Ui.showFilterButton(filterButton, filter);
         filterButton.setOnClickListener(v -> Ui.showFilter(requireContext(), filter,
                 f -> results == null ? 0 : f.countIn(results), chosen -> {
-                    filter.clear();
-                    filter.tastes.addAll(chosen.tastes);
-                    filter.situations.addAll(chosen.situations);
-                    filter.stores.addAll(chosen.stores);
+                    filter.setFrom(chosen);
                     Ui.showFilterButton(filterButton, filter);
                     render();
                 }));

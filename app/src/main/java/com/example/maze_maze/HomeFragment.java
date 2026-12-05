@@ -87,10 +87,7 @@ public class HomeFragment extends Fragment {
         // 필터 → 바텀 시트에서 고르고 '조합 N개 보기' 를 누르면 그 조건으로 목록을 거름
         view.findViewById(R.id.btn_home_filter).setOnClickListener(v ->
                 Ui.showFilter(requireContext(), filter, f -> f.countIn(combos), chosen -> {
-                    filter.clear();
-                    filter.tastes.addAll(chosen.tastes);
-                    filter.situations.addAll(chosen.situations);
-                    filter.stores.addAll(chosen.stores);
+                    filter.setFrom(chosen);
                     renderCombos();
                 }));
         view.findViewById(R.id.btn_clear_filters).setOnClickListener(v -> {

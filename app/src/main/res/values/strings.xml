@@ -278,7 +278,7 @@
     <string name="search_1">최근 검색어</string>
     <string name="search_2">전체 삭제</string>
     <string name="search_3">최근 검색어가 없어요</string>
-    <string name="search_4">맛 · 상황으로 찾기</string>
+    <string name="search_4">맛 · 상황 · 조리 방법으로 찾기</string>
 
     <!-- fragment_search_result.xml -->
     <string name="search_result_1">찾는 중이에요</string>
@@ -444,4 +444,30 @@
     <string name="j_nearby_demo">시연용 위치(시부야역) 주변에서 찾아요</string>
     <string name="j_report_store_title">어느 매장에 없었나요?</string>
     <string name="j_viewer_hint">두 손가락으로 확대 · 두 번 톡톡 확대 · 한 번 톡 닫기</string>
+
+    <!-- 태그 30개로 늘림 (Tags.java) · 비슷한 조합 -->
+    <string name="taste_sour">새콤한 맛</string>
+    <string name="taste_plain">담백한 맛</string>
+    <string name="taste_rich">진한 맛</string>
+    <string name="taste_bitter">쌉쌀한 맛</string>
+    <string name="taste_creamy">크리미한 맛</string>
+    <string name="situation_late_night">야식</string>
+    <string name="situation_breakfast">아침 식사</string>
+    <string name="situation_drinks">술안주</string>
+    <string name="situation_dessert">디저트</string>
+    <string name="situation_share">나눠 먹기</string>
+    <string name="cooking_mix">그냥 섞기</string>
+    <string name="cooking_hot_water">뜨거운 물</string>
+    <string name="cooking_microwave">전자레인지</string>
+    <string name="cooking_3min">3분 완성</string>
+    <string name="cooking_no_tools">도구 없이</string>
+    <string name="cooking_cold">차갑게 먹기</string>
+    <string name="cooking_ice">얼음 필요</string>
+    <string name="cooking_one_bowl">그릇 하나로</string>
+    <string name="cooking_no_knife">칼 · 가위 없이</string>
+    <string name="cooking_walk">걸으면서 먹기</string>
+    <string name="j_tag_cooking">조리 방법</string>
+    <string name="j_similar_title">비슷한 조합</string>
+    <string name="j_tag_with_count">%1$s %2$d</string>
+    <string name="j_tags_more">+%d</string>
 </resources>

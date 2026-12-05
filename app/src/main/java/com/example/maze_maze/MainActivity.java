@@ -24,6 +24,8 @@ public class MainActivity extends AppCompatActivity {
 
     /** 다른 화면에서 MainActivity 로 돌아오며 '홈 탭을 보여 줘'라고 부탁할 때 쓰는 이름표 */
     public static final String EXTRA_GO_HOME = "go_home";
+    /** 다른 화면(조합 상세 등)에서 태그를 눌렀을 때: 이 태그로 검색 결과 열기 */
+    public static final String EXTRA_SEARCH_TAG = "search_tag";
 
     private BottomNavigationView bottomNav;
 
@@ -128,6 +130,18 @@ public class MainActivity extends AppCompatActivity {
         if (intent.getBooleanExtra(EXTRA_GO_HOME, false)) {
             bottomNav.setSelectedItemId(R.id.tab_home);
         }
+        String tag = intent.getStringExtra(EXTRA_SEARCH_TAG);
+        if (tag != null) {
+            searchByTag(tag);
+        }
+    }
+
+    /** 태그 하나로 검색 결과 열기 (검색 탭을 고른 뒤 그 위에 결과 화면) */
+    public void searchByTag(String tag) {
+        bottomNav.setSelectedItemId(R.id.tab_search);
+        java.util.ArrayList<String> tags = new java.util.ArrayList<>();
+        tags.add(tag);
+        openSearchResult("", tags);
     }
 
     /** 다른 화면에서 'MainActivity 로 돌아가서 홈 탭 보여 주기' 를 할 때 쓰는 Intent */
