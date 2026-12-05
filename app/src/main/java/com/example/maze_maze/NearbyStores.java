@@ -234,8 +234,11 @@ public final class NearbyStores {
         conn.setConnectTimeout(6000);
         conn.setReadTimeout(12000);   // 한 서버에서 오래 기다리지 않고 다음 서버로
         conn.setRequestMethod("GET");
-        conn.setRequestProperty("User-Agent", "MazeMaze-student-app/1.0");
-        conn.setRequestProperty("Accept", "application/json");
+        // 406(Not Acceptable) 방지:
+        // - Accept 를 좁게(application/json) 적으면 서버가 '그 형식으로는 못 준다'며 406 을 낼 수 있어서 아무 형식(*/*)
+        // - OpenStreetMap 공개 서버는 누가 보내는지 알 수 있는 User-Agent(앱 이름 + 연락처)를 요구함
+        conn.setRequestProperty("User-Agent", "MazeMaze/1.0 (Android student project; https://github.com/wt-Myauu/Maze_Maze)");
+        conn.setRequestProperty("Accept", "*/*");
         if (conn.getResponseCode() != 200) {
             int code = conn.getResponseCode();
             String detail = "";
