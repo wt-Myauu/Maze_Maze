@@ -49,6 +49,9 @@ dependencies {
 
     // 사진 주소(URL)를 ImageView 에 불러오기
     implementation(libs.glide)
+
+    // [beta] 근처 매장 지점명 일본어 → 한국어 번역 (Google ML Kit, 휴대폰 안 번역)
+    implementation(libs.mlkit.translate)
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)

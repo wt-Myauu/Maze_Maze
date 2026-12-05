@@ -12,6 +12,8 @@ firebaseBom = "35.2.0"
 googleServices = "4.6.0"
 # 인터넷 주소(Storage)의 사진을 ImageView 에 띄워 주는 라이브러리
 glide = "4.16.0"
+# 근처 매장 지점명 일본어 → 한국어 번역 (휴대폰 안에서 번역, 무료 · API 키 없음)
+mlkitTranslate = "17.0.3"
 
 [libraries]
 junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -27,6 +29,7 @@ firebase-auth = { group = "com.google.firebase", name = "firebase-auth" }
 firebase-firestore = { group = "com.google.firebase", name = "firebase-firestore" }
 firebase-storage = { group = "com.google.firebase", name = "firebase-storage" }
 glide = { group = "com.github.bumptech.glide", name = "glide", version.ref = "glide" }
+mlkit-translate = { group = "com.google.mlkit", name = "translate", version.ref = "mlkitTranslate" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

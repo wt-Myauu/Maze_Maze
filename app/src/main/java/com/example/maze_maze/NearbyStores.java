@@ -67,11 +67,13 @@ public final class NearbyStores {
     /** 찾은 매장 하나 */
     public static class Store {
         public final String storeType;   // 앱의 매장 종류 (한국어 저장 값: 편의점 · 돈키호테 · 슈퍼마켓 · 백화점 · 기타)
-        public final String name;        // 지점명 (OpenStreetMap 의 매장 이름)
+        public final String original;    // OpenStreetMap 의 매장 이름 (보통 일본어)
+        public String name;              // 화면에 보이고 지점명 칸에 채울 이름 (한국어 화면이면 번역한 이름)
         public final int distance;       // 현재 위치에서 거리 (m)
 
         Store(String storeType, String name, int distance) {
             this.storeType = storeType;
+            this.original = name;
             this.name = name;
             this.distance = distance;
         }
@@ -200,9 +202,22 @@ public final class NearbyStores {
                 status.setText(activity.getString(R.string.j_nearby_found, result.size())
                         + "\n" + activity.getString(R.string.j_nearby_credit));
                 list.removeAllViews();
+                // 한국어 화면이면 지점명을 한국어로: 체인 이름은 표로 바로, 나머지는 ML Kit 번역이 끝나는 대로 바꿈
+                boolean korean = !"ja".equals(activity.getResources().getConfiguration().getLocales().get(0).getLanguage());
                 for (Store store : result) {
                     View row = activity.getLayoutInflater().inflate(R.layout.item_branch_row, list, false);
-                    ((TextView) row.findViewById(R.id.tv_branch_name)).setText(store.name);
+                    TextView nameView = row.findViewById(R.id.tv_branch_name);
+                    if (korean) {
+                        store.name = StoreNameTranslator.byRule(store.original);
+                        TextView sub = row.findViewById(R.id.tv_branch_sub);
+                        sub.setText(store.original);   // 원문은 아래에 작게 (간판과 대조용)
+                        sub.setVisibility(View.VISIBLE);
+                        StoreNameTranslator.translate(store.original, ko -> {
+                            store.name = ko;
+                            nameView.setText(ko);
+                        });
+                    }
+                    nameView.setText(store.name);
                     ((TextView) row.findViewById(R.id.tv_branch_meta)).setText(
                             activity.getString(R.string.j_nearby_meta, Labels.of(activity, store.storeType), store.distance));
                     row.setOnClickListener(v -> {
