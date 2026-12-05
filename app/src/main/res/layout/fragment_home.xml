@@ -144,7 +144,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:includeFontPadding="false"
-                    android:text="저장한 조합"
+                    android:text="@string/home_1"
                     android:textColor="@color/text_main"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -156,7 +156,7 @@
                     android:layout_marginTop="4dp"
                     android:includeFontPadding="false"
                     android:lineSpacingExtra="2dp"
-                    android:text="로그인하면 마음에 든 조합을\n모아 볼 수 있어요" />
+                    android:text="@string/home_2" />
             </LinearLayout>
 
             <!-- 작은 분홍 [로그인] 버튼 → 로그인 화면으로 이동 -->
@@ -199,7 +199,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:includeFontPadding="false"
-                    android:text="저장한 조합" />
+                    android:text="@string/home_1" />
 
                 <!-- 전체보기 → 마이 > 저장한 조합 탭으로 이동 -->
                 <TextView
@@ -207,7 +207,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:includeFontPadding="false"
-                    android:text="전체보기"
+                    android:text="@string/home_3"
                     android:textColor="@color/primary"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -232,7 +232,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="4dp"
-                android:text="마음에 드는 조합의 책갈피를 누르면 여기에 모여요"
+                android:text="@string/home_4"
                 android:visibility="gone" />
         </LinearLayout>
 
@@ -249,7 +249,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="조합 둘러보기"
+                android:text="@string/home_5"
                 android:textSize="18sp" />
 
             <!--
@@ -261,14 +261,14 @@
                 style="@style/MazePill"
                 android:layout_marginEnd="6dp"
                 android:drawableStart="@drawable/ic_tune"
-                android:text="필터" />
+                android:text="@string/filter_1" />
 
             <!-- [인기순 ⌄] 정렬 버튼 → menu_sort (인기순 / 최신순) -->
             <TextView
                 android:id="@+id/btn_home_sort"
                 style="@style/MazePill"
                 android:drawableEnd="@drawable/ic_expand_more"
-                android:text="인기순"
+                android:text="@string/home_6"
                 android:background="@drawable/bg_pill_outline_primary"
                 android:textColor="@color/primary"
                 android:drawableTint="@color/primary" />
@@ -327,7 +327,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
-                android:text="전체 해제"
+                android:text="@string/home_7"
                 android:textColor="@color/text_sub"
                 android:textSize="12sp" />
         </LinearLayout>
@@ -360,7 +360,7 @@
             android:layout_marginTop="24dp"
             android:layout_marginBottom="24dp"
             android:gravity="center"
-            android:text="조합을 불러오는 중이에요"
+            android:text="@string/home_8"
             android:visibility="gone" />
 
     </LinearLayout>

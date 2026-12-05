@@ -45,7 +45,10 @@ import java.util.Map;
 public class ComboDetailActivity extends AppCompatActivity {
 
     /** 별점에 따라 바뀌는 말 (1점 ~ 5점) */
-    private static final String[] RATING_WORDS = {"별로예요", "아쉬워요", "보통이에요", "좋아요", "최고예요"};
+    /** 별점 1~5 에 붙는 말 (지금 언어 글자) */
+    private static final int[] RATING_WORDS = {
+            R.string.j_rating_1, R.string.j_rating_2, R.string.j_rating_3, R.string.j_rating_4, R.string.j_rating_5
+    };
     /** 처음 보여 줄 평가 개수 */
     private static final int REVIEW_PREVIEW = 3;
     private static final SimpleDateFormat DATE = new SimpleDateFormat("MM.dd", Locale.KOREA);
@@ -171,7 +174,7 @@ public class ComboDetailActivity extends AppCompatActivity {
                 ((TextView) row.findViewById(R.id.tv_product_name)).setText(textOf(p, "name"));
                 ((TextView) row.findViewById(R.id.tv_product_name_jp)).setText(textOf(p, "nameJp"));
                 String store = textOf(p, "storeName");
-                ((TextView) row.findViewById(R.id.tv_product_store)).setText(store.isEmpty() ? textOf(p, "storeType") : store);
+                ((TextView) row.findViewById(R.id.tv_product_store)).setText(store.isEmpty() ? Labels.of(this, textOf(p, "storeType")) : store);
                 Ui.loadPhoto(row.findViewById(R.id.iv_product_photo), textOf(p, "photoUrl"));
                 // 제품 줄 → 그 제품의 정보 · 발견 매장 화면
                 row.setOnClickListener(v -> ProductInfoActivity.open(this, p));
@@ -197,7 +200,7 @@ public class ComboDetailActivity extends AppCompatActivity {
                 stepList.addView(row);
             }
         }
-        ((TextView) findViewById(R.id.tv_step_count)).setText((steps == null ? 0 : steps.size()) + "단계");
+        ((TextView) findViewById(R.id.tv_step_count)).setText(getString(R.string.j_steps, steps == null ? 0 : steps.size()));
     }
 
     /** ViewFlipper 칸을 사진 수만큼 맞추고 사진 불러오기 */
@@ -237,7 +240,7 @@ public class ComboDetailActivity extends AppCompatActivity {
         for (DocumentSnapshot doc : snapshot.getDocuments()) {
             View row = getLayoutInflater().inflate(R.layout.item_review, list, false);
             String nickname = doc.getString("nickname");
-            nickname = nickname == null || nickname.isEmpty() ? "익명" : nickname;
+            nickname = nickname == null || nickname.isEmpty() ? getString(R.string.j_anonymous) : nickname;
             ((TextView) row.findViewById(R.id.tv_review_initial)).setText(nickname.substring(0, 1));
             Ui.loadProfilePhoto(row.findViewById(R.id.iv_review_photo), row.findViewById(R.id.tv_review_initial),
                     doc.getString("photoUrl"));
@@ -265,10 +268,10 @@ public class ComboDetailActivity extends AppCompatActivity {
         if (current.ratingCount > 0) {
             rating.setText(Html.fromHtml(String.format(Locale.KOREA, "<b>%.1f</b> (%d)", current.ratingAvg, current.ratingCount),
                     Html.FROM_HTML_MODE_LEGACY));
-            reviewSummary.setText(String.format(Locale.KOREA, "%.1f · %d개", current.ratingAvg, current.ratingCount));
+            reviewSummary.setText(getString(R.string.j_review_summary, current.ratingAvg, current.ratingCount));
         } else {
-            rating.setText("아직 평가가 없어요");
-            reviewSummary.setText("첫 평가를 남겨 주세요");
+            rating.setText(getString(R.string.j_no_rating_yet));
+            reviewSummary.setText(getString(R.string.j_first_rating));
         }
     }
 
@@ -306,7 +309,8 @@ public class ComboDetailActivity extends AppCompatActivity {
 
         ratingBar.setOnRatingBarChangeListener((bar, rating, fromUser) -> {
             int score = Math.round(rating);
-            label.setText(score < 1 ? "별을 눌러 점수를 골라 주세요" : RATING_WORDS[score - 1] + " (" + score + "점)");
+            label.setText(score < 1 ? getString(R.string.j_rating_pick)
+                    : getString(R.string.j_rating_label, getString(RATING_WORDS[score - 1]), score));
         });
         comment.addTextChangedListener(new TextWatcher() {
             @Override
@@ -328,7 +332,7 @@ public class ComboDetailActivity extends AppCompatActivity {
             Long score = mine.getLong("score");
             ratingBar.setRating(score == null ? 0 : score);
             comment.setText(mine.getString("comment"));
-            submit.setText("평가 수정하기");
+            submit.setText(getString(R.string.j_rating_edit));
         } else {
             ratingBar.setRating(0);
         }

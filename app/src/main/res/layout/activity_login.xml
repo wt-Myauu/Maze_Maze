@@ -79,7 +79,7 @@
         <TextView
             style="@style/MazeLabel"
             android:layout_marginTop="32dp"
-            android:text="이메일" />
+            android:text="@string/find_password_4" />
 
         <!-- inputType="textEmailAddress": 키보드에 @ 가 바로 보이는 이메일용 키보드가 뜸 -->
         <EditText
@@ -91,7 +91,7 @@
         <!-- ===================== ③ 비밀번호 입력 ===================== -->
         <TextView
             style="@style/MazeLabel"
-            android:text="비밀번호" />
+            android:text="@string/login_1" />
 
         <!--
             입력칸 위에 눈(👁) 버튼을 겹쳐 놓기 위해 FrameLayout(겹쳐 쌓는 틀)을 사용했습니다.
@@ -105,7 +105,7 @@
             <EditText
                 android:id="@+id/et_login_password"
                 style="@style/MazeInput"
-                android:hint="비밀번호 입력"
+                android:hint="@string/login_2"
                 android:inputType="textPassword"
                 android:paddingEnd="48dp" />
 
@@ -129,7 +129,7 @@
             android:layout_gravity="end"
             android:layout_marginTop="10dp"
             android:padding="4dp"
-            android:text="비밀번호를 잊으셨나요?"
+            android:text="@string/login_3"
             android:textColor="@color/text_sub"
             android:textSize="12sp" />
 
@@ -161,7 +161,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
                 android:layout_marginEnd="10dp"
-                android:text="아직 회원이 아니신가요?" />
+                android:text="@string/login_4" />
 
             <View
                 android:layout_width="0dp"
@@ -201,7 +201,7 @@
             android:gravity="center_vertical"
             android:paddingStart="4dp"
             android:paddingEnd="0dp"
-            android:text="로그인 없이 둘러보기"
+            android:text="@string/login_5"
             android:textColor="@color/text_main"
             android:textSize="14sp"
             android:textFontWeight="500" />
@@ -211,7 +211,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
-            android:text="저장 · 평가 · 조합 등록은 로그인 후 이용할 수 있어요"
+            android:text="@string/login_6"
             android:textSize="12sp" />
 
     </LinearLayout>

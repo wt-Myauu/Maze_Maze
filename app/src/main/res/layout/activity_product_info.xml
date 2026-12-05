@@ -46,7 +46,7 @@
             style="@style/MazeTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="제품 정보" />
+            android:text="@string/product_info_1" />
     </LinearLayout>
 
     <!--
@@ -96,7 +96,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:includeFontPadding="false"
-                    android:text="제품 이름 2"
+                    android:text="@string/product_info_2"
                     android:textColor="@color/text_main"
                     android:textSize="22sp"
                     android:textStyle="bold" />
@@ -125,7 +125,7 @@
                     android:drawablePadding="4dp"
                     android:drawableTint="@color/text_sub"
                     android:gravity="center_vertical"
-                    android:text="처음 등록된 구매처 · 세븐일레븐 시부야점 (편의점)"
+                    android:text="@string/product_info_3"
                     android:textColor="@color/text_sub"
                     android:textSize="13sp" />
 
@@ -149,7 +149,7 @@
                         android:includeFontPadding="false"
                         android:paddingTop="2dp"
                         android:paddingBottom="2dp"
-                        android:text="! 품절 많음 · 신고 3건"
+                        android:text="@string/product_info_4"
                         android:textSize="12sp" />
                 </LinearLayout>
 
@@ -166,14 +166,14 @@
                         style="@style/MazeSectionTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="최근 10일 발견 매장" />
+                        android:text="@string/product_info_5" />
 
                     <TextView
                         style="@style/MazeCaption"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
-                        android:text="사용자 제보" />
+                        android:text="@string/product_info_6" />
                 </LinearLayout>
 
                 <!-- 발견 매장 목록 상자 (예시 3줄, 실행하면 Firestore foundStores 최근 10일 제보로 바뀜) -->
@@ -228,7 +228,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
-                android:text="여기서 봤어요"
+                android:text="@string/product_info_7"
                 android:textColor="@color/green"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -258,7 +258,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
-                android:text="매장에 없어요"
+                android:text="@string/product_info_8"
                 android:textColor="@color/text_main"
                 android:textSize="16sp"
                 android:textStyle="bold" />

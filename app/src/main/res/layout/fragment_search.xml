@@ -124,7 +124,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="최근 검색어" />
+                    android:text="@string/search_1" />
 
                 <!-- 전체 삭제: 최근 검색어를 모두 지움 -->
                 <TextView
@@ -132,7 +132,7 @@
                     style="@style/MazeCaption"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="전체 삭제" />
+                    android:text="@string/search_2" />
             </LinearLayout>
 
             <!--
@@ -169,7 +169,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="최근 검색어가 없어요"
+                android:text="@string/search_3"
                 android:visibility="gone" />
 
             <!-- ===================== ③ 맛 · 상황으로 찾기 ===================== -->
@@ -178,7 +178,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="28dp"
-                android:text="맛 · 상황으로 찾기" />
+                android:text="@string/search_4" />
 
             <!-- 맛 태그 (누르면 검색창에 태그 칩이 붙고, 한 번 더 누르면 빠짐) -->
             <TextView
@@ -187,7 +187,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:layout_marginBottom="6dp"
-                android:text="맛" />
+                android:text="@string/combo_register_9" />
 
             <!--
                 태그를 여러 줄로 놓기 위해 '가로 줄(LinearLayout)'을 두 개 쌓았습니다.
@@ -201,17 +201,20 @@
                 <TextView
                     android:id="@+id/tag_spicy"
                     style="@style/MazeTagButton"
-                    android:text="@string/taste_spicy" />
+                    android:text="@string/taste_spicy"
+                android:tag="매운맛" />
 
                 <TextView
                     android:id="@+id/tag_sweet"
                     style="@style/MazeTagButton"
-                    android:text="@string/taste_sweet" />
+                    android:text="@string/taste_sweet"
+                android:tag="달달한 맛" />
 
                 <TextView
                     android:id="@+id/tag_salty"
                     style="@style/MazeTagButton"
-                    android:text="@string/taste_salty" />
+                    android:text="@string/taste_salty"
+                android:tag="짭짤한 맛" />
             </LinearLayout>
 
             <LinearLayout
@@ -222,12 +225,14 @@
                 <TextView
                     android:id="@+id/tag_nutty"
                     style="@style/MazeTagButton"
-                    android:text="@string/taste_nutty" />
+                    android:text="@string/taste_nutty"
+                android:tag="고소한 맛" />
 
                 <TextView
                     android:id="@+id/tag_light"
                     style="@style/MazeTagButton"
-                    android:text="@string/taste_light" />
+                    android:text="@string/taste_light"
+                android:tag="덜 느끼한 맛" />
             </LinearLayout>
 
             <!-- 상황 태그 -->
@@ -237,7 +242,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:layout_marginBottom="6dp"
-                android:text="상황" />
+                android:text="@string/combo_register_10" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -247,17 +252,20 @@
                 <TextView
                     android:id="@+id/tag_energy"
                     style="@style/MazeTagButton"
-                    android:text="@string/situation_energy" />
+                    android:text="@string/situation_energy"
+                android:tag="활력 충전" />
 
                 <TextView
                     android:id="@+id/tag_meal"
                     style="@style/MazeTagButton"
-                    android:text="@string/situation_meal" />
+                    android:text="@string/situation_meal"
+                android:tag="든든한 한 끼" />
 
                 <TextView
                     android:id="@+id/tag_snack"
                     style="@style/MazeTagButton"
-                    android:text="@string/situation_snack" />
+                    android:text="@string/situation_snack"
+                android:tag="가벼운 간식" />
             </LinearLayout>
 
             <LinearLayout
@@ -268,12 +276,14 @@
                 <TextView
                     android:id="@+id/tag_hangover"
                     style="@style/MazeTagButton"
-                    android:text="@string/situation_hangover" />
+                    android:text="@string/situation_hangover"
+                android:tag="해장" />
 
                 <TextView
                     android:id="@+id/tag_korean"
                     style="@style/MazeTagButton"
-                    android:text="@string/situation_korean" />
+                    android:text="@string/situation_korean"
+                android:tag="한국 맛 그리울 때" />
             </LinearLayout>
 
         </LinearLayout>

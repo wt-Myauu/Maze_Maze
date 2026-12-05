@@ -41,7 +41,7 @@
                 android:drawableStart="@drawable/ic_info"
                 android:drawablePadding="4dp"
                 android:gravity="center_vertical"
-                android:text="카드를 길게 눌러도 수정 · 삭제할 수 있어요"
+                android:text="@string/my_uploaded_1"
                 android:textSize="12sp" />
 
             <!-- 내가 올린 조합 카드 목록 (예시 3장) -->
@@ -81,7 +81,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
-            android:text="아직 올린 조합이 없어요"
+            android:text="@string/my_uploaded_2"
             android:textColor="@color/text_main"
             android:textSize="16sp"
             android:textStyle="bold" />
@@ -92,7 +92,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:gravity="center"
-            android:text="직접 섞어 본 조합을\n다음 여행객과 나눠 보세요" />
+            android:text="@string/my_uploaded_3" />
 
         <!-- 첫 조합 올리기 → 조합 등록 화면 -->
         <Button
@@ -103,7 +103,7 @@
             android:layout_marginTop="18dp"
             android:paddingStart="24dp"
             android:paddingEnd="24dp"
-            android:text="첫 조합 올리기"
+            android:text="@string/my_uploaded_4"
             android:textSize="14sp" />
     </LinearLayout>
 

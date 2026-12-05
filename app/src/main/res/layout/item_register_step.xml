@@ -40,7 +40,7 @@
         android:layout_weight="1"
         android:background="@null"
         android:gravity="top"
-        android:hint="다음 순서를 적어 주세요"
+        android:hint="@string/register_step_1"
         android:inputType="textMultiLine"
         android:minHeight="96dp"
         android:paddingTop="4dp"
@@ -82,7 +82,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
                 android:includeFontPadding="false"
-                android:text="사진 (선택)"
+                android:text="@string/register_step_2"
                 android:textSize="12sp" />
         </LinearLayout>
 

@@ -46,7 +46,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="먹어보니 어땠나요?" />
+            android:text="@string/rating_1" />
 
         <ImageButton
             android:id="@+id/btn_rating_close"
@@ -79,7 +79,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
         android:layout_marginTop="4dp"
-        android:text="좋아요 (4점)"
+        android:text="@string/rating_2"
         android:textColor="@color/primary"
         android:textSize="14sp" />
 
@@ -94,7 +94,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="한 줄 평"
+            android:text="@string/rating_3"
             android:textColor="@color/text_main"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -104,14 +104,14 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
-            android:text="(선택)" />
+            android:text="@string/rating_4" />
     </LinearLayout>
 
     <!-- maxLength="50": 최대 50자 -->
     <EditText
         android:id="@+id/et_rating_comment"
         style="@style/MazeInput"
-        android:hint="예: 치즈가 매운맛을 잡아줘서 좋아요"
+        android:hint="@string/rating_5"
         android:inputType="text"
         android:maxLength="50" />
 
@@ -127,7 +127,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="닉네임과 함께 조리 순서 아래에 보여요"
+            android:text="@string/rating_6"
             android:textSize="12sp" />
 
         <TextView
@@ -144,7 +144,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
-        android:text="계정당 한 번 · 내가 올린 조합에는 평가할 수 없어요"
+        android:text="@string/rating_7"
         android:textSize="12sp" />
 
     <!-- 평가 등록하기 -->
@@ -152,6 +152,6 @@
         android:id="@+id/btn_rating_submit"
         style="@style/MazeButtonPrimary"
         android:layout_marginTop="16dp"
-        android:text="평가 등록하기" />
+        android:text="@string/rating_8" />
 
 </LinearLayout>

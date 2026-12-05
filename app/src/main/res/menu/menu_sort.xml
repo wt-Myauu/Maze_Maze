@@ -10,9 +10,9 @@
         <item
             android:id="@+id/sort_popular"
             android:checked="true"
-            android:title="인기순" />
+            android:title="@string/home_6" />
         <item
             android:id="@+id/sort_latest"
-            android:title="최신순" />
+            android:title="@string/sort_1" />
     </group>
 </menu>

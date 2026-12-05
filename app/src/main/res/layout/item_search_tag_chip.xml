@@ -15,5 +15,6 @@
     android:maxLines="1"
     android:paddingTop="3dp"
     android:paddingBottom="3dp"
-    android:text="매운맛"
+    android:text="@string/taste_spicy"
+                android:tag="매운맛"
     android:textSize="13sp" />

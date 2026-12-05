@@ -76,7 +76,7 @@ public class SearchFragment extends Fragment {
         // 맛 · 상황 태그 → 검색창에 칩으로 붙이기 / 빼기
         for (int id : TAG_IDS) {
             TextView tag = view.findViewById(id);
-            tag.setOnClickListener(v -> toggleTag(tag.getText().toString()));
+            tag.setOnClickListener(v -> toggleTag(Labels.keyOf(tag)));   // 저장 값(한국어)으로
         }
         renderTags();
     }
@@ -103,11 +103,11 @@ public class SearchFragment extends Fragment {
         });
         for (int id : TAG_IDS) {
             TextView tag = view.findViewById(id);
-            boolean on = selectedTags.contains(tag.getText().toString());
+            boolean on = selectedTags.contains(Labels.keyOf(tag));
             tag.setBackgroundResource(on ? R.drawable.bg_tag_green_selected : R.drawable.bg_tag_green_outline);
             tag.setTextColor(requireContext().getColor(on ? R.color.white : R.color.green));
         }
-        search.setHint(selectedTags.isEmpty() ? getString(R.string.search_hint) : "조합 이름 (비워도 돼요)");
+        search.setHint(selectedTags.isEmpty() ? getString(R.string.search_hint) : getString(R.string.j_search_hint_tags));
     }
 
     @Override

@@ -190,7 +190,7 @@ public class AddProductActivity extends AppCompatActivity {
                 radio.setOnClickListener(v -> pick(radio, product));
                 results.addView(row);
             }
-            ((TextView) findViewById(R.id.tv_product_result_count)).setText(snapshot.size() + "개");
+            ((TextView) findViewById(R.id.tv_product_result_count)).setText(getString(R.string.j_count_items, snapshot.size()));
             results.setVisibility(snapshot.isEmpty() ? View.GONE : View.VISIBLE);
         });
     }
@@ -238,8 +238,8 @@ public class AddProductActivity extends AppCompatActivity {
         findViewById(R.id.scroll_known_stores).setVisibility(any ? View.VISIBLE : View.GONE);
         if (storeType == null) {
             ((TextView) findViewById(R.id.tv_store_hint)).setText(any
-                    ? "이 제품이 팔렸던 곳이에요. 산 곳을 누르거나, 없으면 위 칸을 눌러 골라 주세요"
-                    : "고른 매장은 이 제품의 발견 매장에도 기록돼요");
+                    ? getString(R.string.j_store_hint_known)
+                    : getString(R.string.add_product_16));
         }
     }
 
@@ -281,7 +281,7 @@ public class AddProductActivity extends AppCompatActivity {
                 ? text(picked, "name")
                 : ((EditText) findViewById(R.id.et_new_product_name)).getText().toString().trim();
         String productId = searching ? text(picked, "productId") : null;
-        StorePicker.showWhereBought(this, name, productId, storeType == null ? getString(R.string.store_cvs) : storeType,
+        StorePicker.showWhereBought(this, name, productId, storeType == null ? "편의점" : storeType,
                 storeName, boughtAt, this::setStore);
     }
 
@@ -292,9 +292,9 @@ public class AddProductActivity extends AppCompatActivity {
             storeType = null;
             storeName = null;
             boughtAt = 0;
-            selected.setText("매장 선택");
+            selected.setText(getString(R.string.add_product_15));
             selected.setTextColor(getColor(R.color.text_hint));
-            ((TextView) findViewById(R.id.tv_store_hint)).setText("고른 매장은 이 제품의 발견 매장에도 기록돼요");
+            ((TextView) findViewById(R.id.tv_store_hint)).setText(getString(R.string.add_product_16));
             return;
         }
         storeType = type;
@@ -302,7 +302,7 @@ public class AddProductActivity extends AppCompatActivity {
         boughtAt = day > 0 ? day : System.currentTimeMillis();
         selected.setText(storeText(storeType, storeName) + " · " + StorePicker.dayText(boughtAt));
         selected.setTextColor(getColor(R.color.text_main));
-        ((TextView) findViewById(R.id.tv_store_hint)).setText("고른 매장은 이 제품의 발견 매장에도 기록돼요. 날짜를 바꾸려면 눌러 주세요");
+        ((TextView) findViewById(R.id.tv_store_hint)).setText(getString(R.string.j_store_hint_date));
     }
 
     // =====================================================================
@@ -344,7 +344,7 @@ public class AddProductActivity extends AppCompatActivity {
         String name = nameView.getText().toString().trim();
         String nameJp = ((EditText) findViewById(R.id.et_new_product_name_jp)).getText().toString().trim();
         if (name.isEmpty()) {
-            nameView.setError("제품 이름을 입력해 주세요");
+            nameView.setError(getString(R.string.j_err_product_name));
             nameView.requestFocus();
             return;
         }
@@ -402,15 +402,12 @@ public class AddProductActivity extends AppCompatActivity {
 
     private void setLoading(boolean loading) {
         btnSubmit.setEnabled(!loading);
-        btnSubmit.setText(loading ? "등록하는 중…" : getString(R.string.btn_add));
+        btnSubmit.setText(loading ? getString(R.string.j_registering) : getString(R.string.btn_add));
     }
 
     /** "편의점 · 난바역점" */
     private static String storeText(String type, String name) {
-        if (type == null || type.isEmpty()) {
-            return name == null ? "" : name;
-        }
-        return name == null || name.isEmpty() ? type : type + " · " + name;
+        return StorePicker.storeText(type, name);   // 매장 종류는 지금 언어 글자로
     }
 
     private static String text(Map<String, Object> map, String key) {

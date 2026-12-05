@@ -127,7 +127,7 @@ public class SearchResultFragment extends Fragment {
                     render();
                 }));
         TextView sort = view.findViewById(R.id.btn_result_sort);
-        sort.setText(sortLatest ? "최신순" : "인기순");
+        sort.setText(getString(sortLatest ? R.string.j_sort_latest : R.string.j_sort_popular));
         sort.setOnClickListener(v -> Ui.showSortMenu(v, sort, latest -> {
             sortLatest = latest;
             render();
@@ -268,10 +268,10 @@ public class SearchResultFragment extends Fragment {
         boolean found = !sorted.isEmpty();
         view.findViewById(R.id.layout_result).setVisibility(found ? View.VISIBLE : View.GONE);
         view.findViewById(R.id.layout_empty).setVisibility(found ? View.GONE : View.VISIBLE);
-        ((TextView) view.findViewById(R.id.tv_result_count)).setText("조합 " + sorted.size() + "개");
+        ((TextView) view.findViewById(R.id.tv_result_count)).setText(getString(R.string.j_result_count, sorted.size()));
         ((TextView) view.findViewById(R.id.tv_empty_title)).setText(!results.isEmpty() && !filter.isEmpty()
-                ? "필터에 맞는 조합이 없어요"
-                : searchLabel() + "에 맞는 조합이 없어요");
+                ? getString(R.string.j_filter_no_result)
+                : getString(R.string.j_search_no_result, searchLabel()));
 
         ViewGroup list = view.findViewById(R.id.list_result_combos);
         list.removeAllViews();
@@ -298,7 +298,7 @@ public class SearchResultFragment extends Fragment {
     private String searchLabel() {
         StringBuilder label = new StringBuilder();
         for (String tag : tags) {
-            label.append('#').append(tag).append(' ');
+            label.append('#').append(Labels.of(requireContext(), tag)).append(' ');
         }
         label.append(keyword);
         return "‘" + label.toString().trim() + "’";
@@ -308,12 +308,12 @@ public class SearchResultFragment extends Fragment {
         View view = requireView();
         view.findViewById(R.id.layout_result).setVisibility(View.VISIBLE);
         view.findViewById(R.id.layout_empty).setVisibility(View.GONE);
-        ((TextView) view.findViewById(R.id.tv_result_count)).setText("찾는 중이에요");
+        ((TextView) view.findViewById(R.id.tv_result_count)).setText(getString(R.string.j_searching));
         ((ViewGroup) view.findViewById(R.id.list_result_combos)).removeAllViews();
     }
 
     private void showError() {
         ((TextView) requireView().findViewById(R.id.tv_result_count))
-                .setText("검색하지 못했어요. 인터넷 연결을 확인해 주세요");
+                .setText(getString(R.string.j_search_error));
     }
 }

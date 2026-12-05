@@ -108,7 +108,7 @@ public class HomeFragment extends Fragment {
 
         // 미리보기용 예시 카드는 지우고 '불러오는 중' 안내를 먼저 보여 줌
         ((ViewGroup) view.findViewById(R.id.list_home_combos)).removeAllViews();
-        showCombosMessage("조합을 불러오는 중이에요");
+        showCombosMessage(getString(R.string.j_home_loading));
 
         // [임시 · 시연 준비용] 로고를 길게 누르면 예시 조합 5개 등록 (SeedData 참고, 제출 전에 지우기)
         view.findViewById(R.id.tv_home_logo).setOnLongClickListener(v -> {
@@ -175,14 +175,14 @@ public class HomeFragment extends Fragment {
             if (e != null) {
                 // Logcat 에서 'MazeHome' 으로 검색하면 실패한 까닭을 볼 수 있음
                 Log.w("MazeHome", "조합 목록 불러오기 실패", e);
-                showCombosMessage("조합을 불러오지 못했어요. 인터넷 연결을 확인해 주세요");
+                showCombosMessage(getString(R.string.j_home_error));
                 return;
             }
             combos = snapshot.getDocuments();
             if (snapshot.isEmpty() && snapshot.getMetadata().isFromCache()) {
                 // 서버 연결 전 기기 캐시가 비어 있는 상태: 연결되면 이 구독이 다시 불림
                 ((ViewGroup) root.findViewById(R.id.list_home_combos)).removeAllViews();
-                showCombosMessage("조합을 불러오는 중이에요");
+                showCombosMessage(getString(R.string.j_home_loading));
                 return;
             }
             renderCombos();
@@ -208,9 +208,9 @@ public class HomeFragment extends Fragment {
             shown++;
         }
         if (combos.isEmpty()) {
-            showCombosMessage("아직 등록된 조합이 없어요.\n첫 조합을 올려 보세요!");
+            showCombosMessage(getString(R.string.j_home_empty));
         } else if (shown == 0) {
-            showCombosMessage("필터에 맞는 조합이 없어요.\n필터를 줄여 보세요");
+            showCombosMessage(getString(R.string.j_filter_empty));
         } else {
             showCombosMessage(null);
         }
@@ -264,7 +264,7 @@ public class HomeFragment extends Fragment {
         chips.removeAllViews();   // 미리보기 예시 칩까지 지움
         for (String label : filter.labels()) {
             TextView chip = (TextView) getLayoutInflater().inflate(R.layout.item_search_tag_chip, chips, false);
-            chip.setText(label);
+            chip.setText(Labels.of(requireContext(), label));
             chip.setOnClickListener(v -> {
                 filter.remove(label);
                 renderCombos();

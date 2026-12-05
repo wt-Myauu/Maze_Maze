@@ -31,7 +31,7 @@
             android:background="@drawable/bg_circle_pink"
             android:gravity="center"
             android:includeFontPadding="false"
-            android:text="오"
+            android:text="@string/my_3"
             android:textColor="@color/primary"
             android:textSize="15sp"
             android:textStyle="bold" />
@@ -67,7 +67,7 @@
                 android:ellipsize="end"
                 android:includeFontPadding="false"
                 android:maxLines="1"
-                android:text="오사카먹방러"
+                android:text="@string/settings_4"
                 android:textColor="@color/text_main"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -106,7 +106,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="치즈가 매운맛을 잡아줘서 딱 좋아요"
+            android:text="@string/my_review_1"
             android:textColor="@color/text_main"
             android:textSize="14sp" />
     </LinearLayout>

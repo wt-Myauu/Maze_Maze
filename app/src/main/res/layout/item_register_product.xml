@@ -48,7 +48,7 @@
             android:ellipsize="end"
             android:includeFontPadding="false"
             android:maxLines="1"
-            android:text="제품 이름 1"
+            android:text="@string/register_product_1"
             android:textColor="@color/text_main"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -88,7 +88,7 @@
             android:gravity="center_vertical"
             android:includeFontPadding="false"
             android:maxLines="1"
-            android:text="편의점 · 난바역점 · 11.05 구매"
+            android:text="@string/register_product_2"
             android:textColor="@color/green"
             android:textSize="12sp" />
     </LinearLayout>

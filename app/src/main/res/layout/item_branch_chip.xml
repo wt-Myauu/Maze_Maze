@@ -12,5 +12,5 @@
     android:drawableTint="@color/text_sub"
     android:paddingStart="10dp"
     android:paddingEnd="12dp"
-    android:text="세븐일레븐 시부야점"
+    android:text="@string/branch_chip_1"
     android:textSize="13sp" />

@@ -40,7 +40,7 @@
             style="@style/MazeTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="지점 고르기" />
+            android:text="@string/branch_picker_1" />
     </LinearLayout>
 
     <!-- 검색칸: 치는 대로 목록이 줄어듦 -->
@@ -51,7 +51,7 @@
         android:drawableStart="@drawable/ic_search"
         android:drawablePadding="8dp"
         android:drawableTint="@color/text_sub"
-        android:hint="지점 이름 검색"
+        android:hint="@string/branch_picker_2"
         android:imeOptions="actionDone"
         android:inputType="text"
         android:maxLines="1" />
@@ -65,7 +65,7 @@
         android:drawablePadding="6dp"
         android:drawableTint="@color/primary"
         android:gravity="center_vertical"
-        android:text="'난바역' 새 지점으로 입력"
+        android:text="@string/branch_picker_3"
         android:textColor="@color/primary"
         android:textSize="14sp"
         android:textStyle="bold"
@@ -78,7 +78,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:text="편의점 지점 12곳" />
+        android:text="@string/branch_picker_4" />
 
     <!-- 지점 목록 (높이는 StorePicker 가 화면의 절반쯤으로 맞춤) -->
     <ScrollView

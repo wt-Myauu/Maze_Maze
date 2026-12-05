@@ -39,7 +39,7 @@
             style="@style/MazeTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="회원가입" />
+            android:text="@string/signup_1" />
     </LinearLayout>
 
     <!-- 입력칸이 많아 키보드가 올라오면 가려질 수 있으므로 스크롤뷰로 감쌈 -->
@@ -60,7 +60,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="가입하면 조합을 저장하고, 평가하고, 등록할 수 있어요."
+                android:text="@string/signup_2"
                 android:textColor="@color/text_sub"
                 android:textSize="14sp" />
 
@@ -68,13 +68,13 @@
             <TextView
                 style="@style/MazeLabel"
                 android:layout_marginTop="24dp"
-                android:text="닉네임" />
+                android:text="@string/settings_3" />
 
             <!-- maxLength="10": 최대 10글자까지만 입력 (설정 화면 닉네임 규칙 2~10자와 동일) -->
             <EditText
                 android:id="@+id/et_signup_nickname"
                 style="@style/MazeInput"
-                android:hint="2~10자"
+                android:hint="@string/signup_3"
                 android:inputType="text"
                 android:maxLength="10" />
 
@@ -83,12 +83,12 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="조합과 평가에 함께 표시돼요." />
+                android:text="@string/signup_4" />
 
             <!-- ② 이메일 -->
             <TextView
                 style="@style/MazeLabel"
-                android:text="이메일" />
+                android:text="@string/find_password_4" />
 
             <EditText
                 android:id="@+id/et_signup_email"
@@ -99,12 +99,12 @@
             <!-- ③ 비밀번호 -->
             <TextView
                 style="@style/MazeLabel"
-                android:text="비밀번호" />
+                android:text="@string/login_1" />
 
             <EditText
                 android:id="@+id/et_signup_password"
                 style="@style/MazeInput"
-                android:hint="비밀번호 입력"
+                android:hint="@string/login_2"
                 android:inputType="textPassword" />
 
             <TextView
@@ -112,17 +112,17 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="영문, 숫자를 포함해 8자 이상 입력해 주세요." />
+                android:text="@string/signup_5" />
 
             <!-- ④ 비밀번호 확인 (위와 똑같이 한 번 더 입력) -->
             <TextView
                 style="@style/MazeLabel"
-                android:text="비밀번호 확인" />
+                android:text="@string/signup_6" />
 
             <EditText
                 android:id="@+id/et_signup_password_check"
                 style="@style/MazeInput"
-                android:hint="한 번 더 입력"
+                android:hint="@string/signup_7"
                 android:inputType="textPassword" />
 
         </LinearLayout>
@@ -142,7 +142,7 @@
         <Button
             android:id="@+id/btn_signup"
             style="@style/MazeButtonPrimary"
-                        android:text="가입하기" />
+                        android:text="@string/signup_8" />
 
         <!-- 이미 계정이 있으신가요? 로그인 → 로그인 화면으로 -->
         <LinearLayout
@@ -156,7 +156,7 @@
                 style="@style/MazeCaption"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="이미 계정이 있으신가요?" />
+                android:text="@string/signup_9" />
 
             <TextView
                 android:id="@+id/btn_signup_go_login"

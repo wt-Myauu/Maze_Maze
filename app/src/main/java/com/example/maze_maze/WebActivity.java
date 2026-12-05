@@ -10,13 +10,17 @@ import androidx.appcompat.app.AppCompatActivity;
 /**
  * [이용약관 · 개인정보처리방침] activity_web.xml  (와이어프레임 ⑬, 수업 실습 6-2 WebView)
  *
- * - 어떤 문서인지 제목을 Intent 로 받아서(EXTRA_TITLE) 위쪽 제목에 표시
- * - 1차에서는 앱 안에 적은 임시 글을 보여 줌.
- *   실제 약관 페이지가 생기면 webView.loadUrl("https://...") 으로 바꾸면 됩니다. (인터넷 권한은 이미 있음)
+ * - 어떤 문서인지 Intent 로 받아서(EXTRA_DOC: DOC_TERMS / DOC_PRIVACY) 제목과 내용을 고름
+ * - 내용은 앱 안 assets 폴더의 HTML 파일을 WebView 로 보여 줌 → 인터넷이 없어도 열림
+ *     assets/terms_ko.html · terms_ja.html · privacy_ko.html · privacy_ja.html
+ * - 지금 앱 언어가 일본어면 _ja, 아니면 _ko 파일
+ * - 나중에 웹사이트에 올리면 webView.loadUrl("https://...") 으로 바꾸면 됩니다 (인터넷 권한은 이미 있음)
  */
 public class WebActivity extends AppCompatActivity {
 
-    public static final String EXTRA_TITLE = "title";
+    public static final String EXTRA_DOC = "doc";
+    public static final String DOC_TERMS = "terms";
+    public static final String DOC_PRIVACY = "privacy";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -27,17 +31,15 @@ public class WebActivity extends AppCompatActivity {
 
         findViewById(R.id.btn_web_back).setOnClickListener(v -> finish());
 
-        String title = getIntent().getStringExtra(EXTRA_TITLE);
-        if (title == null) {
-            title = "이용약관";
+        String doc = getIntent().getStringExtra(EXTRA_DOC);
+        if (!DOC_PRIVACY.equals(doc)) {
+            doc = DOC_TERMS;
         }
-        ((TextView) findViewById(R.id.tv_web_title)).setText(title);
+        ((TextView) findViewById(R.id.tv_web_title)).setText(
+                getString(DOC_PRIVACY.equals(doc) ? R.string.settings_13 : R.string.settings_12));
 
+        String lang = "ja".equals(getResources().getConfiguration().getLocales().get(0).getLanguage()) ? "ja" : "ko";
         WebView webView = findViewById(R.id.webview_terms);
-        String html = "<html><body style='font-family:sans-serif;padding:16px;color:#2E2A2B'>"
-                + "<h3>" + title + "</h3>"
-                + "<p>마제마제 " + title + " 내용이 들어갈 자리입니다.</p>"
-                + "</body></html>";
-        webView.loadDataWithBaseURL(null, html, "text/html", "utf-8", null);
+        webView.loadUrl("file:///android_asset/" + doc + "_" + lang + ".html");
     }
 }

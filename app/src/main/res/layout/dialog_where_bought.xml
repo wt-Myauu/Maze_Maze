@@ -47,7 +47,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="어디서 샀나요?" />
+            android:text="@string/add_product_14" />
 
         <ImageButton
             android:id="@+id/btn_where_close"
@@ -62,7 +62,7 @@
         style="@style/MazeCaption"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="새 제품 · 매운 컵라면" />
+        android:text="@string/where_bought_1" />
 
     <!-- ① 현재 위치로 매장 찾기 (beta) -->
     <LinearLayout
@@ -82,7 +82,7 @@
             android:drawableStart="@drawable/ic_place"
             android:drawablePadding="4dp"
             android:gravity="center_vertical"
-            android:text="현재 위치로 매장 찾기"
+            android:text="@string/where_bought_2"
             android:textColor="@color/green"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -96,13 +96,13 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
         android:layout_marginTop="4dp"
-        android:text="가까운 매장의 종류와 지점명을 자동으로 채워요"
+        android:text="@string/where_bought_3"
         android:textSize="12sp" />
 
     <!-- ② 매장 종류 (하나만 선택) -->
     <TextView
         style="@style/MazeLabel"
-        android:text="매장 종류" />
+        android:text="@string/found_store_2" />
 
     <HorizontalScrollView
         android:layout_width="match_parent"
@@ -118,28 +118,33 @@
             <RadioButton
                 android:id="@+id/rb_where_cvs"
                 style="@style/MazeRadioChip"
-                android:text="@string/store_cvs" />
+                android:text="@string/store_cvs"
+                android:tag="편의점" />
 
             <RadioButton
                 android:id="@+id/rb_where_donki"
                 style="@style/MazeRadioChip"
                 android:checked="true"
-                android:text="@string/store_donki" />
+                android:text="@string/store_donki"
+                android:tag="돈키호테" />
 
             <RadioButton
                 android:id="@+id/rb_where_super"
                 style="@style/MazeRadioChip"
-                android:text="@string/store_super" />
+                android:text="@string/store_super"
+                android:tag="슈퍼마켓" />
 
             <RadioButton
                 android:id="@+id/rb_where_department"
                 style="@style/MazeRadioChip"
-                android:text="@string/store_department" />
+                android:text="@string/store_department"
+                android:tag="백화점" />
 
             <RadioButton
                 android:id="@+id/rb_where_etc"
                 style="@style/MazeRadioChip"
-                android:text="@string/store_etc" />
+                android:text="@string/store_etc"
+                android:tag="기타" />
         </RadioGroup>
     </HorizontalScrollView>
 
@@ -154,7 +159,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="지점명"
+            android:text="@string/found_store_3"
             android:textColor="@color/text_main"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -164,7 +169,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
-            android:text="(선택)" />
+            android:text="@string/rating_4" />
     </LinearLayout>
 
     <!--
@@ -190,13 +195,13 @@
     <EditText
         android:id="@+id/et_where_branch"
         style="@style/MazeInput"
-        android:hint="위에 없으면 직접 입력 (예: 난바역점)"
+        android:hint="@string/found_store_4"
         android:inputType="text" />
 
     <!-- ④ 구매한 날 (둘 중 하나: 오늘 / 날짜 선택) -->
     <TextView
         style="@style/MazeLabel"
-        android:text="구매한 날" />
+        android:text="@string/where_bought_4" />
 
     <RadioGroup
         android:id="@+id/rg_where_date"
@@ -209,7 +214,7 @@
             android:id="@+id/rb_where_today"
             style="@style/MazeRadioChip"
             android:checked="true"
-            android:text="오늘 (11.07)" />
+            android:text="@string/where_bought_5" />
 
         <!-- 날짜 선택 → 달력(DatePicker)을 띄워 고름 -->
         <RadioButton
@@ -217,7 +222,7 @@
             style="@style/MazeRadioChip"
             android:drawableStart="@drawable/ic_event"
             android:drawablePadding="4dp"
-            android:text="날짜 선택" />
+            android:text="@string/where_bought_6" />
     </RadioGroup>
 
     <TextView
@@ -225,7 +230,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:text="고른 매장은 이 제품의 판매처와 '최근 10일 발견 매장'에 함께 기록돼요"
+        android:text="@string/where_bought_7"
         android:textSize="12sp" />
 
     <!-- 선택 완료 → 창을 닫고 제품 추가 화면의 '매장 선택' 칸에 결과 표시 -->
@@ -233,7 +238,7 @@
         android:id="@+id/btn_where_done"
         style="@style/MazeButtonPrimary"
         android:layout_marginTop="16dp"
-        android:text="선택 완료" />
+        android:text="@string/where_bought_8" />
 
 
     <!-- 지점 고르기 화면 (지점명 칸을 누르면 이 시트 안에서 이 화면으로 바뀜, 처음엔 숨김) -->

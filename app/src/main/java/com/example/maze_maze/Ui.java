@@ -184,7 +184,7 @@ public final class Ui {
             TextView tag = (TextView) tagBox.getChildAt(i);
             tag.setVisibility(i < tags.length ? View.VISIBLE : View.GONE);
             if (i < tags.length) {
-                tag.setText(tags[i]);
+                tag.setText(Labels.of(tag.getContext(), tags[i]));   // 저장 값(한국어) → 지금 언어 글자
             }
         }
     }
@@ -201,7 +201,7 @@ public final class Ui {
         LayoutInflater inflater = LayoutInflater.from(root.getContext());
         for (String tag : tags) {
             TextView chip = (TextView) inflater.inflate(R.layout.item_search_tag_chip, box, false);
-            chip.setText("#" + tag);
+            chip.setText("#" + Labels.of(root.getContext(), tag));
             chip.setOnClickListener(v -> onRemove.accept(tag));
             box.addView(chip);
         }
@@ -351,7 +351,7 @@ public final class Ui {
         if (AppState.isLoggedIn()) {
             action.run();
         } else {
-            showLoginRequired(activity, "저장 · 평가 · 신고는 로그인 후 이용할 수 있어요", null);
+            showLoginRequired(activity, activity.getString(R.string.j_login_required_rate), null);
         }
     }
 
@@ -460,7 +460,7 @@ public final class Ui {
                                   java.util.function.Consumer<ComboFilter> onApply) {
         BottomSheetDialog dialog = bottomSheet(context, R.layout.dialog_filter);
         TextView apply = dialog.findViewById(R.id.btn_filter_apply);
-        Runnable recount = () -> apply.setText("조합 " + counter.count(readFilter(dialog)) + "개 보기");
+        Runnable recount = () -> apply.setText(context.getString(R.string.j_filter_apply, counter.count(readFilter(dialog))));
 
         setChecked(dialog, TASTE_IDS, current.tastes);
         setChecked(dialog, SITUATION_IDS, current.situations);
@@ -490,7 +490,7 @@ public final class Ui {
     private static void setChecked(BottomSheetDialog dialog, int[] ids, java.util.Set<String> on) {
         for (int id : ids) {
             CheckBox chip = dialog.findViewById(id);
-            chip.setChecked(on.contains(chip.getText().toString()));
+            chip.setChecked(on.contains(Labels.keyOf(chip)));   // 비교는 저장 값(한국어)으로
         }
     }
 
@@ -507,7 +507,7 @@ public final class Ui {
         for (int id : ids) {
             CheckBox chip = dialog.findViewById(id);
             if (chip.isChecked()) {
-                into.add(chip.getText().toString());
+                into.add(Labels.keyOf(chip));
             }
         }
     }
@@ -515,7 +515,8 @@ public final class Ui {
     /** [필터] 버튼 모양: 조건이 있으면 '필터 N' + 분홍 테두리, 없으면 원래대로 */
     public static void showFilterButton(TextView button, ComboFilter filter) {
         int n = filter.count();
-        button.setText(n > 0 ? "필터 " + n : "필터");
+        Context c = button.getContext();
+        button.setText(n > 0 ? c.getString(R.string.j_filter_n, n) : c.getString(R.string.j_filter));
         button.setBackgroundResource(n > 0 ? R.drawable.bg_pill_outline_primary : R.drawable.bg_pill_outline);
         button.setTextColor(button.getContext().getColor(n > 0 ? R.color.primary : R.color.text_main));
     }

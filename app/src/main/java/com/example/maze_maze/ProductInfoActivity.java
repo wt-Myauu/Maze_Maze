@@ -121,19 +121,20 @@ public class ProductInfoActivity extends AppCompatActivity {
         // 품절 · 단종 신고 경고
         TextView warning = findViewById(R.id.tv_info_warning);
         warning.setVisibility(reportCount >= WARNING_COUNT ? View.VISIBLE : View.GONE);
-        warning.setText("! 품절 많음 · 신고 " + reportCount + "건");
+        warning.setText(getString(R.string.j_soldout_badge, (int) reportCount));
     }
 
     /** "처음 등록된 구매처 · 세븐일레븐 시부야점 (편의점)" 한 줄. 둘 다 없으면 숨김 */
     private void showStore(String type, String name) {
         TextView store = findViewById(R.id.tv_info_store);
+        type = Labels.of(this, type);   // 매장 종류는 지금 언어 글자로
         String where;
         if (!name.isEmpty() && !type.isEmpty()) {
             where = name + " (" + type + ")";
         } else {
             where = name.isEmpty() ? type : name;
         }
-        store.setText("처음 등록된 구매처 · " + where);
+        store.setText(getString(R.string.j_first_store, where));
         store.setVisibility(where.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
@@ -144,8 +145,8 @@ public class ProductInfoActivity extends AppCompatActivity {
         if (docs == null) {
             View row = getLayoutInflater().inflate(R.layout.item_found_store, list, false);
             ((TextView) row.findViewById(R.id.tv_found_store)).setText(productId == null
-                    ? "이 제품은 발견 매장을 모을 수 없어요"
-                    : "아직 제보가 없어요. 매장에서 보면 알려 주세요");
+                    ? getString(R.string.j_no_found_store_product)
+                    : getString(R.string.j_no_found_store));
             ((TextView) row.findViewById(R.id.tv_found_date)).setText("");
             list.addView(row);
             return;
@@ -169,7 +170,7 @@ public class ProductInfoActivity extends AppCompatActivity {
             ((TextView) row.findViewById(R.id.tv_found_store)).setText(storeText(doc));
             int count = counts.get(entry.getKey());
             TextView countView = row.findViewById(R.id.tv_found_count);
-            countView.setText("제보 " + count + "건");
+            countView.setText(getString(R.string.j_found_count, count));
             countView.setVisibility(count > 1 ? View.VISIBLE : View.GONE);
             Timestamp createdAt = doc.getTimestamp("createdAt");
             ((TextView) row.findViewById(R.id.tv_found_date)).setText(createdAt == null ? "" : DATE.format(createdAt.toDate()));
@@ -181,7 +182,7 @@ public class ProductInfoActivity extends AppCompatActivity {
     private static String storeText(DocumentSnapshot doc) {
         String type = doc.getString("storeType");
         String branch = doc.getString("branch");
-        String store = type == null ? "" : type;
+        String store = type == null ? "" : Labels.of(type);   // 매장 종류는 지금 언어 글자로
         if (branch != null && !branch.isEmpty()) {
             store = store.isEmpty() ? branch : store + " · " + branch;
         }
@@ -220,7 +221,7 @@ public class ProductInfoActivity extends AppCompatActivity {
             }
             EditText branch = dialog.findViewById(R.id.et_found_branch);
             v.setEnabled(false);
-            Db.reportFound(productId, checked.getText().toString(), branch.getText().toString().trim())
+            Db.reportFound(productId, Labels.keyOf(checked), branch.getText().toString().trim())
                     .addOnSuccessListener(unused -> {
                         dialog.dismiss();
                         Ui.toast(this, "제보해 주셔서 고마워요");
@@ -262,7 +263,7 @@ public class ProductInfoActivity extends AppCompatActivity {
         }
         View view = Ui.inflate(this, R.layout.dialog_report_missing);
         AlertDialog dialog = Ui.centerDialog(this, view);
-        ((TextView) view.findViewById(R.id.tv_report_product)).setText(productName + "의 상태를 알려주세요");
+        ((TextView) view.findViewById(R.id.tv_report_product)).setText(getString(R.string.j_report_product, productName));
 
         EditText memo = view.findViewById(R.id.et_report_memo);
         TextView counter = view.findViewById(R.id.tv_report_count);

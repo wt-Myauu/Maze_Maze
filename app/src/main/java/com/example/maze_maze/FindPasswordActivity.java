@@ -45,7 +45,7 @@ public class FindPasswordActivity extends AppCompatActivity {
         sendButton.setOnClickListener(v -> {
             String target = etEmail.getText().toString().trim();
             if (!Patterns.EMAIL_ADDRESS.matcher(target).matches()) {
-                etEmail.setError("이메일 형식을 확인해 주세요");
+                etEmail.setError(getString(R.string.j_err_email));
                 return;
             }
             sendButton.setEnabled(false);

@@ -62,7 +62,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
-            android:text="아직 저장한 조합이 없어요"
+            android:text="@string/my_saved_1"
             android:textColor="@color/text_main"
             android:textSize="16sp"
             android:textStyle="bold" />
@@ -73,7 +73,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:gravity="center"
-            android:text="마음에 드는 조합의 책갈피를 눌러\n여행 중에 바로 꺼내 보세요" />
+            android:text="@string/my_saved_2" />
 
         <!-- 조합 둘러보기 → 홈 탭 -->
         <Button
@@ -84,7 +84,7 @@
             android:layout_marginTop="18dp"
             android:paddingStart="24dp"
             android:paddingEnd="24dp"
-            android:text="조합 둘러보기"
+            android:text="@string/home_5"
             android:textSize="14sp" />
     </LinearLayout>
 

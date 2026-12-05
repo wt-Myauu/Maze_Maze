@@ -270,8 +270,8 @@ public class MyFragment extends Fragment {
                 return true;
             }
             if (item.getItemId() == R.id.menu_logout) {
-                Ui.showConfirm(requireContext(), "로그아웃할까요?",
-                        "다시 로그인하면 저장한 조합과 내 평가를 그대로 볼 수 있어요.", "로그아웃", () -> {
+                Ui.showConfirm(requireContext(), getString(R.string.j_logout_title),
+                        getString(R.string.j_logout_message), getString(R.string.j_logout), () -> {
                             AppState.logout(requireContext());
                             Ui.toast(requireContext(), "로그아웃했어요");
                             ((MainActivity) requireActivity()).selectTab(R.id.tab_home);

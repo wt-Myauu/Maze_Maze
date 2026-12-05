@@ -79,12 +79,12 @@ public class LoginActivity extends AppCompatActivity {
         String password = etPassword.getText().toString();
 
         if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            etEmail.setError("이메일 형식을 확인해 주세요");
+            etEmail.setError(getString(R.string.j_err_email));
             etEmail.requestFocus();
             return;
         }
         if (password.isEmpty()) {
-            etPassword.setError("비밀번호를 입력해 주세요");
+            etPassword.setError(getString(R.string.j_err_password));
             etPassword.requestFocus();
             return;
         }
@@ -106,6 +106,6 @@ public class LoginActivity extends AppCompatActivity {
     /** 로그인하는 동안 버튼을 막아 두 번 눌리지 않게 함 (수업 4장 enabled 속성) */
     private void setLoading(boolean loading) {
         btnLogin.setEnabled(!loading);
-        btnLogin.setText(loading ? "로그인 중…" : getString(R.string.btn_login));
+        btnLogin.setText(loading ? getString(R.string.j_logging_in) : getString(R.string.btn_login));
     }
 }

@@ -28,7 +28,7 @@
         style="@style/MazeTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="매장에 없었나요?" />
+        android:text="@string/report_missing_1" />
 
     <!-- 부제목 (제품 이름 자리는 백엔드가 실제 이름으로 바꿈) -->
     <TextView
@@ -37,7 +37,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:text="제품 이름 2의 상태를 알려주세요" />
+        android:text="@string/report_missing_2" />
 
     <!--
         상태 고르기 (둘 중 하나만 선택: 라디오버튼)
@@ -54,12 +54,12 @@
             android:id="@+id/rb_soldout"
             style="@style/MazeOptionCard"
             android:checked="true"
-            android:text="품절 같아요 (일시적으로 없음)" />
+            android:text="@string/report_missing_3" />
 
         <RadioButton
             android:id="@+id/rb_discontinued"
             style="@style/MazeOptionCard"
-            android:text="단종된 것 같아요" />
+            android:text="@string/report_missing_4" />
     </RadioGroup>
 
     <!-- 덧붙일 설명 (선택) -->
@@ -73,7 +73,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="덧붙일 설명"
+            android:text="@string/report_missing_5"
             android:textColor="@color/text_main"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -83,7 +83,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
-            android:text="(선택)" />
+            android:text="@string/rating_4" />
     </LinearLayout>
 
     <!--
@@ -97,7 +97,7 @@
         style="@style/MazeInput"
         android:layout_height="80dp"
         android:gravity="top"
-        android:hint="예: 난바역점 진열대에 자리만 비어 있었어요"
+        android:hint="@string/report_missing_6"
         android:inputType="textMultiLine"
         android:maxLength="100"
         android:paddingTop="10dp"
@@ -120,7 +120,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:lineSpacingExtra="2dp"
-        android:text="같은 제품에 신고가 여러 번 쌓이면 '품절 많음' 또는 '단종 의심'이 표시돼요. 계정당 한 번만 신고할 수 있어요." />
+        android:text="@string/report_missing_7" />
 
     <!-- 아래 버튼: 취소 / 신고하기 -->
     <LinearLayout
@@ -144,7 +144,7 @@
             android:layout_width="0dp"
             android:layout_height="46dp"
             android:layout_weight="1"
-            android:text="신고하기" />
+            android:text="@string/report_missing_8" />
     </LinearLayout>
 
 </LinearLayout>

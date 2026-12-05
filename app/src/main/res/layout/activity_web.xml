@@ -37,7 +37,7 @@
             style="@style/MazeTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="이용약관" />
+            android:text="@string/settings_12" />
     </LinearLayout>
 
     <!-- 웹 페이지가 보이는 칸 (남은 공간 전부) -->

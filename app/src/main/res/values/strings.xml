@@ -3,7 +3,9 @@
     [strings.xml] 앱에 쓰이는 "글자(문구) 모음"
     - 2장 강의자료 실습 2-4처럼, 여러 화면에서 반복해서 쓰는 문구를 여기에 이름 붙여 둡니다.
     - 화면 파일에서는 @string/이름 으로 꺼내 씁니다.
-    - 한 화면에서만 한 번 쓰는 문구는 읽기 쉽도록 각 화면 파일에 바로 적었습니다.
+    - 화면에 보이는 글자는 모두 여기에 모아 두었습니다. 일본어는 values-ja/strings.xml 에 같은 이름으로 있어서,
+      설정 > 언어를 日本語 로 바꾸면 안드로이드가 알아서 그쪽 글자를 꺼내 씁니다.
+    - 이름 규칙: 화면 파일 이름_번호 (예: home_3 → fragment_home.xml 의 3번째 글자)
 -->
 <resources>
     <!-- 앱 이름 -->
@@ -57,4 +59,374 @@
     <string name="no_rating">아직 평가 없음</string>
     <string name="badge_soldout">! 품절 많음</string>
     <string name="beta">beta</string>
+
+    <!-- ===================== 화면 파일에 적혀 있던 글자 (일본어: values-ja/strings.xml) ===================== -->
+
+    <!-- activity_add_product.xml -->
+    <string name="add_product_1">제품 추가</string>
+    <string name="add_product_2">다른 사용자가 올린 제품에서 찾기</string>
+    <string name="add_product_3">검색해서 고르거나, 없으면 아래에 새로 입력해요</string>
+    <string name="add_product_4">새 제품 직접 입력</string>
+    <string name="add_product_5">상품명이 보이게 앞면을 찍어 주세요\n매장에서 찾기 쉬워져요</string>
+    <string name="add_product_6">한국어 이름</string>
+    <string name="add_product_7">예: 매운 컵라면</string>
+    <string name="add_product_8">일본어 상품명</string>
+    <string name="add_product_9">포장에 적힌 이름 그대로</string>
+    <string name="add_product_10">다른 사용자가 올린 제품</string>
+    <string name="add_product_11">3개</string>
+    <string name="add_product_12">찾는 제품이 없나요?</string>
+    <string name="add_product_13">새 제품으로 직접 입력</string>
+    <string name="add_product_14">어디서 샀나요?</string>
+    <string name="add_product_15">매장 선택</string>
+    <string name="add_product_16">고른 매장은 이 제품의 발견 매장에도 기록돼요</string>
+
+    <!-- activity_combo_detail.xml -->
+    <string name="combo_detail_1">조합 이름</string>
+    <string name="combo_detail_2">작성자 닉네임 · 11.06</string>
+    <string name="combo_detail_3">필요한 제품</string>
+    <string name="combo_detail_4">조리 순서</string>
+    <string name="combo_detail_5">3단계</string>
+    <string name="combo_detail_6">평가</string>
+    <string name="combo_detail_7">4.5 · 2개</string>
+    <string name="combo_detail_8">평가 모두 보기</string>
+    <string name="combo_detail_9">☆  평가하기</string>
+
+    <!-- activity_combo_register.xml -->
+    <string name="combo_register_1">조합 등록</string>
+    <string name="combo_register_2">완성된 조합 대표 사진을\n1장 이상 올려 주세요</string>
+    <string name="combo_register_3">예: 매콤 치즈 컵라면</string>
+    <string name="combo_register_4">2개</string>
+    <string name="combo_register_5">+  제품 추가</string>
+    <string name="combo_register_6">+  순서 추가</string>
+    <string name="combo_register_7">태그</string>
+    <string name="combo_register_8">최대 3개 · 2개 선택</string>
+    <string name="combo_register_9">맛</string>
+    <string name="combo_register_10">상황</string>
+
+    <!-- activity_find_password.xml -->
+    <string name="find_password_1">비밀번호 찾기</string>
+    <string name="find_password_2">가입한 이메일을 입력해 주세요</string>
+    <string name="find_password_3">비밀번호를 다시 설정할 수 있는 링크를 메일로 보내드려요.</string>
+    <string name="find_password_4">이메일</string>
+    <string name="find_password_5">재설정 메일 보내기</string>
+    <string name="find_password_6">메일을 보냈어요</string>
+    <string name="find_password_7">가입된 이메일이라면 비밀번호 재설정 링크가 도착해요.\n메일함을 확인해 주세요.</string>
+    <string name="find_password_8">로그인으로 돌아가기</string>
+    <string name="find_password_9">메일이 안 왔나요?</string>
+    <string name="find_password_10">다시 보내기</string>
+
+    <!-- activity_login.xml -->
+    <string name="login_1">비밀번호</string>
+    <string name="login_2">비밀번호 입력</string>
+    <string name="login_3">비밀번호를 잊으셨나요?</string>
+    <string name="login_4">아직 회원이 아니신가요?</string>
+    <string name="login_5">로그인 없이 둘러보기</string>
+    <string name="login_6">저장 · 평가 · 조합 등록은 로그인 후 이용할 수 있어요</string>
+
+    <!-- activity_product_info.xml -->
+    <string name="product_info_1">제품 정보</string>
+    <string name="product_info_2">제품 이름 2</string>
+    <string name="product_info_3">처음 등록된 구매처 · 세븐일레븐 시부야점 (편의점)</string>
+    <string name="product_info_4">! 품절 많음 · 신고 3건</string>
+    <string name="product_info_5">최근 10일 발견 매장</string>
+    <string name="product_info_6">사용자 제보</string>
+    <string name="product_info_7">여기서 봤어요</string>
+    <string name="product_info_8">매장에 없어요</string>
+
+    <!-- activity_settings.xml -->
+    <string name="settings_1">설정</string>
+    <string name="settings_2">계정</string>
+    <string name="settings_3">닉네임</string>
+    <string name="settings_4">오사카먹방러</string>
+    <string name="settings_5">비밀번호 변경</string>
+    <string name="settings_6">앱 설정</string>
+    <string name="settings_7">언어</string>
+    <string name="settings_8">한국어</string>
+    <string name="settings_9">알림 받을 항목</string>
+    <string name="settings_10">다크 모드</string>
+    <string name="settings_11">정보</string>
+    <string name="settings_12">이용약관</string>
+    <string name="settings_13">개인정보처리방침</string>
+    <string name="settings_14">앱 버전</string>
+    <string name="settings_15">회원 탈퇴</string>
+
+    <!-- activity_signup.xml -->
+    <string name="signup_1">회원가입</string>
+    <string name="signup_2">가입하면 조합을 저장하고, 평가하고, 등록할 수 있어요.</string>
+    <string name="signup_3">2~10자</string>
+    <string name="signup_4">조합과 평가에 함께 표시돼요.</string>
+    <string name="signup_5">영문, 숫자를 포함해 8자 이상 입력해 주세요.</string>
+    <string name="signup_6">비밀번호 확인</string>
+    <string name="signup_7">한 번 더 입력</string>
+    <string name="signup_8">가입하기</string>
+    <string name="signup_9">이미 계정이 있으신가요?</string>
+
+    <!-- dialog_confirm.xml -->
+    <string name="confirm_1">이 조합을 삭제할까요?</string>
+    <string name="confirm_2">이 조합에 달린 평가와 저장도 함께 사라지고, 되돌릴 수 없어요.</string>
+    <string name="confirm_3">삭제</string>
+
+    <!-- dialog_filter.xml -->
+    <string name="filter_1">필터</string>
+    <string name="filter_2">여러 개 선택할 수 있어요</string>
+    <string name="filter_3">구매처</string>
+    <string name="filter_4">조합 재료를 살 수 있는 곳</string>
+    <string name="filter_5">초기화</string>
+    <string name="filter_6">조합 N개 보기</string>
+
+    <!-- dialog_found_store.xml -->
+    <string name="found_store_1">어디서 보셨나요?</string>
+    <string name="found_store_2">매장 종류</string>
+    <string name="found_store_3">지점명</string>
+    <string name="found_store_4">위에 없으면 직접 입력 (예: 난바역점)</string>
+    <string name="found_store_5">제보하면 이 제품의 품절 · 단종 표시가 해제돼요</string>
+    <string name="found_store_6">제보하기</string>
+
+    <!-- dialog_language.xml -->
+    <string name="language_1">앱 화면에 표시되는 언어를 골라 주세요.</string>
+    <string name="language_2">게시글 실시간 번역</string>
+    <string name="language_3">다른 언어로 쓴 조합 · 평가를 골라 둔 언어로 번역해 보여 줘요</string>
+
+    <!-- dialog_login_required.xml -->
+    <string name="login_required_1">로그인이 필요해요</string>
+    <string name="login_required_2">조합을 등록하려면 로그인해 주세요</string>
+    <string name="login_required_3">나중에</string>
+
+    <!-- dialog_nickname.xml -->
+    <string name="nickname_1">닉네임 변경</string>
+    <string name="nickname_2">새 닉네임</string>
+    <string name="nickname_3">새 닉네임 입력</string>
+    <string name="nickname_4">2~10자 · 조합과 평가에 함께 표시돼요</string>
+    <string name="nickname_5">변경</string>
+
+    <!-- dialog_notification.xml -->
+    <string name="notification_1">여러 개 고를 수 있어요.</string>
+    <string name="notification_2">내 조합에 평가가 달렸을 때</string>
+    <string name="notification_3">내 조합이 저장됐을 때</string>
+    <string name="notification_4">신고한 제품이 처리됐을 때</string>
+
+    <!-- dialog_photo_add.xml -->
+    <string name="photo_add_1">사진 추가</string>
+    <string name="photo_add_2">대표 사진 최대 5장 · 순서마다 1장</string>
+    <string name="photo_add_3">카메라로 촬영</string>
+    <string name="photo_add_4">갤러리에서 선택</string>
+
+    <!-- dialog_rating.xml -->
+    <string name="rating_1">먹어보니 어땠나요?</string>
+    <string name="rating_2">좋아요 (4점)</string>
+    <string name="rating_3">한 줄 평</string>
+    <string name="rating_4">(선택)</string>
+    <string name="rating_5">예: 치즈가 매운맛을 잡아줘서 좋아요</string>
+    <string name="rating_6">닉네임과 함께 조리 순서 아래에 보여요</string>
+    <string name="rating_7">계정당 한 번 · 내가 올린 조합에는 평가할 수 없어요</string>
+    <string name="rating_8">평가 등록하기</string>
+
+    <!-- dialog_report_missing.xml -->
+    <string name="report_missing_1">매장에 없었나요?</string>
+    <string name="report_missing_2">제품 이름 2의 상태를 알려주세요</string>
+    <string name="report_missing_3">품절 같아요 (일시적으로 없음)</string>
+    <string name="report_missing_4">단종된 것 같아요</string>
+    <string name="report_missing_5">덧붙일 설명</string>
+    <string name="report_missing_6">예: 난바역점 진열대에 자리만 비어 있었어요</string>
+    <string name="report_missing_7">같은 제품에 신고가 여러 번 쌓이면 \'품절 많음\' 또는 \'단종 의심\'이 표시돼요. 계정당 한 번만 신고할 수 있어요.</string>
+    <string name="report_missing_8">신고하기</string>
+
+    <!-- dialog_where_bought.xml -->
+    <string name="where_bought_1">새 제품 · 매운 컵라면</string>
+    <string name="where_bought_2">현재 위치로 매장 찾기</string>
+    <string name="where_bought_3">가까운 매장의 종류와 지점명을 자동으로 채워요</string>
+    <string name="where_bought_4">구매한 날</string>
+    <string name="where_bought_5">오늘 (11.07)</string>
+    <string name="where_bought_6">날짜 선택</string>
+    <string name="where_bought_7">고른 매장은 이 제품의 판매처와 \'최근 10일 발견 매장\'에 함께 기록돼요</string>
+    <string name="where_bought_8">선택 완료</string>
+
+    <!-- fragment_home.xml -->
+    <string name="home_1">저장한 조합</string>
+    <string name="home_2">로그인하면 마음에 든 조합을\n모아 볼 수 있어요</string>
+    <string name="home_3">전체보기</string>
+    <string name="home_4">마음에 드는 조합의 책갈피를 누르면 여기에 모여요</string>
+    <string name="home_5">조합 둘러보기</string>
+    <string name="home_6">인기순</string>
+    <string name="home_7">전체 해제</string>
+    <string name="home_8">조합을 불러오는 중이에요</string>
+
+    <!-- fragment_my.xml -->
+    <string name="my_1">로그인하고 나만의 조합을 모아 보세요</string>
+    <string name="my_2">올린 조합, 저장한 조합, 내 평가를\n한곳에서 볼 수 있어요.</string>
+    <string name="my_3">오</string>
+    <string name="my_4">올린 조합</string>
+    <string name="my_5">저장</string>
+    <string name="my_6">남긴 평가</string>
+    <string name="my_7">내 평가</string>
+
+    <!-- fragment_my_reviews.xml -->
+    <string name="my_reviews_1">아직 남긴 평가가 없어요</string>
+    <string name="my_reviews_2">먹어 본 조합의 상세 화면에서\n\'평가하기\'를 눌러 보세요</string>
+
+    <!-- fragment_my_saved.xml -->
+    <string name="my_saved_1">아직 저장한 조합이 없어요</string>
+    <string name="my_saved_2">마음에 드는 조합의 책갈피를 눌러\n여행 중에 바로 꺼내 보세요</string>
+
+    <!-- fragment_my_uploaded.xml -->
+    <string name="my_uploaded_1">카드를 길게 눌러도 수정 · 삭제할 수 있어요</string>
+    <string name="my_uploaded_2">아직 올린 조합이 없어요</string>
+    <string name="my_uploaded_3">직접 섞어 본 조합을\n다음 여행객과 나눠 보세요</string>
+    <string name="my_uploaded_4">첫 조합 올리기</string>
+
+    <!-- fragment_search.xml -->
+    <string name="search_1">최근 검색어</string>
+    <string name="search_2">전체 삭제</string>
+    <string name="search_3">최근 검색어가 없어요</string>
+    <string name="search_4">맛 · 상황으로 찾기</string>
+
+    <!-- fragment_search_result.xml -->
+    <string name="search_result_1">찾는 중이에요</string>
+    <string name="search_result_2">\'검색어\'에 맞는 조합이 없어요</string>
+    <string name="search_result_3">· 띄어쓰기나 철자를 확인해 보세요\n· 태그를 줄이거나 다른 이름으로 검색해 보세요</string>
+    <string name="search_result_4">찾는 조합이 없다면 직접 만들어 보세요</string>
+    <string name="search_result_5">+  조합 등록하기</string>
+
+    <!-- item_branch_chip.xml -->
+    <string name="branch_chip_1">세븐일레븐 시부야점</string>
+
+    <!-- item_branch_row.xml -->
+    <string name="branch_row_1">세븐일레븐 난바</string>
+    <string name="branch_row_2">제보 3 · 12.05</string>
+
+    <!-- item_combo_card.xml -->
+    <string name="combo_card_1">재료 3개 · 편의점에서 모두 구매</string>
+
+    <!-- item_cook_step.xml -->
+    <string name="cook_step_1">컵라면에 뜨거운 물을 표시선까지 붓고 3분 기다려요</string>
+
+    <!-- item_found_store.xml -->
+    <string name="found_store_7">돈키호테 · 지점명</string>
+    <string name="found_store_8">제보 3건</string>
+
+    <!-- item_my_review.xml -->
+    <string name="my_review_1">치즈가 매운맛을 잡아줘서 딱 좋아요</string>
+
+    <!-- item_product_row.xml -->
+    <string name="product_row_1">제품 이름</string>
+    <string name="product_row_2">세븐일레븐 난바역점</string>
+
+    <!-- item_product_select.xml -->
+    <string name="product_select_1">매운 컵라면</string>
+    <string name="product_select_2">편의점 · 조합 5개에 쓰였어요</string>
+
+    <!-- item_recent_keyword.xml -->
+    <string name="recent_keyword_1">컵라면</string>
+
+    <!-- item_register_product.xml -->
+    <string name="register_product_1">제품 이름 1</string>
+    <string name="register_product_2">편의점 · 난바역점 · 11.05 구매</string>
+
+    <!-- item_register_step.xml -->
+    <string name="register_step_1">다음 순서를 적어 주세요</string>
+    <string name="register_step_2">사진 (선택)</string>
+
+    <!-- part_branch_picker.xml -->
+    <string name="branch_picker_1">지점 고르기</string>
+    <string name="branch_picker_2">지점 이름 검색</string>
+    <string name="branch_picker_3">\'난바역\' 새 지점으로 입력</string>
+    <string name="branch_picker_4">편의점 지점 12곳</string>
+
+    <!-- toast_custom.xml -->
+    <string name="toast_custom_1">조합을 삭제했어요</string>
+
+    <!-- menu_my_card_context.xml -->
+    <string name="my_card_context_1">수정하기</string>
+    <string name="my_card_context_2">삭제하기</string>
+
+    <!-- menu_my_option.xml -->
+    <string name="my_option_1">로그아웃</string>
+
+    <!-- menu_sort.xml -->
+    <string name="sort_1">최신순</string>
+
+    <!-- ===================== 코드에서 화면에 넣는 글자 (getString) ===================== -->
+    <string name="j_count_items">%d개</string>
+    <string name="j_store_hint_known">이 제품이 팔렸던 곳이에요. 산 곳을 누르거나, 없으면 위 칸을 눌러 골라 주세요</string>
+    <string name="j_store_hint_date">고른 매장은 이 제품의 발견 매장에도 기록돼요. 날짜를 바꾸려면 눌러 주세요</string>
+    <string name="j_err_product_name">제품 이름을 입력해 주세요</string>
+    <string name="j_registering">등록하는 중…</string>
+    <string name="j_buy_head">재료 %d개</string>
+    <string name="j_buy_stores_only_etc">매장 %d곳</string>
+    <string name="j_buy_and_more">%1$s 외 %2$d곳</string>
+    <string name="j_buy_all">%1$s · %2$s에서 모두 구매</string>
+    <string name="j_buy_some">%1$s · %2$s에서 구매</string>
+    <string name="j_list_sep">,\u0020</string>
+    <string name="j_rating_1">별로예요</string>
+    <string name="j_rating_2">아쉬워요</string>
+    <string name="j_rating_3">보통이에요</string>
+    <string name="j_rating_4">좋아요</string>
+    <string name="j_rating_5">최고예요</string>
+    <string name="j_rating_label">%1$s (%2$d점)</string>
+    <string name="j_rating_pick">별을 눌러 점수를 골라 주세요</string>
+    <string name="j_rating_edit">평가 수정하기</string>
+    <string name="j_steps">%d단계</string>
+    <string name="j_anonymous">익명</string>
+    <string name="j_review_summary">%1$.1f · %2$d개</string>
+    <string name="j_no_rating_yet">아직 평가가 없어요</string>
+    <string name="j_first_rating">첫 평가를 남겨 주세요</string>
+    <string name="j_home_loading">조합을 불러오는 중이에요</string>
+    <string name="j_home_error">조합을 불러오지 못했어요. 인터넷 연결을 확인해 주세요</string>
+    <string name="j_home_empty">아직 등록된 조합이 없어요.\n첫 조합을 올려 보세요!</string>
+    <string name="j_filter_empty">필터에 맞는 조합이 없어요.\n필터를 줄여 보세요</string>
+    <string name="j_register_edit_title">조합 수정</string>
+    <string name="j_edit_submit">수정하기</string>
+    <string name="j_bought_on">%s 구매</string>
+    <string name="j_photo_replace">다른 사진으로 바꾸기</string>
+    <string name="j_photo_remove">사진 빼기</string>
+    <string name="j_tag_count">최대 %1$d개 · %2$d개 선택</string>
+    <string name="j_err_combo_name">조합 이름을 입력해 주세요</string>
+    <string name="j_uploading">올리는 중…</string>
+    <string name="j_err_email">이메일 형식을 확인해 주세요</string>
+    <string name="j_err_password">비밀번호를 입력해 주세요</string>
+    <string name="j_logging_in">로그인 중…</string>
+    <string name="j_logout_title">로그아웃할까요?</string>
+    <string name="j_logout_message">다시 로그인하면 저장한 조합과 내 평가를 그대로 볼 수 있어요.</string>
+    <string name="j_logout">로그아웃</string>
+    <string name="j_soldout_badge">! 품절 많음 · 신고 %d건</string>
+    <string name="j_first_store">처음 등록된 구매처 · %s</string>
+    <string name="j_no_found_store_product">이 제품은 발견 매장을 모을 수 없어요</string>
+    <string name="j_no_found_store">아직 제보가 없어요. 매장에서 보면 알려 주세요</string>
+    <string name="j_found_count">제보 %d건</string>
+    <string name="j_report_product">%s의 상태를 알려주세요</string>
+    <string name="j_sort_latest">최신순</string>
+    <string name="j_sort_popular">인기순</string>
+    <string name="j_result_count">조합 %d개</string>
+    <string name="j_filter_no_result">필터에 맞는 조합이 없어요</string>
+    <string name="j_search_no_result">%s에 맞는 조합이 없어요</string>
+    <string name="j_searching">찾는 중이에요</string>
+    <string name="j_search_error">검색하지 못했어요. 인터넷 연결을 확인해 주세요</string>
+    <string name="j_search_hint_tags">조합 이름 (비워도 돼요)</string>
+    <string name="j_withdraw_title">정말 탈퇴할까요?</string>
+    <string name="j_withdraw_message">올린 조합과 평가, 저장한 조합이 모두 사라지고 되돌릴 수 없어요.</string>
+    <string name="j_withdraw">탈퇴하기</string>
+    <string name="j_branch_hint_pick">눌러서 지점 고르기</string>
+    <string name="j_branch_meta">제보 %d</string>
+    <string name="j_branch_count">%1$s 지점 %2$d곳</string>
+    <string name="j_branch_none">%s 지점 제보가 아직 없어요. 검색칸에 지점명을 입력해 주세요</string>
+    <string name="j_branch_search_count">검색 결과 %d곳</string>
+    <string name="j_branch_search_none">검색 결과가 없어요</string>
+    <string name="j_branch_new">\'%s\' 새 지점으로 입력</string>
+    <string name="j_new_product">새 제품</string>
+    <string name="j_today">오늘 (%s)</string>
+    <string name="j_pick_date">날짜 선택</string>
+    <string name="j_err_nickname">닉네임은 2~10자로 입력해 주세요</string>
+    <string name="j_err_password_rule">영문, 숫자를 포함해 8자 이상 입력해 주세요</string>
+    <string name="j_err_password_match">비밀번호가 서로 달라요</string>
+    <string name="j_signing_up">가입하는 중…</string>
+    <string name="j_signup">가입하기</string>
+    <string name="j_login_required_rate">저장 · 평가 · 신고는 로그인 후 이용할 수 있어요</string>
+    <string name="j_filter_apply">조합 %d개 보기</string>
+    <string name="j_filter_n">필터 %d</string>
+    <string name="j_filter">필터</string>
+    <string name="j_delete_title">이 조합을 삭제할까요?</string>
+    <string name="j_delete_message">이 조합에 달린 평가와 저장도 함께 사라지고, 되돌릴 수 없어요.</string>
+    <string name="j_delete">삭제</string>
+    <string name="j_language_ko">한국어</string>
+    <string name="j_language_ja">日本語</string>
 </resources>

@@ -143,7 +143,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:includeFontPadding="false"
-                    android:text="조합 이름"
+                    android:text="@string/combo_detail_1"
                     android:textColor="@color/text_main"
                     android:textSize="22sp"
                     android:textStyle="bold" />
@@ -156,7 +156,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="5dp"
                     android:includeFontPadding="false"
-                    android:text="작성자 닉네임 · 11.06" />
+                    android:text="@string/combo_detail_2" />
 
                 <!-- 별점 (평균 점수와 평가 개수) -->
                 <TextView
@@ -218,7 +218,7 @@
                         style="@style/MazeSectionTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="필요한 제품" />
+                        android:text="@string/combo_detail_3" />
 
                     <TextView
                         android:id="@+id/tv_product_count"
@@ -265,7 +265,7 @@
                         style="@style/MazeSectionTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="조리 순서" />
+                        android:text="@string/combo_detail_4" />
 
                     <TextView
                         android:id="@+id/tv_step_count"
@@ -273,7 +273,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
-                        android:text="3단계" />
+                        android:text="@string/combo_detail_5" />
                 </LinearLayout>
 
                 <!-- 조리 순서 목록 (예시 3단계) -->
@@ -313,7 +313,7 @@
                         style="@style/MazeSectionTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="평가" />
+                        android:text="@string/combo_detail_6" />
 
                     <TextView
                         android:id="@+id/tv_review_summary"
@@ -323,7 +323,7 @@
                         android:drawableStart="@drawable/ic_star"
                         android:drawablePadding="2dp"
                         android:gravity="center_vertical"
-                        android:text="4.5 · 2개"
+                        android:text="@string/combo_detail_7"
                         android:textColor="@color/text_sub"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -350,7 +350,7 @@
                     android:drawableTint="@color/primary"
                     android:gravity="center_vertical"
                     android:padding="6dp"
-                    android:text="평가 모두 보기"
+                    android:text="@string/combo_detail_8"
                     android:textColor="@color/primary"
                     android:textSize="14sp" />
             </LinearLayout>
@@ -368,7 +368,7 @@
         android:layout_marginEnd="12dp"
         android:layout_marginBottom="12dp"
         android:elevation="4dp"
-        android:text="☆  평가하기" />
+        android:text="@string/combo_detail_9" />
     </FrameLayout>
 
 </LinearLayout>

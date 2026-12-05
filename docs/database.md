@@ -509,6 +509,13 @@ sequenceDiagram
 
 ---
 
+### 언어 (한국어 / 일본어)
+- 화면 글자는 `res/values/strings.xml`(한국어)과 `res/values-ja/strings.xml`(일본어)에 같은 이름으로 있고, 설정 > 언어에서 고르면 `AppCompatDelegate.setApplicationLocales`로 앱 언어를 바꿉니다. 고른 언어는 `users/{uid}.language`에도 저장합니다.
+- **맛 · 상황 태그와 매장 종류는 언제나 한국어 값으로 저장 · 비교합니다**(`tags`, `storeType`). 필터와 검색이 이 값으로 동작하기 때문입니다. 레이아웃의 칩 · 라디오에는 `android:tag`에 한국어 값을 적어 두고(`Labels.keyOf`), 화면에 보일 때만 `Labels.of`로 지금 언어의 글자로 바꿉니다.
+- 카드의 구매처 문구(`Db.buyInfo`)는 지금 언어로 만들어집니다. 저장한 조합 사본은 홈 · 마이를 열 때 원본과 비교해 다시 맞춥니다.
+- 토스트 알림 일부와 로그인 오류 문구는 한국어로 남아 있습니다.
+- 이용약관 · 개인정보처리방침은 `assets/terms_ko.html` 등 4개 파일을 `WebActivity`의 WebView로 보여 주며, 지금 언어에 맞는 파일을 엽니다.
+
 ## 5. 코드 위치
 
 | 파일 | 역할 |

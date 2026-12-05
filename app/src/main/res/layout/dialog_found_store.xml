@@ -46,7 +46,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="어디서 보셨나요?" />
+            android:text="@string/found_store_1" />
 
         <ImageButton
             android:id="@+id/btn_found_close"
@@ -59,7 +59,7 @@
     <TextView
         style="@style/MazeLabel"
         android:layout_marginTop="8dp"
-        android:text="매장 종류" />
+        android:text="@string/found_store_2" />
 
     <!--
         RadioGroup 은 안에 있는 라디오버튼 중 '하나만' 선택되게 해 줍니다.
@@ -80,34 +80,39 @@
                 android:id="@+id/rb_found_cvs"
                 style="@style/MazeRadioChip"
                 android:checked="true"
-                android:text="@string/store_cvs" />
+                android:text="@string/store_cvs"
+                android:tag="편의점" />
 
             <RadioButton
                 android:id="@+id/rb_found_donki"
                 style="@style/MazeRadioChip"
-                android:text="@string/store_donki" />
+                android:text="@string/store_donki"
+                android:tag="돈키호테" />
 
             <RadioButton
                 android:id="@+id/rb_found_super"
                 style="@style/MazeRadioChip"
-                android:text="@string/store_super" />
+                android:text="@string/store_super"
+                android:tag="슈퍼마켓" />
 
             <RadioButton
                 android:id="@+id/rb_found_department"
                 style="@style/MazeRadioChip"
-                android:text="@string/store_department" />
+                android:text="@string/store_department"
+                android:tag="백화점" />
 
             <RadioButton
                 android:id="@+id/rb_found_etc"
                 style="@style/MazeRadioChip"
-                android:text="@string/store_etc" />
+                android:text="@string/store_etc"
+                android:tag="기타" />
         </RadioGroup>
     </HorizontalScrollView>
 
     <!-- ② 지점명 -->
     <TextView
         style="@style/MazeLabel"
-        android:text="지점명" />
+        android:text="@string/found_store_3" />
 
     <!--
         이전에 이 제품을 제보한 지점명 (최근 제보순, 최대 6개, 없으면 숨김)
@@ -133,7 +138,7 @@
     <EditText
         android:id="@+id/et_found_branch"
         style="@style/MazeInput"
-        android:hint="위에 없으면 직접 입력 (예: 난바역점)"
+        android:hint="@string/found_store_4"
         android:inputType="text" />
 
     <TextView
@@ -141,14 +146,14 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:text="제보하면 이 제품의 품절 · 단종 표시가 해제돼요" />
+        android:text="@string/found_store_5" />
 
     <!-- ③ 제보하기 (초록 버튼) -->
     <Button
         android:id="@+id/btn_found_submit"
         style="@style/MazeButtonGreen"
         android:layout_marginTop="20dp"
-        android:text="제보하기" />
+        android:text="@string/found_store_6" />
 
 
     <!-- 지점 고르기 화면 (지점명 칸을 누르면 이 시트 안에서 이 화면으로 바뀜, 처음엔 숨김) -->

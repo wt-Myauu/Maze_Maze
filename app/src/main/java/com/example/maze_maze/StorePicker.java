@@ -87,9 +87,9 @@ public final class StorePicker {
         return all;
     }
 
-    /** "편의점 · 세븐일레븐 시부야점" (있는 것만) */
+    /** "편의점 · 세븐일레븐 시부야점" (있는 것만, 매장 종류는 지금 언어 글자로) */
     public static String storeText(String type, String branch) {
-        String t = type == null ? "" : type;
+        String t = type == null ? "" : Labels.of(type);
         if (branch == null || branch.isEmpty() || branch.equals(t)) {
             return t;
         }
@@ -103,7 +103,7 @@ public final class StorePicker {
         }
         for (int i = 0; i < group.getChildCount(); i++) {
             View child = group.getChildAt(i);
-            if (child instanceof RadioButton && type.equals(((RadioButton) child).getText().toString())) {
+            if (child instanceof RadioButton && type.equals(Labels.keyOf(child))) {   // 저장 값(한국어)으로 비교
                 ((RadioButton) child).setChecked(true);
             }
         }
@@ -199,7 +199,7 @@ public final class StorePicker {
 
         // 지점명 칸: 직접 타이핑 대신 누르면 지점 고르기 화면 (새 지점은 그 화면에서 입력)
         input.setFocusable(false);
-        input.setHint("눌러서 지점 고르기");
+        input.setHint(activity.getString(R.string.j_branch_hint_pick));
         input.setOnClickListener(v -> {
             for (int i = 0; i < root.getChildCount(); i++) {
                 View child = root.getChildAt(i);
@@ -238,7 +238,7 @@ public final class StorePicker {
     private static void renderBranchList(Activity activity, BottomSheetDialog dialog, List<Suggestion> all,
                                          RadioGroup group, EditText input, EditText search, Runnable close) {
         RadioButton checked = group.findViewById(group.getCheckedRadioButtonId());
-        String type = checked == null ? "" : checked.getText().toString();
+        String type = checked == null ? "" : Labels.keyOf(checked);
         String raw = search.getText().toString().trim();
         String query = normalize(raw);
 
@@ -255,7 +255,7 @@ public final class StorePicker {
             exact |= item.key.equals(query);
             View row = activity.getLayoutInflater().inflate(R.layout.item_branch_row, list, false);
             ((TextView) row.findViewById(R.id.tv_branch_name)).setText(item.branch);
-            String meta = "제보 " + item.count + (item.lastAt > 0 ? " · " + DAY.format(new Date(item.lastAt)) : "");
+            String meta = activity.getString(R.string.j_branch_meta, item.count) + (item.lastAt > 0 ? " · " + DAY.format(new Date(item.lastAt)) : "");
             ((TextView) row.findViewById(R.id.tv_branch_meta)).setText(meta);
             row.setOnClickListener(v -> {
                 input.setText(item.branch);
@@ -265,14 +265,14 @@ public final class StorePicker {
             list.addView(row);
         }
         int n = list.getChildCount();
-        String label = type.isEmpty() ? "" : type + " ";
+        String label = Labels.of(activity, type);
         ((TextView) dialog.findViewById(R.id.tv_branch_count)).setText(query.isEmpty()
-                ? (n > 0 ? label + "지점 " + n + "곳" : label + "지점 제보가 아직 없어요. 검색칸에 지점명을 입력해 주세요")
-                : (n > 0 ? "검색 결과 " + n + "곳" : "검색 결과가 없어요"));
+                ? (n > 0 ? activity.getString(R.string.j_branch_count, label, n) : activity.getString(R.string.j_branch_none, label))
+                : (n > 0 ? activity.getString(R.string.j_branch_search_count, n) : activity.getString(R.string.j_branch_search_none)));
 
         TextView add = dialog.findViewById(R.id.btn_branch_new);
         add.setVisibility(!query.isEmpty() && !exact ? View.VISIBLE : View.GONE);
-        add.setText("'" + raw + "' 새 지점으로 입력");
+        add.setText(activity.getString(R.string.j_branch_new, raw));
         add.setOnClickListener(v -> {
             input.setText(raw);
             close.run();
@@ -283,7 +283,7 @@ public final class StorePicker {
     private static void renderChips(Activity activity, List<Suggestion> all, RadioGroup group,
                                     EditText input, View scroll, ViewGroup box) {
         RadioButton checked = group.findViewById(group.getCheckedRadioButtonId());
-        String type = checked == null ? "" : checked.getText().toString();
+        String type = checked == null ? "" : Labels.keyOf(checked);
         String typed = normalize(input.getText().toString());
 
         box.removeAllViews();
@@ -325,7 +325,7 @@ public final class StorePicker {
                 Ui.toast(activity, "현재 위치로 매장 찾기는 준비 중이에요 (beta)"));
 
         ((TextView) dialog.findViewById(R.id.tv_where_product)).setText(
-                productName == null || productName.isEmpty() ? "새 제품" : productName);
+                productName == null || productName.isEmpty() ? activity.getString(R.string.j_new_product) : productName);
         long[] picked = {boughtAt > 0 && !isToday(boughtAt) ? boughtAt : 0};   // 0 = 오늘
         bindDate(activity, dialog, picked);
 
@@ -345,7 +345,7 @@ public final class StorePicker {
                 return;
             }
             dialog.dismiss();
-            onPicked.picked(checked.getText().toString(), input.getText().toString().trim(),
+            onPicked.picked(Labels.keyOf(checked), input.getText().toString().trim(),
                     picked[0] > 0 ? picked[0] : System.currentTimeMillis());
         });
         dialog.show();
@@ -373,13 +373,13 @@ public final class StorePicker {
     private static void bindDate(Activity activity, BottomSheetDialog dialog, long[] picked) {
         RadioButton today = dialog.findViewById(R.id.rb_where_today);
         RadioButton pick = dialog.findViewById(R.id.rb_where_pick_date);
-        today.setText("오늘 (" + DAY.format(new Date()) + ")");
+        today.setText(activity.getString(R.string.j_today, DAY.format(new Date())));
         Runnable show = () -> {
             if (picked[0] > 0) {
                 pick.setText(DAY.format(new Date(picked[0])));
                 pick.setChecked(true);
             } else {
-                pick.setText("날짜 선택");
+                pick.setText(activity.getString(R.string.j_pick_date));
                 today.setChecked(true);
             }
         };

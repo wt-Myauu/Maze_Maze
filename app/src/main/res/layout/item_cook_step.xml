@@ -38,7 +38,7 @@
         android:layout_marginEnd="10dp"
         android:layout_weight="2"
         android:lineSpacingExtra="3dp"
-        android:text="컵라면에 뜨거운 물을 표시선까지 붓고 3분 기다려요"
+        android:text="@string/cook_step_1"
         android:textColor="@color/text_main"
         android:textSize="14sp" />
 

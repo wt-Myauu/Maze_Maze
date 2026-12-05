@@ -159,8 +159,8 @@ public class ComboRegisterActivity extends AppCompatActivity {
 
         editId = getIntent().getStringExtra(EXTRA_EDIT_ID);
         if (editId != null) {
-            ((TextView) findViewById(R.id.tv_register_title)).setText("조합 수정");
-            btnSubmit.setText("수정하기");
+            ((TextView) findViewById(R.id.tv_register_title)).setText(getString(R.string.j_register_edit_title));
+            btnSubmit.setText(getString(R.string.j_edit_submit));
             loadForEdit();
         } else {
             addStep("", null);
@@ -228,7 +228,7 @@ public class ComboRegisterActivity extends AppCompatActivity {
         // 사진이 없을 때만 '대표 사진을 올려 주세요' 안내
         if (photos.isEmpty()) {
             TextView guide = new TextView(this, null, 0, R.style.MazeCaption);
-            guide.setText("완성된 조합 대표 사진을\n1장 이상 올려 주세요");
+            guide.setText(getString(R.string.combo_register_2));
             guide.setPadding(dp(8), 0, 0, 0);
             photoList.addView(guide);
         }
@@ -291,7 +291,7 @@ public class ComboRegisterActivity extends AppCompatActivity {
     private static String storeText(Map<String, Object> product) {
         String store = StorePicker.storeText(text(product, "storeType"), text(product, "storeName"));
         long day = boughtAtOf(product);
-        return day > 0 ? store + " · " + StorePicker.dayText(day) + " 구매" : store;
+        return day > 0 ? store + " · " + MazeApp.get().getString(R.string.j_bought_on, StorePicker.dayText(day)) : store;
     }
 
     // =====================================================================
@@ -308,7 +308,7 @@ public class ComboRegisterActivity extends AppCompatActivity {
             } else {
                 // 이미 사진이 있으면: 바꾸기 / 빼기 (수업 7장 목록 대화상자)
                 new AlertDialog.Builder(this)
-                        .setItems(new String[]{"다른 사진으로 바꾸기", "사진 빼기"}, (d, which) -> {
+                        .setItems(new String[]{getString(R.string.j_photo_replace), getString(R.string.j_photo_remove)}, (d, which) -> {
                             if (which == 0) {
                                 askPhoto(step);
                             } else {
@@ -349,7 +349,7 @@ public class ComboRegisterActivity extends AppCompatActivity {
         for (int id : TAG_IDS) {
             CheckBox tag = findViewById(id);
             if (tag.isChecked()) {
-                tags.add(tag.getText().toString());
+                tags.add(Labels.keyOf(tag));   // 저장은 한국어 값 (화면 글자는 언어에 따라 다름)
             }
         }
         return tags;
@@ -357,8 +357,8 @@ public class ComboRegisterActivity extends AppCompatActivity {
 
     private void updateCounts() {
         ((TextView) findViewById(R.id.tv_photo_count)).setText(photos.size() + " / " + MAX_PHOTOS);
-        ((TextView) findViewById(R.id.tv_register_product_count)).setText(products.getChildCount() + "개");
-        ((TextView) findViewById(R.id.tv_tag_count)).setText("최대 " + MAX_TAGS + "개 · " + checkedTags().size() + "개 선택");
+        ((TextView) findViewById(R.id.tv_register_product_count)).setText(getString(R.string.j_count_items, products.getChildCount()));
+        ((TextView) findViewById(R.id.tv_tag_count)).setText(getString(R.string.j_tag_count, MAX_TAGS, checkedTags().size()));
     }
 
     // =====================================================================
@@ -401,7 +401,7 @@ public class ComboRegisterActivity extends AppCompatActivity {
             if (tags != null) {
                 for (int id : TAG_IDS) {
                     CheckBox tag = findViewById(id);
-                    tag.setChecked(tags.contains(tag.getText().toString()));
+                    tag.setChecked(tags.contains(Labels.keyOf(tag)));
                 }
             }
             updateCounts();
@@ -419,7 +419,7 @@ public class ComboRegisterActivity extends AppCompatActivity {
         }
         String title = etName.getText().toString().trim();
         if (title.isEmpty()) {
-            etName.setError("조합 이름을 입력해 주세요");
+            etName.setError(getString(R.string.j_err_combo_name));
             etName.requestFocus();
             return;
         }
@@ -540,7 +540,7 @@ public class ComboRegisterActivity extends AppCompatActivity {
 
     private void setLoading(boolean loading) {
         btnSubmit.setEnabled(!loading);
-        btnSubmit.setText(loading ? "올리는 중…" : (editId != null ? "수정하기" : getString(R.string.btn_register)));
+        btnSubmit.setText(loading ? getString(R.string.j_uploading) : (editId != null ? getString(R.string.j_edit_submit) : getString(R.string.btn_register)));
     }
 
     private int dp(int value) {

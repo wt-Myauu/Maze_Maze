@@ -55,7 +55,7 @@
                 android:ellipsize="end"
                 android:includeFontPadding="false"
                 android:maxLines="1"
-                android:text="조합 이름"
+                android:text="@string/combo_detail_1"
                 android:textColor="@color/text_main"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -94,7 +94,7 @@
             android:includeFontPadding="false"
             android:lineSpacingExtra="3dp"
             android:maxLines="2"
-            android:text="치즈가 매운맛을 잡아줘서 딱 좋아요"
+            android:text="@string/my_review_1"
             android:textColor="@color/text_main"
             android:textSize="14sp" />
     </LinearLayout>

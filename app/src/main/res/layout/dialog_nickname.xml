@@ -25,17 +25,17 @@
         style="@style/MazeTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="닉네임 변경" />
+        android:text="@string/nickname_1" />
 
     <TextView
         style="@style/MazeLabel"
-        android:text="새 닉네임" />
+        android:text="@string/nickname_2" />
 
     <!-- maxLength="10": 10글자까지만 입력 가능 -->
     <EditText
         android:id="@+id/et_new_nickname"
         style="@style/MazeInput"
-        android:hint="새 닉네임 입력"
+        android:hint="@string/nickname_3"
         android:inputType="text"
         android:maxLength="10" />
 
@@ -51,7 +51,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="2~10자 · 조합과 평가에 함께 표시돼요"
+            android:text="@string/nickname_4"
             android:textSize="12sp" />
 
         <TextView
@@ -86,7 +86,7 @@
             android:layout_height="46dp"
             android:layout_weight="1"
             android:enabled="false"
-            android:text="변경" />
+            android:text="@string/nickname_5" />
     </LinearLayout>
 
 </LinearLayout>

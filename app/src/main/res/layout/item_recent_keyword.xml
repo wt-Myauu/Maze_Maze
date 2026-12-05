@@ -8,4 +8,4 @@
     style="@style/MazePill"
     android:layout_marginEnd="6dp"
     android:drawableEnd="@drawable/ic_close_small"
-    android:text="컵라면" />
+    android:text="@string/recent_keyword_1" />

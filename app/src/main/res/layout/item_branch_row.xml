@@ -22,7 +22,7 @@
         android:ellipsize="end"
         android:gravity="center_vertical"
         android:maxLines="1"
-        android:text="세븐일레븐 난바"
+        android:text="@string/branch_row_1"
         android:textColor="@color/text_main"
         android:textSize="15sp" />
 
@@ -33,5 +33,5 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
-        android:text="제보 3 · 12.05" />
+        android:text="@string/branch_row_2" />
 </LinearLayout>

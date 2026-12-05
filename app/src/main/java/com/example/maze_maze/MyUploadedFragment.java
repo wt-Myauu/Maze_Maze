@@ -115,8 +115,8 @@ public class MyUploadedFragment extends Fragment {
             return true;
         }
         if (item.getItemId() == R.id.context_delete) {
-            Ui.showConfirm(requireContext(), "이 조합을 삭제할까요?",
-                    "이 조합에 달린 평가와 저장도 함께 사라지고, 되돌릴 수 없어요.", "삭제", () -> delete(card, combo));
+            Ui.showConfirm(requireContext(), getString(R.string.j_delete_title),
+                    getString(R.string.j_delete_message), getString(R.string.j_delete), () -> delete(card, combo));
             return true;
         }
         return super.onContextItemSelected(item);

@@ -143,12 +143,13 @@ public final class Db {
      * 지점명은 조합 상세의 제품 줄에서 보여 줌
      */
     public static String buyInfo(List<Map<String, Object>> products) {
+        android.content.Context c = MazeApp.get();   // 지금 앱 언어의 글자로 만듦 (values / values-ja)
         int count = products == null ? 0 : products.size();
-        String head = "재료 " + count + "개";
+        String head = c.getString(R.string.j_buy_head, count);
         if (count == 0) {
             return head;
         }
-        java.util.LinkedHashSet<String> types = new java.util.LinkedHashSet<>();   // 이름 있는 매장 종류
+        java.util.LinkedHashSet<String> types = new java.util.LinkedHashSet<>();   // 이름 있는 매장 종류 (화면 글자)
         java.util.HashSet<String> etcStores = new java.util.HashSet<>();         // '기타' 매장 (지점명으로 구분)
         int withType = 0;
         for (Map<String, Object> p : products) {
@@ -158,12 +159,12 @@ public final class Db {
                 continue;
             }
             withType++;
-            if (type.equals("기타")) {
+            if (type.equals("기타")) {   // 저장 값(한국어)으로 비교
                 Object name = p.get("storeName");
                 etcStores.add(name == null || name.toString().trim().isEmpty()
                         ? "#" + etcStores.size() : name.toString().replaceAll("\\s+", ""));
             } else {
-                types.add(type);
+                types.add(Labels.of(c, type));
             }
         }
         if (types.isEmpty() && etcStores.isEmpty()) {
@@ -171,12 +172,15 @@ public final class Db {
         }
         String where;
         if (types.isEmpty()) {
-            where = "매장 " + etcStores.size() + "곳";
+            where = c.getString(R.string.j_buy_stores_only_etc, etcStores.size());
         } else {
-            where = String.join(", ", types) + (etcStores.isEmpty() ? "" : " 외 " + etcStores.size() + "곳");
+            where = String.join(c.getString(R.string.j_list_sep), types);
+            if (!etcStores.isEmpty()) {
+                where = c.getString(R.string.j_buy_and_more, where, etcStores.size());
+            }
         }
         boolean allOne = types.size() == 1 && etcStores.isEmpty() && withType == count;
-        return head + " · " + where + (allOne ? "에서 모두 구매" : "에서 구매");
+        return c.getString(allOne ? R.string.j_buy_all : R.string.j_buy_some, head, where);
     }
 
     /** combos 문서 → 카드 한 장에 필요한 내용 (SavedCombo 모양) */

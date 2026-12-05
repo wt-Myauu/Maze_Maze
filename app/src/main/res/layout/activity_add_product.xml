@@ -51,7 +51,7 @@
             style="@style/MazeTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="제품 추가" />
+            android:text="@string/add_product_1" />
     </LinearLayout>
 
     <!-- 검색 막대 (입력칸 + ⊗ 지우기) -->
@@ -75,7 +75,7 @@
             android:drawableStart="@drawable/ic_search"
             android:drawablePadding="8dp"
             android:drawableTint="@color/text_sub"
-            android:hint="다른 사용자가 올린 제품에서 찾기"
+            android:hint="@string/add_product_2"
             android:imeOptions="actionSearch"
             android:inputType="text"
             android:maxLines="1"
@@ -133,14 +133,14 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="검색해서 고르거나, 없으면 아래에 새로 입력해요" />
+                    android:text="@string/add_product_3" />
 
                 <TextView
                     style="@style/MazeSectionTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:text="새 제품 직접 입력" />
+                    android:text="@string/add_product_4" />
 
                 <!-- 제품 사진 (누르면 dialog_photo_add) + 촬영 안내 -->
                 <LinearLayout
@@ -183,29 +183,29 @@
                         android:layout_marginStart="12dp"
                         android:layout_weight="1"
                         android:lineSpacingExtra="2dp"
-                        android:text="상품명이 보이게 앞면을 찍어 주세요\n매장에서 찾기 쉬워져요" />
+                        android:text="@string/add_product_5" />
                 </LinearLayout>
 
                 <!-- 한국어 이름 -->
                 <TextView
                     style="@style/MazeLabel"
-                    android:text="한국어 이름" />
+                    android:text="@string/add_product_6" />
 
                 <EditText
                     android:id="@+id/et_new_product_name"
                     style="@style/MazeInput"
-                    android:hint="예: 매운 컵라면"
+                    android:hint="@string/add_product_7"
                     android:inputType="text" />
 
                 <!-- 일본어 상품명 -->
                 <TextView
                     style="@style/MazeLabel"
-                    android:text="일본어 상품명" />
+                    android:text="@string/add_product_8" />
 
                 <EditText
                     android:id="@+id/et_new_product_name_jp"
                     style="@style/MazeInput"
-                    android:hint="포장에 적힌 이름 그대로"
+                    android:hint="@string/add_product_9"
                     android:inputType="text" />
 
             </LinearLayout>
@@ -230,7 +230,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="다른 사용자가 올린 제품"
+                        android:text="@string/add_product_10"
                         android:textSize="14sp" />
 
                     <TextView
@@ -238,7 +238,7 @@
                         style="@style/MazeCaption"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="3개" />
+                        android:text="@string/add_product_11" />
                 </LinearLayout>
 
                 <!-- 검색된 제품 목록 (예시 3개). 하나를 골라(◉) [추가하기] -->
@@ -269,7 +269,7 @@
                         style="@style/MazeCaption"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="찾는 제품이 없나요?" />
+                        android:text="@string/add_product_12" />
 
                     <TextView
                         android:id="@+id/btn_go_new_product"
@@ -279,7 +279,7 @@
                         android:drawableEnd="@drawable/ic_chevron_right"
                         android:drawableTint="@color/primary"
                         android:gravity="center_vertical"
-                        android:text="새 제품으로 직접 입력"
+                        android:text="@string/add_product_13"
                         android:textColor="@color/primary"
                         android:textSize="12sp"
                         android:textStyle="bold" />
@@ -294,7 +294,7 @@
             -->
             <TextView
                 style="@style/MazeLabel"
-                android:text="어디서 샀나요?" />
+                android:text="@string/add_product_14" />
 
             <LinearLayout
                 android:id="@+id/btn_select_store"
@@ -317,7 +317,7 @@
                     android:drawableStart="@drawable/ic_place"
                     android:drawablePadding="6dp"
                     android:gravity="center_vertical"
-                    android:text="매장 선택"
+                    android:text="@string/add_product_15"
                     android:textColor="@color/text_hint"
                     android:textSize="14sp" />
 
@@ -354,7 +354,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="고른 매장은 이 제품의 발견 매장에도 기록돼요"
+                android:text="@string/add_product_16"
                 android:textSize="12sp" />
         </LinearLayout>
     </ScrollView>

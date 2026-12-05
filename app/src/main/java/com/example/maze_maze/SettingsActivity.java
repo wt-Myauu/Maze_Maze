@@ -31,7 +31,7 @@ import java.util.List;
  * 줄 → 이동
  * - 닉네임         → 닉네임 변경 대화상자 (⑩, 직접 만든 레이아웃 대화상자) → 계정 · Firestore 에 저장
  * - 비밀번호 변경    → 비밀번호 찾기 화면 재사용
- * - 언어 (beta)     → 언어 선택 대화상자 (⑪)
+ * - 언어            → 언어 선택 대화상자 (⑪) → 앱 화면 글자를 한국어 / 일본어로 (AppCompatDelegate.setApplicationLocales)
  * - 알림 받을 항목   → 알림 대화상자 (⑫)
  * - 다크 모드 (beta) → 토스트 (준비 중)
  * - 이용약관 · 개인정보처리방침 → 웹 화면 (⑬, WebView)
@@ -58,6 +58,7 @@ public class SettingsActivity extends AppCompatActivity {
         tvLanguage = findViewById(R.id.tv_setting_language);
         tvNotification = findViewById(R.id.tv_setting_notification);
         tvNickname.setText(AppState.nickname());
+        tvLanguage.setText(getString(isJapanese() ? R.string.j_language_ja : R.string.j_language_ko));
         ((TextView) findViewById(R.id.tv_setting_email)).setText(AppState.email());
 
         findViewById(R.id.row_nickname).setOnClickListener(v -> showNicknameDialog());
@@ -70,12 +71,12 @@ public class SettingsActivity extends AppCompatActivity {
         darkMode.setOnCheckedChangeListener((button, isChecked) ->
                 Ui.toast(this, "다크 모드는 준비 중이에요 (beta)"));
 
-        findViewById(R.id.row_terms).setOnClickListener(v -> openWeb("이용약관"));
-        findViewById(R.id.row_privacy).setOnClickListener(v -> openWeb("개인정보처리방침"));
+        findViewById(R.id.row_terms).setOnClickListener(v -> openWeb(WebActivity.DOC_TERMS));
+        findViewById(R.id.row_privacy).setOnClickListener(v -> openWeb(WebActivity.DOC_PRIVACY));
 
         findViewById(R.id.btn_withdraw).setOnClickListener(v ->
-                Ui.showConfirm(this, "정말 탈퇴할까요?",
-                        "올린 조합과 평가, 저장한 조합이 모두 사라지고 되돌릴 수 없어요.", "탈퇴하기", this::withdraw));
+                Ui.showConfirm(this, getString(R.string.j_withdraw_title),
+                        getString(R.string.j_withdraw_message), getString(R.string.j_withdraw), this::withdraw));
     }
 
     /**
@@ -132,10 +133,16 @@ public class SettingsActivity extends AppCompatActivity {
                 });
     }
 
-    private void openWeb(String title) {
+    /** 이용약관 / 개인정보처리방침 (WebActivity.DOC_TERMS / DOC_PRIVACY) */
+    private void openWeb(String doc) {
         Intent intent = new Intent(this, WebActivity.class);
-        intent.putExtra(WebActivity.EXTRA_TITLE, title);
+        intent.putExtra(WebActivity.EXTRA_DOC, doc);
         startActivity(intent);
+    }
+
+    /** 지금 앱 화면 언어가 일본어인지 */
+    private boolean isJapanese() {
+        return "ja".equals(getResources().getConfiguration().getLocales().get(0).getLanguage());
     }
 
     /** ⑩ 닉네임 변경: 비었거나 그대로면 '변경' 버튼을 누를 수 없음 (수업 4장 enabled 속성) */
@@ -200,19 +207,25 @@ public class SettingsActivity extends AppCompatActivity {
 
         RadioButton korean = view.findViewById(R.id.rb_lang_ko);
         RadioButton japanese = view.findViewById(R.id.rb_lang_ja);
-        boolean isJapanese = tvLanguage.getText().toString().equals(japanese.getText().toString());
+        boolean isJapanese = isJapanese();
         korean.setChecked(!isJapanese);
         japanese.setChecked(isJapanese);
 
         view.findViewById(R.id.btn_lang_cancel).setOnClickListener(v -> dialog.dismiss());
         view.findViewById(R.id.btn_lang_ok).setOnClickListener(v -> {
-            tvLanguage.setText(japanese.isChecked() ? japanese.getText() : korean.getText());
+            String lang = japanese.isChecked() ? "ja" : "ko";
             // users/{uid} 의 language 에 저장 (ko / ja)
             FirebaseUser user = AppState.user();
             if (user != null) {
-                Db.user(user.getUid()).update("language", japanese.isChecked() ? "ja" : "ko");
+                Db.user(user.getUid()).update("language", lang);
             }
             dialog.dismiss();
+            if (japanese.isChecked() != isJapanese) {
+                // 앱 화면 언어 바꾸기: values / values-ja 중 어느 글자를 쓸지 정함
+                // → 열려 있는 화면이 모두 다시 그려지고, 앱을 껐다 켜도 고른 언어가 유지됨 (안드로이드 앱별 언어 설정)
+                androidx.appcompat.app.AppCompatDelegate.setApplicationLocales(
+                        androidx.core.os.LocaleListCompat.forLanguageTags(lang));
+            }
         });
         dialog.show();
     }
@@ -231,7 +244,7 @@ public class SettingsActivity extends AppCompatActivity {
                     count++;
                 }
             }
-            tvNotification.setText(count + "개");
+            tvNotification.setText(getString(R.string.j_count_items, count));
             dialog.dismiss();
         });
         dialog.show();

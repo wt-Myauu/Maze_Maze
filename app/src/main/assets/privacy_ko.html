@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>개인정보처리방침</title>
+<style>
+body{margin:0;padding:20px 18px 40px;font-family:sans-serif;font-size:15px;line-height:1.7;color:#2E2A2B;background:#FFFFFF}
+h1{font-size:20px;margin:0 0 4px}
+.date{font-size:12px;color:#6E6668;margin-bottom:18px}
+.note{background:#FCF0F2;border:1px solid #EED3DA;border-radius:10px;padding:10px 12px;font-size:13px;color:#6E6668;margin-bottom:18px}
+h2{font-size:16px;margin:22px 0 6px;color:#B83D5B}
+ul{padding-left:20px;margin:6px 0}
+li{margin:3px 0}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:6px 0}
+th,td{border:1px solid #EED3DA;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#FCF0F2}
+</style>
+</head>
+<body>
+<h1>마제마제 개인정보처리방침</h1>
+<div class="date">시행일: 2026년 12월 7일</div>
+<div class="note">마제마제는 대학교 모바일 프로그래밍 수업에서 만든 학생 프로젝트 앱입니다. 서비스에 꼭 필요한 정보만 받고, 수업과 시연 외의 목적으로는 쓰지 않습니다.</div>
+
+<h2>1. 받는 정보</h2>
+<table>
+<tr><th>정보</th><th>언제</th><th>쓰는 곳</th></tr>
+<tr><td>이메일, 비밀번호</td><td>회원가입</td><td>로그인, 비밀번호 재설정 메일. 비밀번호는 Firebase가 암호화해 보관하며 앱 운영자도 볼 수 없습니다.</td></tr>
+<tr><td>닉네임, 프로필 사진(선택)</td><td>가입 · 설정 · 마이 탭</td><td>올린 조합과 평가에 함께 표시</td></tr>
+<tr><td>올린 조합 · 사진 · 평가 · 제품 정보</td><td>등록할 때</td><td>다른 이용자에게 공개</td></tr>
+<tr><td>매장 제보(매장 종류, 지점명, 구매한 날), 품절 · 단종 신고</td><td>제보 · 신고할 때</td><td>제품의 발견 매장 · 품절 표시. 신고 내용은 같은 제품 중복 신고를 막는 데만 쓰입니다.</td></tr>
+<tr><td>저장한 조합 목록, 언어 설정</td><td>저장 · 설정할 때</td><td>앱을 다시 설치하거나 다른 휴대폰에서 로그인해도 그대로 보이게 하기 위해</td></tr>
+</table>
+<p>위치 정보, 연락처, 전화번호는 받지 않습니다. 사진은 카메라나 갤러리에서 직접 고른 것만 올라갑니다.</p>
+
+<h2>2. 휴대폰에만 저장되는 정보</h2>
+<ul>
+<li>최근 검색어(최대 10개)와 저장한 조합의 사본은 휴대폰 안(SQLite)에만 저장되며 서버로 보내지 않습니다.</li>
+<li>앱을 지우면 함께 사라지고, 저장한 조합은 다시 로그인하면 서버의 원본으로 다시 채워집니다.</li>
+</ul>
+
+<h2>3. 보관하는 곳</h2>
+<p>정보는 Google의 Firebase(인증 · Firestore 데이터베이스 · Cloud Storage)에 저장됩니다. Firebase 서버는 해외(미국 등)에 있을 수 있습니다.</p>
+
+<h2>4. 보관 기간과 삭제</h2>
+<ul>
+<li>회원이 탈퇴하거나 수업 프로젝트가 끝나 서비스를 종료할 때까지 보관합니다.</li>
+<li>설정 &gt; 회원 탈퇴를 하면 계정, 회원 정보(닉네임 · 이메일 · 언어), 저장한 조합 목록, 내 평가 목록, 프로필 사진이 삭제됩니다.</li>
+<li>올린 조합은 탈퇴 전에 마이 &gt; 올린 조합에서 직접 삭제할 수 있습니다.</li>
+<li>서비스를 종료하면 Firebase 프로젝트의 데이터를 모두 지웁니다.</li>
+</ul>
+
+<h2>5. 다른 사람에게 주는 경우</h2>
+<p>받은 정보를 다른 회사나 사람에게 팔거나 넘기지 않습니다. 광고나 분석 도구도 쓰지 않습니다.</p>
+
+<h2>6. 이용자의 권리</h2>
+<ul>
+<li>닉네임과 프로필 사진은 언제든 바꿀 수 있습니다.</li>
+<li>올린 조합은 언제든 수정 · 삭제할 수 있고, 평가는 다시 남겨 고칠 수 있습니다.</li>
+<li>탈퇴하면 위 4번의 정보가 삭제됩니다.</li>
+</ul>
+
+</body>
+</html>

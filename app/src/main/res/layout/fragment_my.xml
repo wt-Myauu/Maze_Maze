@@ -44,7 +44,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:includeFontPadding="false"
-            android:text="마이"
+            android:text="@string/nav_my"
             android:textColor="@color/text_main"
             android:textSize="20sp"
             android:textStyle="bold" />
@@ -83,7 +83,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:text="로그인하고 나만의 조합을 모아 보세요"
+            android:text="@string/my_1"
             android:textColor="@color/text_main"
             android:textSize="16sp"
             android:textStyle="bold" />
@@ -95,7 +95,7 @@
             android:layout_marginTop="6dp"
             android:gravity="center"
             android:lineSpacingExtra="2dp"
-            android:text="올린 조합, 저장한 조합, 내 평가를\n한곳에서 볼 수 있어요." />
+            android:text="@string/my_2" />
 
         <!-- 로그인 → 로그인 화면. 로그인 후 이 탭은 B(로그인 후) 모습으로 바뀜 -->
         <Button
@@ -159,7 +159,7 @@
                     android:background="@drawable/bg_circle_pink"
                     android:gravity="center"
                     android:includeFontPadding="false"
-                    android:text="오"
+                    android:text="@string/my_3"
                     android:textColor="@color/primary"
                     android:textSize="22sp"
                     android:textStyle="bold" />
@@ -201,7 +201,7 @@
                     android:ellipsize="end"
                     android:includeFontPadding="false"
                     android:maxLines="1"
-                    android:text="오사카먹방러"
+                    android:text="@string/settings_4"
                     android:textColor="@color/text_main"
                     android:textSize="17sp"
                     android:textStyle="bold" />
@@ -251,7 +251,7 @@
                     style="@style/MazeCaption"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="올린 조합"
+                    android:text="@string/my_4"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -282,7 +282,7 @@
                     style="@style/MazeCaption"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="저장"
+                    android:text="@string/my_5"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -312,7 +312,7 @@
                     style="@style/MazeCaption"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="남긴 평가"
+                    android:text="@string/my_6"
                     android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>
@@ -338,7 +338,7 @@
                 android:layout_weight="1"
                 android:background="@drawable/bg_tab_selected"
                 android:gravity="center"
-                android:text="올린 조합"
+                android:text="@string/my_4"
                 android:textColor="@color/primary"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -349,7 +349,7 @@
                 android:layout_height="match_parent"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:text="저장한 조합"
+                android:text="@string/home_1"
                 android:textColor="@color/text_sub"
                 android:textSize="14sp" />
 
@@ -359,7 +359,7 @@
                 android:layout_height="match_parent"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:text="내 평가"
+                android:text="@string/my_7"
                 android:textColor="@color/text_sub"
                 android:textSize="14sp" />
         </LinearLayout>

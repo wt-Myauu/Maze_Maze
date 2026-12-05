@@ -53,7 +53,7 @@
                 android:ellipsize="end"
                 android:includeFontPadding="false"
                 android:maxLines="1"
-                android:text="매운 컵라면"
+                android:text="@string/product_select_1"
                 android:textColor="@color/text_main"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -86,7 +86,7 @@
             android:ellipsize="end"
             android:includeFontPadding="false"
             android:maxLines="1"
-            android:text="편의점 · 조합 5개에 쓰였어요"
+            android:text="@string/product_select_2"
             android:textColor="@color/green"
             android:textSize="12sp" />
     </LinearLayout>

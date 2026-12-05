@@ -89,23 +89,23 @@ public class SignupActivity extends AppCompatActivity {
     /** 입력 규칙 확인 → 맞지 않는 칸에 빨간 안내(setError)를 띄우고 false */
     private boolean validate(String nickname, String email, String password, String passwordCheck) {
         if (nickname.length() < 2 || nickname.length() > 10) {
-            etNickname.setError("닉네임은 2~10자로 입력해 주세요");
+            etNickname.setError(getString(R.string.j_err_nickname));
             etNickname.requestFocus();
             return false;
         }
         if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            etEmail.setError("이메일 형식을 확인해 주세요");
+            etEmail.setError(getString(R.string.j_err_email));
             etEmail.requestFocus();
             return false;
         }
         // 영문과 숫자를 각각 하나 이상 포함해 8자 이상
         if (password.length() < 8 || !password.matches(".*[A-Za-z].*") || !password.matches(".*[0-9].*")) {
-            etPassword.setError("영문, 숫자를 포함해 8자 이상 입력해 주세요");
+            etPassword.setError(getString(R.string.j_err_password_rule));
             etPassword.requestFocus();
             return false;
         }
         if (!password.equals(passwordCheck)) {
-            etPasswordCheck.setError("비밀번호가 서로 달라요");
+            etPasswordCheck.setError(getString(R.string.j_err_password_match));
             etPasswordCheck.requestFocus();
             return false;
         }
@@ -150,7 +150,7 @@ public class SignupActivity extends AppCompatActivity {
 
     private void setLoading(boolean loading) {
         btnSignup.setEnabled(!loading);
-        btnSignup.setText(loading ? "가입하는 중…" : "가입하기");
+        btnSignup.setText(loading ? getString(R.string.j_signing_up) : getString(R.string.j_signup));
         if (!loading) {
             updateSignupButton();
         }

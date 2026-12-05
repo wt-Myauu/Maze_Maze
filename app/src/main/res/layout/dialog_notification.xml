@@ -24,7 +24,7 @@
         style="@style/MazeTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="알림 받을 항목" />
+        android:text="@string/settings_9" />
 
     <TextView
         style="@style/MazeCaption"
@@ -32,25 +32,25 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:layout_marginBottom="14dp"
-        android:text="여러 개 고를 수 있어요." />
+        android:text="@string/notification_1" />
 
     <!-- checked="true" 두 개는 미리보기 예시(와이어프레임: 2개 선택) -->
     <CheckBox
         android:id="@+id/cb_noti_review"
         style="@style/MazeOptionCard"
         android:checked="true"
-        android:text="내 조합에 평가가 달렸을 때" />
+        android:text="@string/notification_2" />
 
     <CheckBox
         android:id="@+id/cb_noti_saved"
         style="@style/MazeOptionCard"
         android:checked="true"
-        android:text="내 조합이 저장됐을 때" />
+        android:text="@string/notification_3" />
 
     <CheckBox
         android:id="@+id/cb_noti_report"
         style="@style/MazeOptionCard"
-        android:text="신고한 제품이 처리됐을 때" />
+        android:text="@string/notification_4" />
 
     <LinearLayout
         android:layout_width="match_parent"

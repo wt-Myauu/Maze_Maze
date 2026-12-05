@@ -16,6 +16,6 @@
     android:paddingTop="10dp"
     android:paddingEnd="18dp"
     android:paddingBottom="10dp"
-    android:text="조합을 삭제했어요"
+    android:text="@string/toast_custom_1"
     android:textColor="@color/white"
     android:textSize="14sp" />

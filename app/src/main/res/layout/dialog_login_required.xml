@@ -34,7 +34,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:text="로그인이 필요해요" />
+        android:text="@string/login_required_1" />
 
     <TextView
         android:id="@+id/tv_login_required_message"
@@ -42,7 +42,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:text="조합을 등록하려면 로그인해 주세요"
+        android:text="@string/login_required_2"
         android:textSize="14sp" />
 
     <LinearLayout
@@ -59,7 +59,7 @@
             android:layout_height="46dp"
             android:layout_marginEnd="8dp"
             android:layout_weight="1"
-            android:text="나중에" />
+            android:text="@string/login_required_3" />
 
         <Button
             android:id="@+id/btn_login_now"

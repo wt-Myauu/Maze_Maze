@@ -22,21 +22,12 @@
     android:orientation="vertical"
     android:padding="20dp">
 
-    <!-- 제목 + beta -->
-    <LinearLayout
+    <!-- 제목 (언어 바꾸기는 실제로 동작하므로 beta 표시를 뗌. 아래 '실시간 번역'만 beta) -->
+    <TextView
+        style="@style/MazeTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <TextView
-            style="@style/MazeTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="언어" />
-
-        <TextView style="@style/MazeBetaBadge" />
-    </LinearLayout>
+        android:text="@string/settings_7" />
 
     <TextView
         style="@style/MazeCaption"
@@ -44,7 +35,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:layout_marginBottom="14dp"
-        android:text="앱 화면에 표시되는 언어를 골라 주세요." />
+        android:text="@string/language_1" />
 
     <!-- 둘 중 하나만 선택 (라디오버튼 목록) -->
     <RadioGroup
@@ -57,7 +48,7 @@
             android:id="@+id/rb_lang_ko"
             style="@style/MazeOptionCard"
             android:checked="true"
-            android:text="한국어" />
+            android:text="@string/settings_8" />
 
         <RadioButton
             android:id="@+id/rb_lang_ja"
@@ -95,7 +86,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="게시글 실시간 번역"
+                    android:text="@string/language_2"
                     android:textColor="@color/text_main"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -108,7 +99,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="다른 언어로 쓴 조합 · 평가를 골라 둔 언어로 번역해 보여 줘요"
+                android:text="@string/language_3"
                 android:textSize="12sp" />
         </LinearLayout>
 

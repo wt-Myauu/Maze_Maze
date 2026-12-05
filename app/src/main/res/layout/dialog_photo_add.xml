@@ -42,14 +42,14 @@
             style="@style/MazeTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="사진 추가" />
+            android:text="@string/photo_add_1" />
 
         <TextView
             style="@style/MazeCaption"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:text="대표 사진 최대 5장 · 순서마다 1장" />
+            android:text="@string/photo_add_2" />
     </LinearLayout>
 
     <!-- 카메라로 촬영 (줄 전체를 누를 수 있는 글자 버튼) -->
@@ -63,7 +63,7 @@
         android:drawablePadding="12dp"
         android:drawableTint="@color/primary"
         android:gravity="center_vertical"
-        android:text="카메라로 촬영"
+        android:text="@string/photo_add_3"
         android:textColor="@color/text_main"
         android:textSize="16sp" />
 
@@ -81,7 +81,7 @@
         android:drawableStart="@drawable/ic_image"
         android:drawablePadding="12dp"
         android:gravity="center_vertical"
-        android:text="갤러리에서 선택"
+        android:text="@string/photo_add_4"
         android:textColor="@color/text_main"
         android:textSize="16sp" />
 

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>プライバシーポリシー</title>
+<style>
+body{margin:0;padding:20px 18px 40px;font-family:sans-serif;font-size:15px;line-height:1.7;color:#2E2A2B;background:#FFFFFF}
+h1{font-size:20px;margin:0 0 4px}
+.date{font-size:12px;color:#6E6668;margin-bottom:18px}
+.note{background:#FCF0F2;border:1px solid #EED3DA;border-radius:10px;padding:10px 12px;font-size:13px;color:#6E6668;margin-bottom:18px}
+h2{font-size:16px;margin:22px 0 6px;color:#B83D5B}
+ul{padding-left:20px;margin:6px 0}
+li{margin:3px 0}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:6px 0}
+th,td{border:1px solid #EED3DA;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#FCF0F2}
+</style>
+</head>
+<body>
+<h1>まぜまぜ プライバシーポリシー</h1>
+<div class="date">施行日: 2026年12月7日</div>
+<div class="note">まぜまぜは大学のモバイルプログラミングの授業で作られた学生プロジェクトのアプリです。サービスに必要な情報だけを受け取り、授業とデモ以外の目的には使いません。</div>
+
+<h2>1. 取得する情報</h2>
+<table>
+<tr><th>情報</th><th>取得するとき</th><th>利用目的</th></tr>
+<tr><td>メールアドレス、パスワード</td><td>会員登録</td><td>ログイン、パスワード再設定メール。パスワードはFirebaseが暗号化して保管し、運営者も見ることはできません。</td></tr>
+<tr><td>ニックネーム、プロフィール写真（任意）</td><td>登録・設定・マイタブ</td><td>投稿した組み合わせと評価に一緒に表示</td></tr>
+<tr><td>投稿した組み合わせ・写真・評価・商品情報</td><td>投稿するとき</td><td>ほかの利用者に公開</td></tr>
+<tr><td>店舗の報告（店舗の種類、店舗名、購入日）、品切れ・販売終了の報告</td><td>報告するとき</td><td>商品の発見店舗・品切れの表示。報告内容は同じ商品の重複報告を防ぐためだけに使います。</td></tr>
+<tr><td>保存した組み合わせの一覧、言語設定</td><td>保存・設定するとき</td><td>アプリを入れ直したり別のスマホでログインしたりしても同じように表示するため</td></tr>
+</table>
+<p>位置情報、連絡先、電話番号は取得しません。写真はカメラやギャラリーから自分で選んだものだけがアップロードされます。</p>
+
+<h2>2. スマホの中だけに保存される情報</h2>
+<ul>
+<li>最近の検索（最大10件）と保存した組み合わせのコピーは、スマホの中（SQLite）だけに保存され、サーバーには送りません。</li>
+<li>アプリを削除すると一緒に消え、保存した組み合わせはもう一度ログインするとサーバーの元データから戻ります。</li>
+</ul>
+
+<h2>3. 保管場所</h2>
+<p>情報はGoogleのFirebase（認証・Firestoreデータベース・Cloud Storage）に保存されます。Firebaseのサーバーは海外（米国など）にある場合があります。</p>
+
+<h2>4. 保管期間と削除</h2>
+<ul>
+<li>会員が退会するか、授業プロジェクトの終了によりサービスを終了するまで保管します。</li>
+<li>設定 &gt; 退会を行うと、アカウント、会員情報（ニックネーム・メールアドレス・言語）、保存した組み合わせの一覧、自分の評価の一覧、プロフィール写真が削除されます。</li>
+<li>投稿した組み合わせは、退会前にマイ &gt; 投稿から自分で削除できます。</li>
+<li>サービスを終了する際は、Firebaseプロジェクトのデータをすべて削除します。</li>
+</ul>
+
+<h2>5. 第三者への提供</h2>
+<p>取得した情報をほかの会社や個人に販売・提供することはありません。広告や分析ツールも使用していません。</p>
+
+<h2>6. 利用者の権利</h2>
+<ul>
+<li>ニックネームとプロフィール写真はいつでも変更できます。</li>
+<li>投稿した組み合わせはいつでも編集・削除でき、評価はもう一度書いて修正できます。</li>
+<li>退会すると上記4の情報が削除されます。</li>
+</ul>
+
+</body>
+</html>

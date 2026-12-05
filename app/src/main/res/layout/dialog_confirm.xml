@@ -26,7 +26,7 @@
         style="@style/MazeTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="이 조합을 삭제할까요?" />
+        android:text="@string/confirm_1" />
 
     <TextView
         android:id="@+id/tv_confirm_message"
@@ -34,7 +34,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:lineSpacingExtra="2dp"
-        android:text="이 조합에 달린 평가와 저장도 함께 사라지고, 되돌릴 수 없어요."
+        android:text="@string/confirm_2"
         android:textColor="@color/text_sub"
         android:textSize="14sp" />
 
@@ -59,7 +59,7 @@
             android:layout_width="0dp"
             android:layout_height="46dp"
             android:layout_weight="1"
-            android:text="삭제" />
+            android:text="@string/confirm_3" />
     </LinearLayout>
 
 </LinearLayout>
