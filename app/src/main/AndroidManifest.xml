@@ -3,6 +3,9 @@
     xmlns:tools="http://schemas.android.com/tools">
     <!-- 인터넷 사용 권한: Firebase 연결, 약관 웹뷰(WebView)에 필요 -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 현재 위치로 근처 매장 찾기 (beta, NearbyStores): 대략 위치 / 정확한 위치 -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
     <application
         android:name=".MazeApp"

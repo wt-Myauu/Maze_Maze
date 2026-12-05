@@ -99,6 +99,36 @@
         android:text="@string/where_bought_3"
         android:textSize="12sp" />
 
+    <!--
+        근처 매장 목록 (현재 위치로 매장 찾기를 누르면 보임, NearbyStores)
+        - 상태 글자: 위치 찾는 중 / 매장 찾는 중 / 결과 없음 / 오류
+        - 목록 한 줄(item_branch_row): 매장 이름 + '편의점 · 120m', 누르면 매장 종류와 지점명이 채워짐
+    -->
+    <TextView
+        android:id="@+id/tv_nearby_status"
+        style="@style/MazeCaption"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:visibility="gone" />
+
+    <ScrollView
+        android:id="@+id/scroll_nearby"
+        android:layout_width="match_parent"
+        android:layout_height="200dp"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/bg_card"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/list_nearby"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </ScrollView>
+
     <!-- ② 매장 종류 (하나만 선택) -->
     <TextView
         style="@style/MazeLabel"
