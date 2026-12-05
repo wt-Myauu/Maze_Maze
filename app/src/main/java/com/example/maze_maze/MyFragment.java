@@ -178,13 +178,15 @@ public class MyFragment extends Fragment {
      */
     private void uploadProfilePhoto(Uri uri) {
         FirebaseUser user = AppState.user();
-        if (user == null) {
+        if (user == null || !isAdded()) {
             return;
         }
         byte[] bytes;
         try {
             bytes = Photos.toJpeg(requireContext(), uri, 512);
-        } catch (IOException e) {
+        } catch (Exception e) {
+            // 읽을 수 없는 사진 형식 · 권한 문제 등: 앱이 꺼지지 않게 막고 Logcat 'MazeProfile' 에 까닭을 남김
+            android.util.Log.e("MazeProfile", "사진 읽기 실패: " + uri, e);
             Ui.toast(requireContext(), "사진을 불러오지 못했어요");
             return;
         }
@@ -208,6 +210,7 @@ public class MyFragment extends Fragment {
                 .addOnCompleteListener(task -> {
                     uploadingPhoto = false;
                     if (!task.isSuccessful()) {
+                        android.util.Log.e("MazeProfile", "프로필 사진 올리기 실패", task.getException());
                         Ui.toast(app, "프로필 사진을 바꾸지 못했어요. 잠시 후 다시 시도해 주세요");
                         return;
                     }
