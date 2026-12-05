@@ -109,6 +109,7 @@ public class MyFragment extends Fragment {
         boolean loggedIn = AppState.isLoggedIn();
         root.findViewById(R.id.layout_my_logged_out).setVisibility(loggedIn ? View.GONE : View.VISIBLE);
         root.findViewById(R.id.layout_my_logged_in).setVisibility(loggedIn ? View.VISIBLE : View.GONE);
+        root.findViewById(R.id.btn_my_more).setVisibility(loggedIn ? View.VISIBLE : View.GONE);   // ⋮ 은 로그인 후에만
         if (loggedIn) {
             ((TextView) root.findViewById(R.id.tv_my_nickname)).setText(AppState.nickname());
             ((TextView) root.findViewById(R.id.tv_my_email)).setText(AppState.email());
