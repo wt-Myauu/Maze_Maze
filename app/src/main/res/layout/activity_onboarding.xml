@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ┌──────────────────────────────────────────────┐
+    │ [activity_onboarding.xml]  앱 소개 (처음 켰을 때) │
+    │                                     건너뛰기  │
+    │              ( 동그라미 아이콘 )                │
+    │         한·일 편의점 재료로 나만의 조합을         │
+    │              설명 두 줄                        │
+    │                 ● ○ ○ ○                       │
+    │  [                 다음                    ]  │
+    └──────────────────────────────────────────────┘
+    - 옆으로 넘기는 4장 (ViewPager, 한 장 모양은 item_onboarding_page.xml)
+    - 마지막 장에서는 버튼이 '시작하기'로 바뀜
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    android:orientation="vertical">
+
+    <!-- 건너뛰기 → 바로 앱 시작 -->
+    <TextView
+        android:id="@+id/btn_onboarding_skip"
+        style="@style/MazeCaption"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end"
+        android:padding="20dp"
+        android:text="@string/onboarding_skip"
+        android:textSize="14sp" />
+
+    <androidx.viewpager.widget.ViewPager
+        android:id="@+id/pager_onboarding"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <!-- 몇 번째 장인지 점으로 (코드에서 장 수만큼 만듦) -->
+    <LinearLayout
+        android:id="@+id/box_onboarding_dots"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="28dp"
+        android:orientation="horizontal" />
+
+    <Button
+        android:id="@+id/btn_onboarding_next"
+        style="@style/MazeButtonPrimary"
+        android:layout_width="match_parent"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
+        android:layout_marginBottom="24dp"
+        android:text="@string/onboarding_next" />
+</LinearLayout>
