@@ -444,4 +444,5 @@
     <string name="j_nearby_demo">시연용 위치(시부야역) 주변에서 찾아요</string>
     <string name="j_report_store_title">어느 매장에 없었나요?</string>
     <string name="j_viewer_hint">두 손가락으로 확대 · 두 번 톡톡 확대 · 한 번 톡 닫기</string>
+    <string name="j_err_main_photo">대표 사진을 1장 이상 올려 주세요</string>
 </resources>

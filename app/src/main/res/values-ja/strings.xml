@@ -337,4 +337,5 @@
     <string name="j_nearby_demo">デモ用の位置（渋谷駅）の周辺で探します</string>
     <string name="j_report_store_title">どのお店になかったですか？</string>
     <string name="j_viewer_hint">2本指で拡大 · ダブルタップで拡大 · タップで閉じる</string>
+    <string name="j_err_main_photo">メイン写真を1枚以上アップしてください</string>
 </resources>
