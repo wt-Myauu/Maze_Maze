@@ -110,4 +110,27 @@ public final class Photos {
             // Storage 주소가 아님
         }
     }
+
+    /**
+     * 갤러리 열기
+     * - 먼저 안드로이드 사진 선택기(Photo Picker)를 엶
+     * - 사진 선택기가 없는 기기 · 에뮬레이터면 ActivityNotFoundException 이 나서 앱이 꺼지므로,
+     *   그때는 예전 방식(ACTION_GET_CONTENT, 파일 앱에서 사진 고르기)으로 엶
+     * - 둘 다 없으면 토스트만
+     */
+    public static void openGallery(Context context,
+                                   androidx.activity.result.ActivityResultLauncher<androidx.activity.result.PickVisualMediaRequest> picker,
+                                   androidx.activity.result.ActivityResultLauncher<String> fallback) {
+        try {
+            picker.launch(new androidx.activity.result.PickVisualMediaRequest.Builder()
+                    .setMediaType(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                    .build());
+        } catch (android.content.ActivityNotFoundException e) {
+            try {
+                fallback.launch("image/*");
+            } catch (android.content.ActivityNotFoundException e2) {
+                Ui.toast(context, "사진을 고를 수 있는 앱이 없어요");
+            }
+        }
+    }
 }

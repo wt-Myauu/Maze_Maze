@@ -61,6 +61,14 @@ public class MyFragment extends Fragment {
                 }
             });
 
+    /** 사진 선택기가 없는 기기용 예비 갤러리 (파일 앱에서 사진 고르기) → Photos.openGallery */
+    private final ActivityResultLauncher<String> pickGalleryFallback =
+            registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
+                if (uri != null) {
+                    uploadProfilePhoto(uri);
+                }
+            });
+
     private final ActivityResultLauncher<Uri> takePicture =
             registerForActivityResult(new ActivityResultContracts.TakePicture(), saved -> {
                 if (saved && cameraUri != null) {
@@ -92,12 +100,10 @@ public class MyFragment extends Fragment {
                 try {
                     cameraUri = Photos.newCameraUri(requireContext());
                     takePicture.launch(cameraUri);
-                } catch (IOException e) {
+                } catch (IOException | android.content.ActivityNotFoundException e) {
                     Ui.toast(requireContext(), "카메라를 열 수 없어요");
                 }
-            }, () -> pickGallery.launch(new PickVisualMediaRequest.Builder()
-                    .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
-                    .build()));
+            }, () -> Photos.openGallery(requireContext(), pickGallery, pickGalleryFallback));
         });
 
         // ----- ⋮ 옵션 메뉴 (설정 / 로그아웃) -----

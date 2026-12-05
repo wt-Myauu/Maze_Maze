@@ -81,6 +81,14 @@ public class ComboRegisterActivity extends AppCompatActivity {
                 }
             });
 
+    /** 사진 선택기가 없는 기기용 예비 갤러리 (파일 앱에서 사진 고르기) → Photos.openGallery */
+    private final ActivityResultLauncher<String> pickGalleryFallback =
+            registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
+                if (uri != null) {
+                    onPhotoPicked(uri);
+                }
+            });
+
     private final ActivityResultLauncher<Uri> takePicture =
             registerForActivityResult(new ActivityResultContracts.TakePicture(), saved -> {
                 if (saved && cameraUri != null) {
@@ -182,12 +190,10 @@ public class ComboRegisterActivity extends AppCompatActivity {
             try {
                 cameraUri = Photos.newCameraUri(this);
                 takePicture.launch(cameraUri);
-            } catch (IOException e) {
+            } catch (IOException | android.content.ActivityNotFoundException e) {
                 Ui.toast(this, "카메라를 열 수 없어요");
             }
-        }, () -> pickGallery.launch(new PickVisualMediaRequest.Builder()
-                .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
-                .build()));
+        }, () -> Photos.openGallery(this, pickGallery, pickGalleryFallback));
     }
 
     /** 고른 사진을 줄여서 대표 사진 목록이나 순서 칸에 넣음 */
