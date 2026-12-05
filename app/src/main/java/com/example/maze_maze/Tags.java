@@ -33,4 +33,31 @@ public final class Tags {
 
     /** 한 조합에 붙일 수 있는 태그 수 */
     public static final int MAX_PER_COMBO = 5;
+
+    /** 30개 전부 (맛 → 상황 → 조리 방법 순) */
+    public static List<String> all() {
+        java.util.List<String> all = new java.util.ArrayList<>(TASTE);
+        all.addAll(SITUATION);
+        all.addAll(COOKING);
+        return all;
+    }
+
+    /**
+     * 인기 태그 n 개: 조합 수가 많은 순 (같으면 목록 순서)
+     * - counts 가 비어 있으면(아직 못 셌음) 맛 태그 앞에서부터
+     * - 조합이 0개인 태그는 뺌 (counts 를 센 뒤에만)
+     */
+    public static List<String> popular(java.util.Map<String, Integer> counts, int n) {
+        java.util.List<String> list = all();
+        list.sort((a, b) -> Integer.compare(countOf(counts, b), countOf(counts, a)));   // 안정 정렬
+        if (!counts.isEmpty()) {
+            list.removeIf(t -> countOf(counts, t) == 0);
+        }
+        return new java.util.ArrayList<>(list.subList(0, Math.min(n, list.size())));
+    }
+
+    public static int countOf(java.util.Map<String, Integer> counts, String tag) {
+        Integer c = counts.get(tag);
+        return c == null ? 0 : c;
+    }
 }

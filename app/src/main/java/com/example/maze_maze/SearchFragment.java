@@ -74,40 +74,22 @@ public class SearchFragment extends Fragment {
         loadTagCounts();
     }
 
-    /**
-     * 태그별 조합 수 세기: 조합을 최대 300개 읽어 tags 를 셈 → 인기 태그 다시 그리기
-     */
-    @SuppressWarnings("unchecked")
+    /** 태그별 조합 수 세기 (Db.tagCounts) → 인기 태그 다시 그리기 */
     private void loadTagCounts() {
-        Db.store().collection(Db.COMBOS).limit(300).get().addOnSuccessListener(snapshot -> {
+        Db.tagCounts().addOnSuccessListener(counts -> {
             if (!isAdded() || getView() == null) {
                 return;
             }
             tagCounts.clear();
-            for (com.google.firebase.firestore.DocumentSnapshot doc : snapshot.getDocuments()) {
-                List<String> tags = (List<String>) doc.get("tags");
-                if (tags != null) {
-                    for (String t : tags) {
-                        tagCounts.merge(t, 1, Integer::sum);
-                    }
-                }
-            }
+            tagCounts.putAll(counts);
             renderPopular();
         });
     }
 
-    /** 인기 태그 6개: 조합 수가 많은 순 (같으면 Tags.java 순서), 아직 못 셌으면 맛 태그 앞 6개 */
+    /** 인기 태그 6개: 조합 수가 많은 순 (Tags.popular) */
     private void renderPopular() {
-        List<String> all = new ArrayList<>(Tags.TASTE);
-        all.addAll(Tags.SITUATION);
-        all.addAll(Tags.COOKING);
-        List<String> popular = new ArrayList<>(all);
-        popular.sort((a, b) -> Integer.compare(count(b), count(a)));   // 안정 정렬: 같으면 원래 순서
-        if (!tagCounts.isEmpty()) {
-            popular.removeIf(t -> count(t) == 0);   // 조합이 없는 태그는 인기 태그에서 뺌
-        }
-        popular = popular.subList(0, Math.min(POPULAR_COUNT, popular.size()));
-        List<TextView> chips = Ui.fillTagChips(requireView().findViewById(R.id.group_popular_tags), popular, R.layout.item_tag_button);
+        List<TextView> chips = Ui.fillTagChips(requireView().findViewById(R.id.group_popular_tags),
+                Tags.popular(tagCounts, POPULAR_COUNT), R.layout.item_tag_button);
         bindTagButtons(chips);
     }
 
@@ -123,8 +105,7 @@ public class SearchFragment extends Fragment {
     }
 
     private int count(String tag) {
-        Integer n = tagCounts.get(tag);
-        return n == null ? 0 : n;
+        return Tags.countOf(tagCounts, tag);
     }
 
     /** '모든 태그 보기' 시트 (dialog_tag_picker): 맛 · 상황 · 조리 방법 30개, 누르면 닫고 바로 검색 */

@@ -103,6 +103,23 @@ public final class Db {
         return query.limit(100).get();
     }
 
+    /** 태그별 조합 수 (조합 최대 300개를 읽어 tags 를 셈) → 인기 태그 · 태그 옆 숫자 */
+    @SuppressWarnings("unchecked")
+    public static Task<Map<String, Integer>> tagCounts() {
+        return store().collection(COMBOS).limit(300).get().continueWith(task -> {
+            Map<String, Integer> counts = new HashMap<>();
+            for (DocumentSnapshot doc : task.getResult().getDocuments()) {
+                List<String> tags = (List<String>) doc.get("tags");
+                if (tags != null) {
+                    for (String t : tags) {
+                        counts.merge(t, 1, Integer::sum);
+                    }
+                }
+            }
+            return counts;
+        });
+    }
+
     /** 마이 > 올린 조합: 작성자가 uid 인 조합 */
     public static Task<QuerySnapshot> myCombos(String uid) {
         return store().collection(COMBOS).whereEqualTo("authorUid", uid).get();

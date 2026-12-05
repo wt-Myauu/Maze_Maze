@@ -9,11 +9,13 @@
     │  조리 방법 [전자레인지 4] ...                     │
     └──────────────────────────────────────────────┘
     - 검색 화면의 '모든 태그 보기 ›' 를 누르면 올라옴
-    - 태그를 누르면 창이 닫히고 바로 그 태그로 검색 결과 (SearchFragment.openTagSearch)
+    - 검색 화면에서 열면: 태그를 누르면 창이 닫히고 바로 그 태그로 검색 결과 (SearchFragment.openTagSearch)
+    - 조합 등록에서 열면: 체크 칩으로 여러 개(최대 5개) 고르고 [선택 완료] (ComboRegisterActivity)
     - 태그 옆 숫자 = 그 태그가 붙은 조합 수, 0개인 태그는 흐리게
     - 태그가 많아서 창 안쪽을 위아래로 밀어서 봄
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -66,39 +68,50 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:layout_marginBottom="6dp"
+                android:layout_marginBottom="8dp"
                 android:text="@string/combo_register_9" />
 
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/group_tags_taste"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                app:chipSpacingVertical="8dp" />
 
             <TextView
                 style="@style/MazeCaption"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:layout_marginBottom="6dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="8dp"
                 android:text="@string/combo_register_10" />
 
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/group_tags_situation"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                app:chipSpacingVertical="8dp" />
 
             <TextView
                 style="@style/MazeCaption"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:layout_marginBottom="6dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="8dp"
                 android:text="@string/j_tag_cooking" />
 
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/group_tags_cooking"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                app:chipSpacingVertical="8dp" />
         </LinearLayout>
     </ScrollView>
+
+    <!-- 선택 완료 (조합 등록에서 열었을 때만 보임: 여러 개 고른 뒤 닫기) -->
+    <Button
+        android:id="@+id/btn_tags_done"
+        style="@style/MazeButtonPrimary"
+        android:layout_marginTop="12dp"
+        android:text="@string/where_bought_8"
+        android:visibility="gone" />
 </LinearLayout>

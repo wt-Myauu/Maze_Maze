@@ -19,6 +19,7 @@
     - 칩을 누를 때마다 [조합 N개 보기]의 N 이 바로 바뀝니다.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -86,7 +87,8 @@
     <com.google.android.material.chip.ChipGroup
         android:id="@+id/group_filter_taste"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        app:chipSpacingVertical="8dp" />
 
     <!-- ===================== ② 상황 ===================== -->
     <TextView
@@ -101,7 +103,8 @@
     <com.google.android.material.chip.ChipGroup
         android:id="@+id/group_filter_situation"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        app:chipSpacingVertical="8dp" />
 
     <!-- 조리 방법 (호텔 방에서 만들 수 있는지: 전자레인지 · 뜨거운 물 등) -->
     <TextView
@@ -115,7 +118,8 @@
     <com.google.android.material.chip.ChipGroup
         android:id="@+id/group_filter_cooking"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        app:chipSpacingVertical="8dp" />
 
     <!-- 구분선 -->
     <View

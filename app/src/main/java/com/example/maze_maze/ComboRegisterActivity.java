@@ -51,8 +51,12 @@ public class ComboRegisterActivity extends AppCompatActivity {
 
     private static final int MAX_PHOTOS = 5;
     private static final int MAX_TAGS = Tags.MAX_PER_COMBO;
-    /** 맛 · 상황 · 조리 방법 태그 칩이 들어가는 칸 */
-    private static final int[] TAG_GROUPS = {R.id.group_reg_taste, R.id.group_reg_situation, R.id.group_reg_cooking};
+    /** 고른 태그 (저장 값, 고른 순서대로) */
+    private final java.util.LinkedHashSet<String> selectedTags = new java.util.LinkedHashSet<>();
+    /** 태그별 조합 수 (인기 태그 고르기용, Db.tagCounts) */
+    private final java.util.Map<String, Integer> tagCounts = new java.util.HashMap<>();
+    /** 인기 태그로 보여 줄 개수 */
+    private static final int POPULAR_COUNT = 6;
 
     private String editId;
     /** 조합을 올린 뒤 '발견 매장'으로 기록할 제품 줄 (새로 고른 제품 · 구매처를 바꾼 제품) */
@@ -140,19 +144,16 @@ public class ComboRegisterActivity extends AppCompatActivity {
         steps.removeAllViews();
         findViewById(R.id.btn_add_step).setOnClickListener(v -> addStep("", null));
 
-        // ----- 맛 · 상황 · 조리 방법 태그 (Tags.java 목록으로 칩을 만들고, 합쳐서 최대 MAX_TAGS 개) -----
-        Ui.fillTagChips(findViewById(R.id.group_reg_taste), Tags.TASTE, R.layout.item_tag_check);
-        Ui.fillTagChips(findViewById(R.id.group_reg_situation), Tags.SITUATION, R.layout.item_tag_check);
-        Ui.fillTagChips(findViewById(R.id.group_reg_cooking), Tags.COOKING, R.layout.item_tag_check);
-        for (CheckBox tag : allTagChips()) {
-            tag.setOnCheckedChangeListener((button, isChecked) -> {
-                if (isChecked && checkedTags().size() > MAX_TAGS) {
-                    button.setChecked(false);
-                    Ui.toast(this, "태그는 최대 " + MAX_TAGS + "개까지 고를 수 있어요");
-                }
-                updateCounts();
-            });
-        }
+        // ----- 태그: 인기 태그 6개(+ 이미 고른 태그) 를 보여 주고, 나머지는 '모든 태그 보기' 시트에서 (합쳐서 최대 MAX_TAGS 개) -----
+        renderTags();
+        Db.tagCounts().addOnSuccessListener(counts -> {
+            tagCounts.clear();
+            tagCounts.putAll(counts);
+            if (!isFinishing()) {
+                renderTags();
+            }
+        });
+        findViewById(R.id.btn_reg_all_tags).setOnClickListener(v -> showAllTags());
 
         btnSubmit.setOnClickListener(v -> submit());
 
@@ -344,23 +345,74 @@ public class ComboRegisterActivity extends AppCompatActivity {
     // =====================================================================
 
     private List<String> checkedTags() {
-        List<String> tags = new ArrayList<>();
-        for (int id : TAG_GROUPS) {
-            tags.addAll(Ui.checkedKeys(findViewById(id)));   // 저장은 한국어 값 (화면 글자는 언어에 따라 다름)
-        }
-        return tags;
+        return new ArrayList<>(selectedTags);   // 저장은 한국어 값 (화면 글자는 언어에 따라 다름)
     }
 
-    /** 태그 칩 전부 (맛 · 상황 · 조리 방법) */
-    private List<CheckBox> allTagChips() {
-        List<CheckBox> chips = new ArrayList<>();
-        for (int id : TAG_GROUPS) {
-            ViewGroup group = findViewById(id);
-            for (int i = 0; i < group.getChildCount(); i++) {
-                chips.add((CheckBox) group.getChildAt(i));
+    /** 태그 칸: 고른 태그 먼저, 그다음 인기 태그 (합쳐서 최소 6개 보이게) */
+    private void renderTags() {
+        List<String> shown = new ArrayList<>(selectedTags);
+        for (String tag : Tags.popular(tagCounts, POPULAR_COUNT)) {
+            if (!shown.contains(tag)) {
+                shown.add(tag);
             }
         }
-        return chips;
+        List<TextView> chips = Ui.fillTagChips(findViewById(R.id.group_reg_tags), shown, R.layout.item_tag_check);
+        bindTagChecks(chips, null);
+        updateCounts();
+    }
+
+    /**
+     * 태그 체크 칩: 지금 고른 태그면 체크, 누르면 고르기 / 빼기 (최대 MAX_TAGS 개)
+     * @param onChange 바뀔 때마다 할 일 (없으면 null)
+     */
+    private void bindTagChecks(List<TextView> chips, Runnable onChange) {
+        for (TextView view : chips) {
+            CheckBox chip = (CheckBox) view;
+            String key = Labels.keyOf(chip);
+            chip.setChecked(selectedTags.contains(key));
+            chip.setOnCheckedChangeListener((button, isChecked) -> {
+                if (isChecked && !selectedTags.contains(key) && selectedTags.size() >= MAX_TAGS) {
+                    button.setChecked(false);
+                    Ui.toast(this, "태그는 최대 " + MAX_TAGS + "개까지 고를 수 있어요");
+                    return;
+                }
+                if (isChecked) {
+                    selectedTags.add(key);
+                } else {
+                    selectedTags.remove(key);
+                }
+                updateCounts();
+                if (onChange != null) {
+                    onChange.run();
+                }
+            });
+        }
+    }
+
+    /** '모든 태그 보기' 시트: 맛 · 상황 · 조리 방법 30개를 체크 칩으로, [선택 완료] 또는 닫으면 태그 칸 다시 그리기 */
+    private void showAllTags() {
+        com.google.android.material.bottomsheet.BottomSheetDialog dialog = Ui.bottomSheet(this, R.layout.dialog_tag_picker);
+        List<TextView> chips = new ArrayList<>();
+        chips.addAll(Ui.fillTagChips(dialog.findViewById(R.id.group_tags_taste), Tags.TASTE, R.layout.item_tag_check));
+        chips.addAll(Ui.fillTagChips(dialog.findViewById(R.id.group_tags_situation), Tags.SITUATION, R.layout.item_tag_check));
+        chips.addAll(Ui.fillTagChips(dialog.findViewById(R.id.group_tags_cooking), Tags.COOKING, R.layout.item_tag_check));
+        bindTagChecks(chips, null);
+        View done = dialog.findViewById(R.id.btn_tags_done);
+        done.setVisibility(View.VISIBLE);
+        done.setOnClickListener(v -> dialog.dismiss());
+        dialog.findViewById(R.id.btn_tags_close).setOnClickListener(v -> dialog.dismiss());
+        dialog.setOnDismissListener(d -> renderTags());
+        // 시트가 화면보다 길어지지 않게 스크롤 높이를 화면의 55% 까지로
+        View scroll = dialog.findViewById(R.id.scroll_tags);
+        scroll.post(() -> {
+            int max = (int) (getResources().getDisplayMetrics().heightPixels * 0.55f);
+            if (scroll.getHeight() > max) {
+                ViewGroup.LayoutParams lp = scroll.getLayoutParams();
+                lp.height = max;
+                scroll.setLayoutParams(lp);
+            }
+        });
+        dialog.show();
     }
 
     private void updateCounts() {
@@ -406,11 +458,11 @@ public class ComboRegisterActivity extends AppCompatActivity {
                 addStep("", null);
             }
             List<String> tags = (List<String>) doc.get("tags");
+            selectedTags.clear();
             if (tags != null) {
-                for (CheckBox tag : allTagChips()) {
-                    tag.setChecked(tags.contains(Labels.keyOf(tag)));
-                }
+                selectedTags.addAll(tags);
             }
+            renderTags();
             updateCounts();
         }).addOnFailureListener(e -> Ui.toast(this, "조합을 불러오지 못했어요"));
     }
