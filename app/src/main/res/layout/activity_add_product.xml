@@ -18,7 +18,7 @@
     │   찾는 제품이 없나요? 새 제품으로 직접 입력 ›        │
     │                                              │
     │  [공통] 어디서 샀나요? [ 📍 매장 선택       › ]    │
-    │   (검색에서 고른 제품은 많이 제보된 매장으로 미리 채움) │
+    │   [세븐일레븐 난바 (3)] [로손 신주쿠] ... ← 판 곳  │
     │                                              │
     │  [               추가하기               ]       │
     └──────────────────────────────────────────────┘
@@ -277,7 +277,7 @@
             <!--
                 ===================== C. 어디서 샀나요? (A · B 공통) =====================
                 - 새 제품이든 검색해서 고른 제품이든 내가 산 매장을 꼭 고름 (안 고르면 추가 안 됨)
-                - 검색에서 제품을 고르면 그 제품에서 가장 많이 제보된 매장으로 미리 채워 둠 → 같으면 그대로, 다르면 눌러서 변경
+                - 검색에서 제품을 고르면 그 제품이 팔렸던 매장들을 칩으로 보여 줌 → 산 곳을 누르거나, 없으면 칸을 눌러 직접 고름
                 - 누르면 매장 선택 창(dialog_where_bought, 이전 제보 지점 추천 칩 포함)
             -->
             <TextView
@@ -315,6 +315,26 @@
                     android:contentDescription="매장 선택하기"
                     android:src="@drawable/ic_chevron_right" />
             </LinearLayout>
+
+            <!--
+                이 제품이 팔렸던 곳 (검색에서 고른 제품일 때만, 제보 많은 순 최대 6곳)
+                - 같은 제품도 여러 매장에 퍼져 있으므로 하나로 정해 두지 않고, 내가 산 곳을 눌러서 고름
+                - 목록에 없으면 위 칸을 눌러 직접 고름
+            -->
+            <HorizontalScrollView
+                android:id="@+id/scroll_known_stores"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:scrollbars="none"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:id="@+id/box_known_stores"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
 
             <TextView
                 android:id="@+id/tv_store_hint"

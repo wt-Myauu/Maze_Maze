@@ -260,12 +260,19 @@ public class ComboRegisterActivity extends AppCompatActivity {
         Map<String, Object> product = (Map<String, Object>) row.getTag();
         Object id = product.get("productId");
         StorePicker.showWhereBought(this, String.valueOf(product.get("name")), id == null ? null : id.toString(),
-                text(product, "storeType"), text(product, "storeName"), (type, branch) -> {
+                text(product, "storeType"), text(product, "storeName"), boughtAtOf(product), (type, branch, day) -> {
                     product.put("storeType", type);
                     product.put("storeName", branch);
+                    product.put("boughtAt", day);
                     ((TextView) row.findViewById(R.id.tv_reg_product_store)).setText(storeText(product));
                     foundToRecord.add(row);
                 });
+    }
+
+    /** 제품의 구매한 날 (밀리초, 없으면 0) */
+    private static long boughtAtOf(Map<String, Object> product) {
+        Object value = product.get("boughtAt");
+        return value instanceof Number ? ((Number) value).longValue() : 0;
     }
 
     private static String text(Map<String, Object> map, String key) {
@@ -273,14 +280,11 @@ public class ComboRegisterActivity extends AppCompatActivity {
         return value == null ? "" : value.toString();
     }
 
-    /** "편의점 · 세븐일레븐 난바역점" */
+    /** "편의점 · 세븐일레븐 난바역점 · 12.05 구매" (구매한 날이 있으면 붙임) */
     private static String storeText(Map<String, Object> product) {
-        Object type = product.get("storeType");
-        Object name = product.get("storeName");
-        if (name != null && !name.toString().isEmpty() && !name.equals(type)) {
-            return (type == null ? "" : type + " · ") + name;
-        }
-        return type == null ? "" : type.toString();
+        String store = StorePicker.storeText(text(product, "storeType"), text(product, "storeName"));
+        long day = boughtAtOf(product);
+        return day > 0 ? store + " · " + StorePicker.dayText(day) + " 구매" : store;
     }
 
     // =====================================================================
@@ -510,7 +514,7 @@ public class ComboRegisterActivity extends AppCompatActivity {
             String productId = text(product, "productId");
             String type = text(product, "storeType");
             if (!productId.isEmpty() && !type.isEmpty()) {
-                Db.reportFound(productId, type, text(product, "storeName"));
+                Db.reportFound(productId, type, text(product, "storeName"), boughtAtOf(product));
             }
         }
         foundToRecord.clear();

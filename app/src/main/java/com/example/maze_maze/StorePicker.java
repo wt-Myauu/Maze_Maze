@@ -28,7 +28,8 @@ import java.util.Locale;
  *     · 같은 매장 종류 + 지점명(띄어쓰기 무시)은 하나로 묶고, 제보가 많은 곳부터 (같으면 최근순)
  *     · 고른 매장 종류의 지점만, 지점명 칸에 친 글자가 들어간 지점만 보여 줌 (최대 6개)
  *     · 칩을 누르면 매장 종류와 지점명이 그대로 채워짐 → 같은 매장을 같은 이름으로 기록
- * - topStore        : 그 제품에서 가장 많이 제보된 매장 (제품을 고를 때 구매처를 미리 채우는 데 씀)
+ * - suggestionsOf   : 그 제품이 팔렸던 매장 목록 (제품 추가 화면의 '이 제품을 판 곳' 칩에도 씀)
+ * - 구매한 날: 오늘 / 날짜 선택(달력, 최근 30일 안) → OnPicked 로 함께 넘김
  */
 public final class StorePicker {
 
@@ -41,7 +42,8 @@ public final class StorePicker {
 
     /** 매장을 다 골랐을 때 */
     public interface OnPicked {
-        void picked(String storeType, String branch);
+        /** boughtAt: 구매한 날 (밀리초) */
+        void picked(String storeType, String branch, long boughtAt);
     }
 
     /** 이전에 제보된 지점 하나 */
@@ -78,12 +80,6 @@ public final class StorePicker {
         List<Suggestion> all = new ArrayList<>(byKey.values());
         all.sort((x, y) -> Integer.compare(y.count, x.count));   // 안정 정렬: 수가 같으면 최근순 유지
         return all;
-    }
-
-    /** 가장 많이 제보된 매장 (없으면 null) */
-    public static Suggestion topStore(List<DocumentSnapshot> docs) {
-        List<Suggestion> all = suggestionsOf(docs);
-        return all.isEmpty() ? null : all.get(0);
     }
 
     /** "편의점 · 세븐일레븐 시부야점" (있는 것만) */
@@ -182,9 +178,10 @@ public final class StorePicker {
      * @param productId   추천 칩을 만들 제품 (새 제품이면 null → 칩 없음)
      * @param type        미리 골라 둘 매장 종류 (없으면 편의점)
      * @param branch      미리 채워 둘 지점명
+     * @param boughtAt    미리 골라 둘 구매한 날 (0 이면 오늘)
      */
     public static void showWhereBought(Activity activity, String productName, String productId,
-                                       String type, String branch, OnPicked onPicked) {
+                                       String type, String branch, long boughtAt, OnPicked onPicked) {
         BottomSheetDialog dialog = Ui.bottomSheet(activity, R.layout.dialog_where_bought);
         dialog.findViewById(R.id.btn_where_close).setOnClickListener(v -> dialog.dismiss());
         dialog.findViewById(R.id.btn_find_by_location).setOnClickListener(v ->
@@ -192,7 +189,8 @@ public final class StorePicker {
 
         ((TextView) dialog.findViewById(R.id.tv_where_product)).setText(
                 productName == null || productName.isEmpty() ? "새 제품" : productName);
-        ((TextView) dialog.findViewById(R.id.rb_where_today)).setText("오늘 (" + DAY.format(new Date()) + ")");
+        long[] picked = {boughtAt > 0 && !isToday(boughtAt) ? boughtAt : 0};   // 0 = 오늘
+        bindDate(activity, dialog, picked);
 
         RadioGroup group = dialog.findViewById(R.id.rg_where_store_type);
         EditText input = dialog.findViewById(R.id.et_where_branch);
@@ -210,8 +208,65 @@ public final class StorePicker {
                 return;
             }
             dialog.dismiss();
-            onPicked.picked(checked.getText().toString(), input.getText().toString().trim());
+            onPicked.picked(checked.getText().toString(), input.getText().toString().trim(),
+                    picked[0] > 0 ? picked[0] : System.currentTimeMillis());
         });
         dialog.show();
+    }
+
+    // =====================================================================
+    // 구매한 날
+    // =====================================================================
+
+    private static boolean isToday(long millis) {
+        return DAY.format(new Date(millis)).equals(DAY.format(new Date()));
+    }
+
+    /** "12.05" */
+    public static String dayText(long millis) {
+        return DAY.format(new Date(millis));
+    }
+
+    /**
+     * 구매한 날 라디오: [오늘 (12.05)] / [날짜 선택]
+     * - '날짜 선택'을 누를 때마다 달력(DatePickerDialog)을 띄움. 오늘까지, 최근 30일 안에서만 고를 수 있음
+     * - 고르면 버튼 글자가 '12.03' 처럼 바뀌고, 취소하면 원래 고른 쪽으로 되돌림
+     * @param picked picked[0] 에 고른 날(밀리초)을 넣음. 0 이면 오늘
+     */
+    private static void bindDate(Activity activity, BottomSheetDialog dialog, long[] picked) {
+        RadioButton today = dialog.findViewById(R.id.rb_where_today);
+        RadioButton pick = dialog.findViewById(R.id.rb_where_pick_date);
+        today.setText("오늘 (" + DAY.format(new Date()) + ")");
+        Runnable show = () -> {
+            if (picked[0] > 0) {
+                pick.setText(DAY.format(new Date(picked[0])));
+                pick.setChecked(true);
+            } else {
+                pick.setText("날짜 선택");
+                today.setChecked(true);
+            }
+        };
+        show.run();
+        today.setOnClickListener(v -> {
+            picked[0] = 0;
+            show.run();
+        });
+        pick.setOnClickListener(v -> {
+            java.util.Calendar cal = java.util.Calendar.getInstance();
+            if (picked[0] > 0) {
+                cal.setTimeInMillis(picked[0]);
+            }
+            android.app.DatePickerDialog dlg = new android.app.DatePickerDialog(activity, (view, y, m, d) -> {
+                java.util.Calendar chosen = java.util.Calendar.getInstance();
+                chosen.set(y, m, d, 12, 0, 0);
+                picked[0] = isToday(chosen.getTimeInMillis()) ? 0 : chosen.getTimeInMillis();
+                show.run();
+            }, cal.get(java.util.Calendar.YEAR), cal.get(java.util.Calendar.MONTH), cal.get(java.util.Calendar.DAY_OF_MONTH));
+            long now = System.currentTimeMillis();
+            dlg.getDatePicker().setMaxDate(now);
+            dlg.getDatePicker().setMinDate(now - 30L * 24 * 60 * 60 * 1000);
+            dlg.setOnCancelListener(d -> show.run());   // 취소하면 원래 고른 쪽으로
+            dlg.show();
+        });
     }
 }

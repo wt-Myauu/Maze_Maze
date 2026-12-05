@@ -34,7 +34,7 @@ import java.util.Map;
  * - 검색칸에 글자를 쓰면        → Firestore products 에서 이름이 그 글자로 시작하는 제품을 찾아 목록으로 보여 줌
  * - 검색칸을 비우면 · '새 제품으로 직접 입력' → 새 제품 입력칸
  * - 검색 결과 한 줄 누르기       → 그 제품을 고름 (라디오 표시)
- *                               + 그 제품에서 가장 많이 제보된 매장으로 '어디서 샀나요?'를 미리 채움
+ *                               + 그 제품이 팔렸던 매장들을 칩으로 보여 줌 (제보 많은 순) → 산 곳을 누르면 그 매장으로
  * - 사진 칸                    → 카메라 촬영 / 갤러리 선택 → 미리보기
  * - 어디서 샀나요? (새 제품 · 고른 제품 공통, 꼭 골라야 함)
  *                             → '어디서 샀나요?' 시트 (StorePicker, 이전 제보 지점 추천 칩) → 고른 매장이 버튼에 표시됨
@@ -55,6 +55,8 @@ public class AddProductActivity extends AppCompatActivity {
     public static final String EXTRA_STORE_NAME = "store_name";
     /** 이 화면에서 새로 만든 제품이면 true (만들 때 발견 매장도 이미 기록됨) */
     public static final String EXTRA_NEW_PRODUCT = "new_product";
+    /** 구매한 날 (밀리초) */
+    public static final String EXTRA_BOUGHT_AT = "bought_at";
 
     private EditText search;
     private ViewGroup results;
@@ -63,6 +65,8 @@ public class AddProductActivity extends AppCompatActivity {
     /** '어디서 샀나요?' 시트에서 고른 매장 (안 골랐으면 null) */
     private String storeType;
     private String storeName;
+    /** 구매한 날 (밀리초, 0 이면 아직 안 고름) */
+    private long boughtAt;
     /** 검색 목록에서 고른 제품 (없으면 null) */
     private Map<String, Object> picked;
     /** 새 제품 사진 (줄인 JPEG, 없으면 null) */
@@ -137,7 +141,7 @@ public class AddProductActivity extends AppCompatActivity {
                 .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
                 .build())));
         findViewById(R.id.btn_select_store).setOnClickListener(v -> showWhereBought());
-        setStore(null, null, false);
+        setStore(null, null, 0);
 
         btnSubmit.setOnClickListener(v -> submit());
     }
@@ -149,7 +153,8 @@ public class AddProductActivity extends AppCompatActivity {
         if (picked != null) {
             // 고른 제품이 바뀌거나 새 제품 입력으로 넘어가면, 그 제품 기준으로 채워 둔 매장은 지움
             picked = null;
-            setStore(null, null, false);
+            setStore(null, null, 0);
+            showKnownStores(null);
         }
     }
 
@@ -185,23 +190,50 @@ public class AddProductActivity extends AppCompatActivity {
 
     /**
      * 검색 목록에서 제품 고르기
-     * - 그 제품에서 가장 많이 제보된 매장(제보가 없으면 처음 등록된 매장)으로 '어디서 샀나요?'를 미리 채움
+     * - 같은 제품도 여러 매장에 퍼져 있으므로 매장을 하나로 정해 두지 않음
+     * - 대신 그 제품이 팔렸던 매장들을 칩으로 보여 주고, 사용자가 산 곳을 누르게 함
      */
     private void pick(RadioButton radio, Map<String, Object> product) {
         selectOnly(radio);
+        if (picked == product) {
+            return;
+        }
         picked = product;
-        setStore(text(product, "storeType"), text(product, "storeName"), true);
+        setStore(null, null, 0);
+        showKnownStores(null);
         String productId = text(product, "productId");
         if (productId.isEmpty()) {
             return;
         }
         Db.foundStoreHistory(productId).addOnSuccessListener(snapshot -> {
-            StorePicker.Suggestion top = StorePicker.topStore(snapshot.getDocuments());
-            // 그사이 다른 제품을 골랐거나 사용자가 직접 매장을 바꿨으면 덮어쓰지 않음
-            if (top != null && picked == product && storeFromPrefill) {
-                setStore(top.type, top.branch, true);
+            if (picked == product) {   // 그사이 다른 제품을 고르지 않았을 때만
+                showKnownStores(StorePicker.suggestionsOf(snapshot.getDocuments()));
             }
         });
+    }
+
+    /** '이 제품을 판 곳' 칩 (제보 많은 순 최대 6곳). null · 빈 목록이면 숨김 */
+    private void showKnownStores(java.util.List<StorePicker.Suggestion> stores) {
+        ViewGroup box = findViewById(R.id.box_known_stores);
+        box.removeAllViews();
+        if (stores != null) {
+            for (StorePicker.Suggestion store : stores) {
+                if (box.getChildCount() >= 6) {
+                    break;
+                }
+                TextView chip = (TextView) getLayoutInflater().inflate(R.layout.item_branch_chip, box, false);
+                chip.setText(store.count > 1 ? store.branch + " (" + store.count + ")" : store.branch);
+                chip.setOnClickListener(v -> setStore(store.type, store.branch, System.currentTimeMillis()));
+                box.addView(chip);
+            }
+        }
+        boolean any = box.getChildCount() > 0;
+        findViewById(R.id.scroll_known_stores).setVisibility(any ? View.VISIBLE : View.GONE);
+        if (storeType == null) {
+            ((TextView) findViewById(R.id.tv_store_hint)).setText(any
+                    ? "이 제품이 팔렸던 곳이에요. 산 곳을 누르거나, 없으면 위 칸을 눌러 골라 주세요"
+                    : "고른 매장은 이 제품의 발견 매장에도 기록돼요");
+        }
     }
 
     /** 검색 결과의 라디오 버튼은 줄마다 따로 있으므로, 고른 것만 켜고 나머지는 끔 */
@@ -231,9 +263,6 @@ public class AddProductActivity extends AppCompatActivity {
         findViewById(R.id.iv_new_product_camera).setVisibility(View.GONE);
     }
 
-    /** 미리 채운 매장이면 true (사용자가 직접 고르면 false) */
-    private boolean storeFromPrefill;
-
     /** '어디서 샀나요?' 바텀 시트 (StorePicker) → 고른 매장을 버튼에 표시 */
     private void showWhereBought() {
         boolean searching = findViewById(R.id.layout_product_search_result).getVisibility() == View.VISIBLE;
@@ -246,30 +275,27 @@ public class AddProductActivity extends AppCompatActivity {
                 : ((EditText) findViewById(R.id.et_new_product_name)).getText().toString().trim();
         String productId = searching ? text(picked, "productId") : null;
         StorePicker.showWhereBought(this, name, productId, storeType == null ? getString(R.string.store_cvs) : storeType,
-                storeName, (type, branch) -> setStore(type, branch, false));
+                storeName, boughtAt, this::setStore);
     }
 
-    /** 고른 매장을 '어디서 샀나요?' 버튼에 표시 (type 이 null 이면 '매장 선택'으로 되돌림) */
-    private void setStore(String type, String branch, boolean prefilled) {
+    /** 고른 매장 · 구매한 날을 '어디서 샀나요?' 칸에 표시 (type 이 null 이면 '매장 선택'으로 되돌림) */
+    private void setStore(String type, String branch, long day) {
         TextView selected = findViewById(R.id.tv_selected_store);
-        TextView hint = findViewById(R.id.tv_store_hint);
         if (type == null || type.isEmpty()) {
             storeType = null;
             storeName = null;
-            storeFromPrefill = false;
+            boughtAt = 0;
             selected.setText("매장 선택");
             selected.setTextColor(getColor(R.color.text_hint));
-            hint.setText("고른 매장은 이 제품의 발견 매장에도 기록돼요");
+            ((TextView) findViewById(R.id.tv_store_hint)).setText("고른 매장은 이 제품의 발견 매장에도 기록돼요");
             return;
         }
         storeType = type;
         storeName = branch == null ? "" : branch;
-        storeFromPrefill = prefilled;
-        selected.setText(storeText(storeType, storeName));
+        boughtAt = day > 0 ? day : System.currentTimeMillis();
+        selected.setText(storeText(storeType, storeName) + " · " + StorePicker.dayText(boughtAt));
         selected.setTextColor(getColor(R.color.text_main));
-        hint.setText(prefilled
-                ? "많이 제보된 매장으로 채워 뒀어요. 다른 곳에서 샀으면 눌러서 바꿔 주세요"
-                : "고른 매장은 이 제품의 발견 매장에도 기록돼요");
+        ((TextView) findViewById(R.id.tv_store_hint)).setText("고른 매장은 이 제품의 발견 매장에도 기록돼요. 날짜를 바꾸려면 눌러 주세요");
     }
 
     // =====================================================================
@@ -293,6 +319,7 @@ public class AddProductActivity extends AppCompatActivity {
                     // 내 조합에는 '내가 산 매장'을 넣음 (처음 등록한 사람의 매장이 아니라)
                     product.put("storeType", storeType);
                     product.put("storeName", storeName);
+                    product.put("boughtAt", boughtAt);
                     finishWith(product, false);
                     return;
                 }
@@ -327,7 +354,7 @@ public class AddProductActivity extends AppCompatActivity {
         Task<String> upload = photo == null
                 ? Tasks.forResult("")
                 : Photos.upload("products/" + productId + ".jpg", photo);
-        upload.continueWithTask(task -> Db.createProduct(doc, name, nameJp, task.getResult(), storeType, storeName))
+        upload.continueWithTask(task -> Db.createProduct(doc, name, nameJp, task.getResult(), storeType, storeName, boughtAt))
                 .addOnSuccessListener(product -> finishWith(product, true))
                 .addOnFailureListener(e -> {
                     setLoading(false);
@@ -345,6 +372,7 @@ public class AddProductActivity extends AppCompatActivity {
         result.putExtra(EXTRA_STORE_TYPE, text(product, "storeType"));
         result.putExtra(EXTRA_STORE_NAME, text(product, "storeName"));
         result.putExtra(EXTRA_NEW_PRODUCT, isNew);
+        result.putExtra(EXTRA_BOUGHT_AT, boughtAt);
         setResult(RESULT_OK, result);
         finish();
     }
@@ -358,6 +386,10 @@ public class AddProductActivity extends AppCompatActivity {
         p.put("photoUrl", data.getStringExtra(EXTRA_PHOTO_URL));
         p.put("storeType", data.getStringExtra(EXTRA_STORE_TYPE));
         p.put("storeName", data.getStringExtra(EXTRA_STORE_NAME));
+        long boughtAt = data.getLongExtra(EXTRA_BOUGHT_AT, 0);
+        if (boughtAt > 0) {
+            p.put("boughtAt", boughtAt);   // 구매한 날 (combos.products[] 에도 저장됨)
+        }
         return p;
     }
 

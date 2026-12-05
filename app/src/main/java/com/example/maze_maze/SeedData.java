@@ -212,7 +212,7 @@ public final class SeedData {
                     ? Tasks.forResult("")
                     : Photos.upload("products/" + p.id + ".jpg", readRaw(context, p.photoRes));
             return photo.continueWithTask(t ->
-                    Db.createProduct(doc, p.name, p.nameJp, t.getResult(), p.storeType, p.storeName));
+                    Db.createProduct(doc, p.name, p.nameJp, t.getResult(), p.storeType, p.storeName, 0));
         });
     }
 

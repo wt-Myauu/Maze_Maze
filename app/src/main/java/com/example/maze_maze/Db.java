@@ -230,7 +230,8 @@ public final class Db {
      * 성공하면 조합에 넣을 제품 모양(Map)을 돌려줌
      */
     public static Task<Map<String, Object>> createProduct(DocumentReference doc, String name, String nameJp,
-                                                          String photoUrl, String storeType, String storeName) {
+                                                          String photoUrl, String storeType, String storeName,
+                                                          long boughtAt) {
         String uid = AppState.user().getUid();
 
         Map<String, Object> product = new HashMap<>();
@@ -248,7 +249,9 @@ public final class Db {
         found.put("uid", uid);
         found.put("storeType", storeType);
         found.put("branch", storeName);
-        found.put("createdAt", FieldValue.serverTimestamp());
+        // 며칠 전에 산 제품이면 그 날짜로 (오늘이면 서버 시각)
+        boolean recent = boughtAt <= 0 || System.currentTimeMillis() - boughtAt < 24L * 60 * 60 * 1000;
+        found.put("createdAt", recent ? FieldValue.serverTimestamp() : new Timestamp(new java.util.Date(boughtAt)));
 
         WriteBatch batch = store().batch();
         batch.set(doc, product);
@@ -295,20 +298,31 @@ public final class Db {
      * ① products/{id}/foundStores 에 제보 추가  ② 제품의 품절 · 단종 신고 수를 0 으로, 마지막 발견 시각을 지금으로
      */
     public static Task<Void> reportFound(String productId, String storeType, String branch) {
+        return reportFound(productId, storeType, branch, 0);
+    }
+
+    /**
+     * 발견 매장 제보 (seenAt: 본 · 산 날 밀리초, 0 이면 지금)
+     * - 하루 안에 본 것이면 품절 신고 수를 0 으로 되돌리고 lastSeenAt 을 지금으로 (지금 매장에 있다는 뜻)
+     * - 며칠 전에 산 것이면 제보만 남김 (지금도 있는지는 모르므로 품절 표시는 그대로)
+     */
+    public static Task<Void> reportFound(String productId, String storeType, String branch, long seenAt) {
         DocumentReference productRef = product(productId);
+        boolean recent = seenAt <= 0 || System.currentTimeMillis() - seenAt < 24L * 60 * 60 * 1000;
         Map<String, Object> found = new HashMap<>();
         found.put("uid", AppState.user().getUid());
         found.put("storeType", storeType);
         found.put("branch", branch);
-        found.put("createdAt", FieldValue.serverTimestamp());
-
-        Map<String, Object> reset = new HashMap<>();
-        reset.put("reportCount", 0);
-        reset.put("lastSeenAt", FieldValue.serverTimestamp());
+        found.put("createdAt", seenAt > 0 && !recent ? new Timestamp(new java.util.Date(seenAt)) : FieldValue.serverTimestamp());
 
         WriteBatch batch = store().batch();
         batch.set(productRef.collection(FOUND_STORES).document(), found);
-        batch.update(productRef, reset);
+        if (recent) {
+            Map<String, Object> reset = new HashMap<>();
+            reset.put("reportCount", 0);
+            reset.put("lastSeenAt", FieldValue.serverTimestamp());
+            batch.update(productRef, reset);
+        }
         return batch.commit();
     }
 
