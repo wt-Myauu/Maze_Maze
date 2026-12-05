@@ -87,6 +87,20 @@ public final class Db {
                 .limit(30);
     }
 
+    /**
+     * 검색 후보: 태그가 있으면 첫 태그가 들어간 조합만, 없으면 전체 (최대 100개)
+     * - Firestore 는 '이름에 글자가 들어간' 검색과 '태그 여러 개 모두' 검색을 못 해서
+     *   후보만 여기서 받아 오고, 조합 이름 · 나머지 태그는 SearchResultFragment 에서 걸러 냄
+     * - orderBy 를 같이 쓰면 복합 색인이 필요해서 정렬도 앱에서 함
+     */
+    public static Task<QuerySnapshot> searchCombos(List<String> tags) {
+        Query query = store().collection(COMBOS);
+        if (tags != null && !tags.isEmpty()) {
+            query = query.whereArrayContains("tags", tags.get(0));
+        }
+        return query.limit(100).get();
+    }
+
     /** 마이 > 올린 조합: 작성자가 uid 인 조합 */
     public static Task<QuerySnapshot> myCombos(String uid) {
         return store().collection(COMBOS).whereEqualTo("authorUid", uid).get();

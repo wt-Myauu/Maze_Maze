@@ -110,8 +110,13 @@ public class MainActivity extends AppCompatActivity {
      * addToBackStack 으로 기록을 남겨 두어서, 뒤로 가기를 누르면 검색 화면으로 돌아옵니다.
      */
     public void openSearchResult(String keyword) {
+        openSearchResult(keyword, new java.util.ArrayList<>());
+    }
+
+    /** 검색어 + 고른 맛 · 상황 태그로 검색 결과 열기 */
+    public void openSearchResult(String keyword, java.util.ArrayList<String> tags) {
         getSupportFragmentManager().beginTransaction()
-                .replace(R.id.container, SearchResultFragment.newInstance(keyword))
+                .replace(R.id.container, SearchResultFragment.newInstance(keyword, tags))
                 .addToBackStack(null)
                 .commit();
     }

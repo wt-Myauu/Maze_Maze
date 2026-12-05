@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    [검색창 안 태그 칩 한 개] 고른 맛 · 상황 태그가 검색창 안, 검색어 앞에 붙어서 보임
+    - 칩을 누르면 그 태그만 빠짐 (Ui.fillSearchTags 에서 개수만큼 inflate)
+-->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tv_search_tag_chip"
+    style="@style/MazeTag"
+    android:layout_gravity="center_vertical"
+    android:background="@drawable/bg_tag_green_outline"
+    android:drawableEnd="@drawable/ic_close_small"
+    android:drawablePadding="3dp"
+    android:drawableTint="@color/green"
+    android:gravity="center_vertical"
+    android:maxLines="1"
+    android:paddingTop="3dp"
+    android:paddingBottom="3dp"
+    android:text="매운맛"
+    android:textSize="13sp" />

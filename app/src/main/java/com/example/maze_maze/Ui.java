@@ -168,6 +168,39 @@ public final class Ui {
         }
     }
 
+    /**
+     * 검색창 안에 고른 태그 칩(item_search_tag_chip)을 다시 그림 → 검색 화면 · 검색 결과 화면에서 같이 씀
+     * - 칩을 누르면 onRemove 에 그 태그 글자를 넘김
+     * - 칩이 검색창 너비의 60% 를 넘으면 칩 칸을 그 너비로 고정하고 옆으로 밀어서 보게 함 (입력칸 자리 남기기)
+     */
+    public static void fillSearchTags(View root, List<String> tags, java.util.function.Consumer<String> onRemove) {
+        android.widget.HorizontalScrollView scroll = root.findViewById(R.id.scroll_search_tags);
+        ViewGroup box = root.findViewById(R.id.box_search_tags);
+        box.removeAllViews();
+        LayoutInflater inflater = LayoutInflater.from(root.getContext());
+        for (String tag : tags) {
+            TextView chip = (TextView) inflater.inflate(R.layout.item_search_tag_chip, box, false);
+            chip.setText("#" + tag);
+            chip.setOnClickListener(v -> onRemove.accept(tag));
+            box.addView(chip);
+        }
+        scroll.setVisibility(tags.isEmpty() ? View.GONE : View.VISIBLE);
+
+        ViewGroup.LayoutParams params = scroll.getLayoutParams();
+        params.width = ViewGroup.LayoutParams.WRAP_CONTENT;
+        scroll.setLayoutParams(params);
+        scroll.post(() -> {
+            View bar = (View) scroll.getParent();
+            box.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+            int max = (int) (bar.getWidth() * 0.6f);
+            if (max > 0 && box.getMeasuredWidth() > max) {
+                params.width = max;
+                scroll.setLayoutParams(params);
+            }
+            scroll.scrollTo(box.getMeasuredWidth(), 0);   // 마지막에 고른 태그가 보이도록
+        });
+    }
+
     /** 인터넷 주소(Firebase Storage)의 사진을 ImageView 에 불러오기 (Glide). 주소가 없으면 회색 빈 칸 그대로 */
     public static void loadPhoto(ImageView view, String url) {
         if (view == null || url == null || url.isEmpty()) {

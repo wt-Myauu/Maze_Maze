@@ -2,7 +2,9 @@ package com.example.maze_maze;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -11,35 +13,58 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import com.google.firebase.firestore.DocumentSnapshot;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
 /**
  * [검색 결과] fragment_search_result.xml  (와이어프레임: 검색 결과 / 검색 결과 없음)
  *
+ * 검색 방법 (태그 칩 + 검색어)
+ * 1. Firestore 에서 첫 태그가 들어간 조합을 받아 옴 (태그가 없으면 전체) → Db.searchCombos
+ * 2. 앱에서 나머지 태그도 모두 들어 있는지 확인
+ * 3. 검색어가 있으면 조합 이름(또는 들어간 제품 이름)에 검색어가 들어 있는지 확인
+ *    - 띄어쓰기 · 대소문자는 무시 ("몽고 탄멘" = "몽고탄멘")
+ * 4. 인기순(저장 수) / 최신순으로 정렬해서 카드로 보여 줌
+ *
  * 버튼 → 이동
- * - ‹ 뒤로             → 검색 화면 (뒤로 가기 기록에서 꺼냄)
- * - 키보드의 검색 키      → 새 검색어로 다시 검색 결과
- * - 필터 · 인기순        → 홈과 같은 필터 시트 · 정렬 메뉴 (와이어프레임 B 재사용)
+ * - ‹ 뒤로             → 검색 화면 (뒤로 가기 기록에서 꺼냄, 고른 태그는 그대로)
+ * - 키보드의 검색 키      → 지금 태그 + 새 검색어로 이 화면에서 다시 검색
+ * - 검색창의 태그 칩      → 그 태그를 빼고 다시 검색
+ * - ⊗                 → 검색어 지우기
+ * - 필터 · 인기순        → 홈과 같은 필터 시트 · 정렬 메뉴
  * - 조합 카드           → 조합 상세
  * - (결과 없음) 조합 등록하기 → 조합 등록 화면
  */
 public class SearchResultFragment extends Fragment {
 
     private static final String ARG_KEYWORD = "keyword";
+    private static final String ARG_TAGS = "tags";
 
-    /**
-     * 1차 임시 규칙: 이 글자가 들어간 검색어만 '결과 있음'으로 보여 줌. 나머지는 '결과 없음'.
-     * 2차(백엔드)에서 Firestore 검색 결과 개수로 바꿀 부분입니다.
-     */
-    private static final String[] DEMO_WORDS = {
-            "라면", "푸딩", "김밥", "맛", "충전", "끼", "간식", "해장", "그리울"
-    };
+    private String keyword = "";
+    private ArrayList<String> tags = new ArrayList<>();
+    private boolean sortLatest = false;
 
-    /** 검색어를 담아 프래그먼트를 만드는 방법 (프래그먼트에 값 넘기기: setArguments) */
-    public static SearchResultFragment newInstance(String keyword) {
+    /** 마지막 검색 결과 (정렬을 바꾸거나 상세에서 돌아왔을 때 다시 그리는 데 씀). null 이면 아직 검색 중 */
+    private List<DocumentSnapshot> results;
+    /** 검색 순서 번호: 빨리 여러 번 검색했을 때 늦게 도착한 옛 결과는 버리기 위함 */
+    private int searchSeq = 0;
+
+    /** 검색어 + 태그를 담아 프래그먼트를 만드는 방법 (프래그먼트에 값 넘기기: setArguments) */
+    public static SearchResultFragment newInstance(String keyword, ArrayList<String> tags) {
         SearchResultFragment fragment = new SearchResultFragment();
         Bundle args = new Bundle();
         args.putString(ARG_KEYWORD, keyword);
+        args.putStringArrayList(ARG_TAGS, tags);
         fragment.setArguments(args);
         return fragment;
+    }
+
+    public static SearchResultFragment newInstance(String keyword) {
+        return newInstance(keyword, new ArrayList<>());
     }
 
     public SearchResultFragment() {
@@ -47,10 +72,21 @@ public class SearchResultFragment extends Fragment {
     }
 
     @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        Bundle args = getArguments();
+        if (args != null) {
+            keyword = args.getString(ARG_KEYWORD, "");
+            ArrayList<String> argTags = args.getStringArrayList(ARG_TAGS);
+            if (argTags != null) {
+                tags = new ArrayList<>(argTags);
+            }
+        }
+    }
+
+    @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        MainActivity main = (MainActivity) requireActivity();
-        String keyword = getArguments() != null ? getArguments().getString(ARG_KEYWORD, "") : "";
 
         view.findViewById(R.id.btn_result_back).setOnClickListener(v -> getParentFragmentManager().popBackStack());
 
@@ -58,52 +94,179 @@ public class SearchResultFragment extends Fragment {
         search.setText(keyword);
         search.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                // 지금 결과 화면을 빼고, 새 검색어로 결과 화면을 다시 엶 (최근 검색어에도 남김)
                 String newKeyword = search.getText().toString().trim();
-                if (newKeyword.isEmpty()) {
+                if (newKeyword.isEmpty() && tags.isEmpty()) {
+                    Ui.toast(requireContext(), "검색어를 입력하거나 태그를 골라 주세요");
                     return true;
                 }
-                LocalDb.get(requireContext()).addRecentSearch(newKeyword);
-                getParentFragmentManager().popBackStack();
-                main.openSearchResult(newKeyword);
+                if (!newKeyword.isEmpty()) {
+                    LocalDb.get(requireContext()).addRecentSearch(newKeyword);
+                }
+                keyword = newKeyword;
+                runSearch();
                 return true;
             }
             return false;
         });
         view.findViewById(R.id.btn_result_clear).setOnClickListener(v -> search.setText(""));
 
-        // 결과 있음 / 없음
-        boolean found = hasResult(keyword);
-        view.findViewById(R.id.layout_result).setVisibility(found ? View.VISIBLE : View.GONE);
-        view.findViewById(R.id.layout_empty).setVisibility(found ? View.GONE : View.VISIBLE);
-        TextView emptyTitle = view.findViewById(R.id.tv_empty_title);
-        emptyTitle.setText("‘" + keyword + "’에 맞는 조합이 없어요");
-
         // 필터 · 정렬 (홈과 같은 시트 · 메뉴)
         TextView filter = view.findViewById(R.id.btn_result_filter);
         filter.setOnClickListener(v -> Ui.showFilter(requireContext(),
                 count -> filter.setText(count > 0 ? "필터 " + count : "필터")));
         TextView sort = view.findViewById(R.id.btn_result_sort);
-        sort.setOnClickListener(v -> Ui.showSortMenu(v, sort));
-
+        sort.setText(sortLatest ? "최신순" : "인기순");
+        sort.setOnClickListener(v -> Ui.showSortMenu(v, sort, latest -> {
+            sortLatest = latest;
+            render();
+        }));
 
         view.findViewById(R.id.btn_empty_register).setOnClickListener(v ->
-                startActivity(new Intent(requireContext(), ComboRegisterActivity.class)));
+                Ui.requireLogin(requireActivity(), () ->
+                        startActivity(new Intent(requireContext(), ComboRegisterActivity.class))));
+
+        renderTags();
+        runSearch();
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        // 상세 화면에서 저장 · 취소하고 돌아와도 책갈피 모양이 맞도록 여기서 연결
-        Ui.bindComboCards(requireActivity(), requireView());
+        // 상세 화면에서 저장 · 평가하고 돌아와도 카드가 맞도록 다시 그림
+        if (results != null) {
+            render();
+        }
     }
 
-    private boolean hasResult(String keyword) {
-        for (String word : DEMO_WORDS) {
-            if (keyword.contains(word)) {
-                return true;
+    /** 검색창 안 태그 칩 (누르면 그 태그를 빼고 다시 검색) */
+    private void renderTags() {
+        Ui.fillSearchTags(requireView(), tags, tag -> {
+            tags.remove(tag);
+            renderTags();
+            if (keyword.isEmpty() && tags.isEmpty()) {
+                // 검색할 것이 없으면 검색 화면으로 돌아감
+                getParentFragmentManager().popBackStack();
+                return;
+            }
+            runSearch();
+        });
+    }
+
+    /** Firestore 에서 후보를 받아 태그 · 검색어로 거르기 */
+    private void runSearch() {
+        int seq = ++searchSeq;
+        results = null;
+        showLoading();
+        String normalizedKeyword = normalize(keyword);
+        List<String> searchTags = new ArrayList<>(tags);
+
+        Db.searchCombos(searchTags).addOnCompleteListener(task -> {
+            if (seq != searchSeq || !isAdded() || getView() == null) {
+                return;   // 그사이 다른 검색을 시작했거나 화면을 떠남
+            }
+            if (!task.isSuccessful()) {
+                Log.w("MazeSearch", "검색 실패", task.getException());
+                showError();
+                return;
+            }
+            List<DocumentSnapshot> found = new ArrayList<>();
+            for (DocumentSnapshot doc : task.getResult().getDocuments()) {
+                if (hasAllTags(doc, searchTags) && matchesKeyword(doc, normalizedKeyword)) {
+                    found.add(doc);
+                }
+            }
+            results = found;
+            render();
+        });
+    }
+
+    /** 조합의 tags 배열에 고른 태그가 모두 들어 있는지 */
+    @SuppressWarnings("unchecked")
+    private static boolean hasAllTags(DocumentSnapshot doc, List<String> wanted) {
+        List<String> comboTags = (List<String>) doc.get("tags");
+        return wanted.isEmpty() || (comboTags != null && comboTags.containsAll(wanted));
+    }
+
+    /** 조합 이름(없으면 들어간 제품의 한국어 · 일본어 이름)에 검색어가 들어 있는지. 검색어가 없으면 통과 */
+    @SuppressWarnings("unchecked")
+    private static boolean matchesKeyword(DocumentSnapshot doc, String normalizedKeyword) {
+        if (normalizedKeyword.isEmpty()) {
+            return true;
+        }
+        if (normalize(doc.getString("title")).contains(normalizedKeyword)) {
+            return true;
+        }
+        List<Map<String, Object>> products = (List<Map<String, Object>>) doc.get("products");
+        if (products != null) {
+            for (Map<String, Object> p : products) {
+                if (normalize((String) p.get("name")).contains(normalizedKeyword)
+                        || normalize((String) p.get("nameJp")).contains(normalizedKeyword)) {
+                    return true;
+                }
             }
         }
         return false;
+    }
+
+    /** 띄어쓰기를 없애고 소문자로 ("몽고 탄멘" → "몽고탄멘") */
+    private static String normalize(String text) {
+        return text == null ? "" : text.replaceAll("\\s+", "").toLowerCase(Locale.ROOT);
+    }
+
+    /** 결과 목록을 정렬해서 카드로 그리기 (결과가 없으면 '결과 없음' 화면) */
+    private void render() {
+        View view = getView();
+        if (view == null || results == null) {
+            return;
+        }
+        List<DocumentSnapshot> sorted = new ArrayList<>(results);
+        if (sortLatest) {
+            sorted.sort((a, b) -> Long.compare(Db.createdMillis(b), Db.createdMillis(a)));
+        } else {
+            sorted.sort((a, b) -> Long.compare(saveCountOf(b), saveCountOf(a)));
+        }
+
+        boolean found = !sorted.isEmpty();
+        view.findViewById(R.id.layout_result).setVisibility(found ? View.VISIBLE : View.GONE);
+        view.findViewById(R.id.layout_empty).setVisibility(found ? View.GONE : View.VISIBLE);
+        ((TextView) view.findViewById(R.id.tv_result_count)).setText("조합 " + sorted.size() + "개");
+        ((TextView) view.findViewById(R.id.tv_empty_title)).setText(searchLabel() + "에 맞는 조합이 없어요");
+
+        ViewGroup list = view.findViewById(R.id.list_result_combos);
+        list.removeAllViews();
+        for (DocumentSnapshot doc : sorted) {
+            View card = getLayoutInflater().inflate(R.layout.item_combo_card, list, false);
+            Ui.fillComboCard(card, Db.cardOf(doc));
+            list.addView(card);
+        }
+        Ui.bindComboCards(requireActivity(), list);
+    }
+
+    private static long saveCountOf(DocumentSnapshot doc) {
+        Long count = doc.getLong("saveCount");
+        return count == null ? 0 : count;
+    }
+
+    /** "‘#매운맛 #해장 라면’" 처럼 태그와 검색어를 묶은 글자 */
+    private String searchLabel() {
+        StringBuilder label = new StringBuilder();
+        for (String tag : tags) {
+            label.append('#').append(tag).append(' ');
+        }
+        label.append(keyword);
+        return "‘" + label.toString().trim() + "’";
+    }
+
+    private void showLoading() {
+        View view = requireView();
+        view.findViewById(R.id.layout_result).setVisibility(View.VISIBLE);
+        view.findViewById(R.id.layout_empty).setVisibility(View.GONE);
+        ((TextView) view.findViewById(R.id.tv_result_count)).setText("찾는 중이에요");
+        ((ViewGroup) view.findViewById(R.id.list_result_combos)).removeAllViews();
+    }
+
+    private void showError() {
+        ((TextView) requireView().findViewById(R.id.tv_result_count))
+                .setText("검색하지 못했어요. 인터넷 연결을 확인해 주세요");
     }
 }

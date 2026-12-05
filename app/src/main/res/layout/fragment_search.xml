@@ -11,8 +11,8 @@
     │  상황 [활력 충전] [든든한 한 끼] ...               │
     └──────────────────────────────────────────────┘
     - 진입: 홈의 검색창, 하단 탭 '검색'
-    - 검색어 입력 후 키보드의 검색(돋보기) 키, 또는 최근 검색어·태그를 누르면
-      검색 결과 화면(fragment_search_result)으로 이동합니다.
+    - 태그를 누르면 검색창에 태그 칩으로 붙고(최대 3개), 검색어와 함께 키보드의 검색 키를 누르면
+      검색 결과 화면(fragment_search_result)으로 이동합니다. 최근 검색어를 눌러도 고른 태그와 같이 검색합니다.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/main"
@@ -40,29 +40,63 @@
             android:src="@drawable/ic_back" />
 
         <!--
-            검색어 입력칸 (EditText: 글자를 직접 입력받는 칸, 2장 강의자료 에디트텍스트)
-            - hint        : 비어 있을 때 보이는 연한 안내 글자
-            - imeOptions="actionSearch" : 키보드의 엔터 키가 '검색(돋보기)' 키로 바뀜
-            - inputType="text" + maxLines="1" : 한 줄짜리 입력칸
+            검색 막대 (흰 둥근 상자): 돋보기 + [고른 태그 칩들] + 검색어 입력칸
+            - 아래 '맛 · 상황으로 찾기'에서 태그를 누르면 칩이 검색어 앞에 붙음 (칩을 누르면 빠짐)
+            - 태그 칩 + 검색어를 같이 써서 찾음. 검색어 없이 태그만으로도 검색 가능
         -->
-        <EditText
-            android:id="@+id/et_search"
+        <LinearLayout
+            android:id="@+id/bar_search"
             android:layout_width="0dp"
             android:layout_height="44dp"
             android:layout_weight="1"
             android:background="@drawable/bg_search_bar"
-            android:drawableStart="@drawable/ic_search"
-            android:drawablePadding="8dp"
-            android:drawableTint="@color/text_sub"
-            android:hint="@string/search_hint"
-            android:imeOptions="actionSearch"
-            android:inputType="text"
-            android:maxLines="1"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
             android:paddingStart="14dp"
-            android:paddingEnd="14dp"
-            android:textColor="@color/text_main"
-            android:textColorHint="@color/text_hint"
-            android:textSize="14sp" />
+            android:paddingEnd="14dp">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_marginEnd="8dp"
+                android:contentDescription="검색"
+                android:src="@drawable/ic_search"
+                android:tint="@color/text_sub" />
+
+            <!-- 고른 태그 칩 (많아지면 옆으로 밀어서 봄, 처음엔 숨김) -->
+            <HorizontalScrollView
+                android:id="@+id/scroll_search_tags"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:scrollbars="none"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:id="@+id/box_search_tags"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+
+            <!--
+                검색어 입력칸 (EditText: 글자를 직접 입력받는 칸, 2장 강의자료 에디트텍스트)
+                - imeOptions="actionSearch" : 키보드의 엔터 키가 '검색(돋보기)' 키로 바뀜
+            -->
+            <EditText
+                android:id="@+id/et_search"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@null"
+                android:hint="@string/search_hint"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:maxLines="1"
+                android:textColor="@color/text_main"
+                android:textColorHint="@color/text_hint"
+                android:textSize="14sp" />
+        </LinearLayout>
     </LinearLayout>
 
     <ScrollView
@@ -146,7 +180,7 @@
                 android:layout_marginTop="28dp"
                 android:text="맛 · 상황으로 찾기" />
 
-            <!-- 맛 태그 (누르면 해당 태그로 바로 검색 결과 이동) -->
+            <!-- 맛 태그 (누르면 검색창에 태그 칩이 붙고, 한 번 더 누르면 빠짐) -->
             <TextView
                 style="@style/MazeCaption"
                 android:layout_width="wrap_content"

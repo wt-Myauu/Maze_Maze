@@ -468,10 +468,15 @@ sequenceDiagram
     A->>U: 책갈피 모양 변경 + 토스트
 ```
 
-### 검색
-1. 검색창에서 검색 키를 누르면 → `recent_searches`에 검색어 추가 (10개 유지)
-2. 검색 결과 화면으로 이동
-3. 검색 화면에 다시 들어오면 → `recent_searches`를 읽어 칩으로 표시. 칩의 ×는 한 개 삭제, '전체 삭제'는 모두 삭제
+### 검색 (태그 칩 + 조합 이름)
+1. '맛 · 상황으로 찾기'에서 태그를 누르면 검색창 안에 태그 칩이 붙음 (최대 3개, 다시 누르거나 칩을 누르면 빠짐)
+2. 검색 키를 누르면 → 검색어가 있으면 `recent_searches`에 추가 (10개 유지), 태그 칩과 검색어를 같이 검색 결과 화면으로 넘김. 검색어 없이 태그만으로도 검색 가능
+3. 검색 결과 화면 (`Db.searchCombos`)
+   - Firestore: 태그가 있으면 `combos`에서 `tags array-contains 첫 태그`, 없으면 전체 (최대 100개)
+   - 앱: 나머지 태그가 모두 들어 있는지 + 조합 이름(또는 들어간 제품의 한국어 · 일본어 이름)에 검색어가 들어 있는지 확인. 띄어쓰기 · 대소문자는 무시
+   - Firestore는 '글자가 들어간' 검색과 '배열에 여러 값이 모두 있는' 검색을 지원하지 않아서 이렇게 나눴습니다. `orderBy`를 같이 쓰면 복합 색인이 필요해서 인기순 · 최신순 정렬도 앱에서 합니다
+   - 결과 화면 검색창에도 태그 칩이 보이고, 칩을 누르면 그 태그를 빼고 다시 검색
+4. 검색 화면에 다시 들어오면 → `recent_searches`를 읽어 칩으로 표시. 칩의 ×는 한 개 삭제, '전체 삭제'는 모두 삭제
 
 ---
 
@@ -491,7 +496,7 @@ sequenceDiagram
 | `SignupActivity`, `LoginActivity`, `FindPasswordActivity`, `SettingsActivity` | 회원가입, 로그인(+동기화), 비밀번호 재설정, 닉네임·언어 변경, 탈퇴 |
 | `MainActivity` | 앱 시작 때 저장한 조합 동기화 |
 | `Ui.java` (`toggleSave`), `ComboDetailActivity`, `MySavedFragment`, `HomeFragment` | 조합 저장·취소, 저장한 조합 목록, 홈의 최근 저장 1장 |
-| `SearchFragment`, `SearchResultFragment` | 최근 검색어 |
+| `SearchFragment`, `SearchResultFragment`, `Db.searchCombos` | 최근 검색어, 태그 칩 + 조합 이름 검색 |
 
 ---
 
@@ -503,6 +508,7 @@ sequenceDiagram
 | `users` (가입 시 저장, 닉네임 · 언어 변경) | 구현 |
 | `users/{uid}/saved` 원본 + SQLite `saved_combos` 사본 (저장 · 취소 · 동기화 · 마이 > 저장한 조합 · 홈의 저장한 조합 칸) | 구현 |
 | SQLite `recent_searches` (추가 · 한 개 삭제 · 전체 삭제) | 구현 |
+| `combos` 검색 (태그 칩 + 조합 이름 · 제품 이름, 인기순 · 최신순) | 구현 |
 | `combos` 읽기 (홈 '조합 둘러보기' 인기순·최신순, 조합 상세의 이름·작성자·사진·태그·제품·조리 순서, 마이 > 올린 조합) | 구현 |
 | `combos` 삭제 (마이 > 올린 조합의 삭제하기, Storage 대표 사진 포함) | 구현 |
 | Storage 대표 사진 (예시 조합 5개) | 구현 |
@@ -528,4 +534,4 @@ sequenceDiagram
 | `seed-4` | 에그 치킨 샌드 | 타마고 산도, 나나치키 | 고소한 맛, 든든한 한 끼 |
 | `seed-5` | 푸칭 밀크쉐이크 | 푸칭 푸딩, 맥쉐이크 바닐라 | 달달한 맛, 가벼운 간식 |
 
-검색 결과 화면의 카드는 아직 레이아웃에 적어 둔 예시입니다. 예시 카드를 저장하면 `combo_id`가 `demo:조합 이름`으로 들어가고, 이때는 Firestore `saveCount`를 바꾸지 않습니다.
+레이아웃에 적어 둔 예시 카드(`demo:조합 이름`)를 저장할 때는 Firestore `saveCount`를 바꾸지 않습니다.
