@@ -247,8 +247,7 @@ public class ComboRegisterActivity extends AppCompatActivity {
         Object nameJp = product.get("nameJp");
         ((TextView) row.findViewById(R.id.tv_reg_product_name_jp)).setText(nameJp == null ? "" : nameJp.toString());
         ((TextView) row.findViewById(R.id.tv_reg_product_store)).setText(storeText(product));
-        Object photoUrl = product.get("photoUrl");
-        Ui.loadPhoto(row.findViewById(R.id.iv_reg_product_photo), photoUrl == null ? null : photoUrl.toString());
+        Ui.loadProductPhoto(row.findViewById(R.id.iv_reg_product_photo), product);
         row.findViewById(R.id.btn_reg_product_remove).setOnClickListener(v -> {
             products.removeView(row);
             foundToRecord.remove(row);
