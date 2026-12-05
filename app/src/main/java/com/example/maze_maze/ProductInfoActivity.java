@@ -47,6 +47,9 @@ public class ProductInfoActivity extends AppCompatActivity {
     /** '최근 10일 발견 매장'에 보여 줄 매장 수 (같은 매장은 한 줄로 묶은 뒤) */
     private static final int MAX_FOUND_STORES = 5;
 
+    /** 제보 창의 '이전에 제보된 지점' 칩 수 */
+    private static final int MAX_BRANCH_SUGGESTIONS = 6;
+
     private static final int WARNING_COUNT = 3;
     private static final SimpleDateFormat DATE = new SimpleDateFormat("MM.dd", Locale.KOREA);
 
@@ -205,6 +208,8 @@ public class ProductInfoActivity extends AppCompatActivity {
         }
         BottomSheetDialog dialog = Ui.bottomSheet(this, R.layout.dialog_found_store);
         dialog.findViewById(R.id.btn_found_close).setOnClickListener(v -> dialog.dismiss());
+        Db.foundStoreHistory(productId).addOnSuccessListener(snapshot ->
+                showBranchSuggestions(dialog, snapshot.getDocuments()));
         dialog.findViewById(R.id.btn_found_submit).setOnClickListener(v -> {
             RadioGroup typeGroup = dialog.findViewById(R.id.rg_found_store_type);
             RadioButton checked = dialog.findViewById(typeGroup.getCheckedRadioButtonId());
@@ -226,6 +231,50 @@ public class ProductInfoActivity extends AppCompatActivity {
                     });
         });
         dialog.show();
+    }
+
+    /** 제보 창에 이전에 제보된 지점명 칩을 보여 줌 (같은 지점명은 한 번만, 최근 제보순 최대 6개) */
+    private void showBranchSuggestions(BottomSheetDialog dialog, java.util.List<DocumentSnapshot> docs) {
+        ViewGroup box = dialog.findViewById(R.id.box_found_suggest);
+        if (box == null || !dialog.isShowing()) {
+            return;
+        }
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (DocumentSnapshot doc : docs) {
+            String branch = doc.getString("branch");
+            String type = doc.getString("storeType");
+            if (branch == null || branch.trim().isEmpty() || !seen.add(branch.replaceAll("\\s+", ""))) {
+                continue;
+            }
+            if (seen.size() > MAX_BRANCH_SUGGESTIONS) {
+                break;
+            }
+            TextView chip = (TextView) getLayoutInflater().inflate(R.layout.item_branch_chip, box, false);
+            chip.setText(branch.trim());
+            chip.setOnClickListener(v -> {
+                EditText input = dialog.findViewById(R.id.et_found_branch);
+                input.setText(branch.trim());
+                input.setSelection(input.length());
+                checkStoreType(dialog, type);
+            });
+            box.addView(chip);
+        }
+        dialog.findViewById(R.id.scroll_found_suggest)
+                .setVisibility(box.getChildCount() > 0 ? View.VISIBLE : View.GONE);
+    }
+
+    /** 매장 종류 라디오 중 글자가 type 인 것을 고름 */
+    private static void checkStoreType(BottomSheetDialog dialog, String type) {
+        RadioGroup group = dialog.findViewById(R.id.rg_found_store_type);
+        if (type == null || group == null) {
+            return;
+        }
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            if (child instanceof RadioButton && type.equals(((RadioButton) child).getText().toString())) {
+                ((RadioButton) child).setChecked(true);
+            }
+        }
     }
 
     // =====================================================================

@@ -7,6 +7,7 @@
     │  매장 종류                                     │
     │  [✓편의점] [돈키호테] [슈퍼마켓] [백화점] [기타]     │
     │  지점명                                       │
+    │  [세븐일레븐 시부야점] [신주쿠역점] ...  ← 이전 제보 │
     │  [ 예: 난바역점                        ]       │
     │  제보하면 이 제품의 품절 · 단종 표시가 해제돼요       │
     │  [               제보하기               ]  ← 초록  │
@@ -108,10 +109,31 @@
         style="@style/MazeLabel"
         android:text="지점명" />
 
+    <!--
+        이전에 이 제품을 제보한 지점명 (최근 제보순, 최대 6개, 없으면 숨김)
+        - 칩을 누르면 매장 종류와 지점명이 그대로 채워짐 → 같은 매장을 같은 이름으로 제보하게 해서
+          '최근 10일 발견 매장'에서 한 줄로 잘 묶이도록 함
+        - 목록에 없는 매장이면 아래 칸에 직접 입력
+    -->
+    <HorizontalScrollView
+        android:id="@+id/scroll_found_suggest"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:scrollbars="none"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/box_found_suggest"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
+
     <EditText
         android:id="@+id/et_found_branch"
         style="@style/MazeInput"
-        android:hint="예: 난바역점"
+        android:hint="위에 없으면 직접 입력 (예: 난바역점)"
         android:inputType="text" />
 
     <TextView

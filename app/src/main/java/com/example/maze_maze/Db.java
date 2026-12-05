@@ -232,6 +232,14 @@ public final class Db {
         return store().collection(PRODUCTS).document(productId);
     }
 
+    /** 이 제품에 들어온 제보 최근 50개 (기간 제한 없음) → 제보 창의 '이전에 제보된 지점' 칩 */
+    public static Task<QuerySnapshot> foundStoreHistory(String productId) {
+        return product(productId).collection(FOUND_STORES)
+                .orderBy("createdAt", Query.Direction.DESCENDING)
+                .limit(50)
+                .get();
+    }
+
     /** 최근 10일 동안 들어온 발견 매장 제보 (최신순, 최대 10개) */
     public static Task<QuerySnapshot> recentFoundStores(String productId) {
         Timestamp tenDaysAgo = new Timestamp(new java.util.Date(System.currentTimeMillis() - 10L * 24 * 60 * 60 * 1000));
