@@ -474,4 +474,7 @@
     <string name="j_all_tags">모든 태그 보기</string>
     <string name="j_all_tags_title">모든 태그</string>
     <string name="j_err_keyword">검색어를 입력하거나 태그를 눌러 주세요</string>
+    <string name="j_steps_empty">등록된 조리 순서가 없어요</string>
+    <string name="j_reviews_empty">아직 평가가 없어요. 먹어 봤다면 첫 평가를 남겨 주세요</string>
+    <string name="j_similar_empty">태그가 모두 같은 조합이 아직 없어요</string>
 </resources>

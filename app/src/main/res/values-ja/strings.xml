@@ -367,4 +367,7 @@
     <string name="j_all_tags">すべてのタグ</string>
     <string name="j_all_tags_title">すべてのタグ</string>
     <string name="j_err_keyword">検索語を入力するかタグを押してください</string>
+    <string name="j_steps_empty">作り方はまだ登録されていません</string>
+    <string name="j_reviews_empty">まだ評価がありません。食べたら最初の評価を書いてください</string>
+    <string name="j_similar_empty">タグがすべて同じ組み合わせはまだありません</string>
 </resources>

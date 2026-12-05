@@ -277,12 +277,26 @@
                     <include layout="@layout/item_cook_step" />
                     <include layout="@layout/item_cook_step" />
                 </LinearLayout>
+
+                <!-- 조리 순서가 하나도 없을 때 -->
+                <TextView
+                    android:id="@+id/tv_steps_empty"
+                    style="@style/MazeCaption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/j_steps_empty"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
             </LinearLayout>
 
+            <!-- 조리 순서 ↔ 평가 사이 구분선 (잘 보이도록 진한 분홍 1dp, 양옆 16dp 띄움) -->
             <View
                 android:layout_width="match_parent"
-                android:layout_height="8dp"
-                android:background="@color/line_soft" />
+                android:layout_height="1dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:background="@color/divider" />
 
             <!-- ===================== ⑥ 평가 (한 줄 평) ===================== -->
             <LinearLayout
@@ -329,6 +343,17 @@
                     <include layout="@layout/item_review" />
                 </LinearLayout>
 
+                <!-- 평가가 하나도 없을 때 -->
+                <TextView
+                    android:id="@+id/tv_reviews_empty"
+                    style="@style/MazeCaption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/j_reviews_empty"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
+
                 <!-- 평가 모두 보기 › -->
                 <TextView
                     android:id="@+id/btn_all_reviews"
@@ -345,10 +370,18 @@
                     android:textSize="14sp" />
             </LinearLayout>
 
+            <!-- 평가 ↔ 비슷한 조합 사이 구분선 -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:background="@color/divider" />
+
             <!--
                 ===================== ⑥-1 비슷한 조합 =====================
-                - 이 조합과 태그가 겹치는 다른 조합을 겹치는 태그가 많은 순(같으면 저장 많은 순)으로 최대 3개
-                - 태그가 없거나 비슷한 조합이 없으면 통째로 숨김 (ComboDetailActivity.loadSimilar)
+                - 이 조합의 태그를 모두 가진 다른 조합만, 저장 많은 순으로 최대 3개 (ComboDetailActivity.loadSimilar)
+                - 없으면 '비슷한 조합이 아직 없어요' 문구
             -->
             <LinearLayout
                 android:id="@+id/layout_similar"
@@ -372,6 +405,15 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical" />
+
+                <TextView
+                    android:id="@+id/tv_similar_empty"
+                    style="@style/MazeCaption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/j_similar_empty"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
             </LinearLayout>
 
         </LinearLayout>
