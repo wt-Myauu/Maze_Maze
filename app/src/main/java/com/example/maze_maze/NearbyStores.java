@@ -1,0 +1,285 @@
+package com.example.maze_maze;
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.Context;
+import android.content.pm.PackageManager;
+import android.location.Location;
+import android.location.LocationManager;
+import android.os.CancellationSignal;
+import android.util.Log;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/**
+ * [beta] 현재 위치로 근처 매장 찾기 → '어디서 샀나요?' 시트의 매장 종류 · 지점명 자동 채우기
+ *
+ * 1. 위치 권한 확인 (없으면 요청하고, 허용한 뒤 다시 누르게 안내)
+ * 2. 휴대폰의 현재 위치 한 번 받기 (LocationManager.getCurrentLocation)
+ * 3. OpenStreetMap 무료 검색 서버(Overpass API)에 "이 위치 반경 RADIUS m 안의 편의점 · 슈퍼 · 백화점 · 잡화점" 질문
+ *    - API 키 · 결제가 필요 없음. 대신 공개 서버라 가끔 느리거나 응답이 없을 수 있음
+ * 4. 결과를 가까운 순으로 목록에 보여 주고, 누르면 매장 종류 · 지점명을 채움
+ *
+ * 시연 팁: 에뮬레이터 ⋯(Extended controls) > Location 에서 시부야 좌표(35.6595, 139.7005)를 넣고 Set location
+ */
+public final class NearbyStores {
+
+    private NearbyStores() {
+    }
+
+    /** 찾는 반경 (m) */
+    private static final int RADIUS = 600;
+    /** 목록에 보여 줄 최대 개수 */
+    private static final int MAX_RESULTS = 20;
+    private static final String OVERPASS_URL = "https://overpass-api.de/api/interpreter";
+    private static final String TAG = "MazeNearby";
+
+    /** 인터넷 요청은 화면(메인) 스레드에서 할 수 없어서 따로 돌리는 일꾼 */
+    private static final ExecutorService WORKER = Executors.newSingleThreadExecutor();
+
+    /** 찾은 매장 하나 */
+    public static class Store {
+        public final String storeType;   // 앱의 매장 종류 (한국어 저장 값: 편의점 · 돈키호테 · 슈퍼마켓 · 백화점 · 기타)
+        public final String name;        // 지점명 (OpenStreetMap 의 매장 이름)
+        public final int distance;       // 현재 위치에서 거리 (m)
+
+        Store(String storeType, String name, int distance) {
+            this.storeType = storeType;
+            this.name = name;
+            this.distance = distance;
+        }
+    }
+
+    /** 매장을 골랐을 때 */
+    public interface OnPicked {
+        void picked(Store store);
+    }
+
+    /**
+     * '현재 위치로 매장 찾기' 버튼을 눌렀을 때
+     * @param status 상태 글자 (찾는 중 · 결과 없음 · 오류)
+     * @param scroll 목록 칸 (결과가 있을 때만 보임)
+     * @param list   목록이 들어갈 곳 (item_branch_row 를 개수만큼)
+     * @param isOpen 시트가 아직 열려 있는지 (닫혔으면 결과를 버림)
+     */
+    public static void find(Activity activity, TextView status, View scroll, ViewGroup list,
+                            java.util.function.BooleanSupplier isOpen, OnPicked onPicked) {
+        status.setVisibility(View.VISIBLE);
+        scroll.setVisibility(View.GONE);
+
+        // 1. 위치 권한
+        if (activity.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED
+                && activity.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            activity.requestPermissions(new String[]{
+                    Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, 7001);
+            status.setText(activity.getString(R.string.j_nearby_permission));
+            return;
+        }
+
+        // 2. 현재 위치
+        status.setText(activity.getString(R.string.j_nearby_locating));
+        LocationManager lm = (LocationManager) activity.getSystemService(Context.LOCATION_SERVICE);
+        String provider = pickProvider(lm);
+        if (provider == null) {
+            status.setText(activity.getString(R.string.j_nearby_no_location));
+            return;
+        }
+        try {
+            lm.getCurrentLocation(provider, new CancellationSignal(), activity.getMainExecutor(), location -> {
+                if (!isOpen.getAsBoolean()) {
+                    return;
+                }
+                if (location == null) {
+                    location = lastKnown(lm);   // 바로 못 받으면 마지막으로 알던 위치라도
+                }
+                if (location == null) {
+                    status.setText(activity.getString(R.string.j_nearby_no_location));
+                    return;
+                }
+                search(activity, location, status, scroll, list, isOpen, onPicked);
+            });
+        } catch (SecurityException e) {
+            status.setText(activity.getString(R.string.j_nearby_permission));
+        }
+    }
+
+    /** 켜져 있는 위치 제공자: fused(여러 신호를 합친 것) → gps → network 순 */
+    private static String pickProvider(LocationManager lm) {
+        List<String> all = lm.getAllProviders();
+        for (String p : new String[]{LocationManager.FUSED_PROVIDER, LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER}) {
+            if (all.contains(p) && lm.isProviderEnabled(p)) {
+                return p;
+            }
+        }
+        return null;
+    }
+
+    @SuppressWarnings("MissingPermission")
+    private static Location lastKnown(LocationManager lm) {
+        try {
+            for (String p : lm.getAllProviders()) {
+                Location l = lm.getLastKnownLocation(p);
+                if (l != null) {
+                    return l;
+                }
+            }
+        } catch (SecurityException ignored) {
+            // 권한 없음
+        }
+        return null;
+    }
+
+    /** 3 · 4. OpenStreetMap 에서 근처 매장을 찾아 목록으로 */
+    private static void search(Activity activity, Location here, TextView status, View scroll, ViewGroup list,
+                               java.util.function.BooleanSupplier isOpen, OnPicked onPicked) {
+        status.setText(activity.getString(R.string.j_nearby_searching));
+        double lat = here.getLatitude();
+        double lon = here.getLongitude();
+        WORKER.execute(() -> {
+            List<Store> stores;
+            try {
+                stores = query(lat, lon);
+            } catch (Exception e) {
+                Log.w(TAG, "근처 매장 찾기 실패", e);
+                stores = null;
+            }
+            List<Store> result = stores;
+            activity.runOnUiThread(() -> {
+                if (!isOpen.getAsBoolean() || activity.isFinishing()) {
+                    return;
+                }
+                if (result == null) {
+                    status.setText(activity.getString(R.string.j_nearby_error));
+                    return;
+                }
+                if (result.isEmpty()) {
+                    status.setText(activity.getString(R.string.j_nearby_none, RADIUS));
+                    return;
+                }
+                status.setText(activity.getString(R.string.j_nearby_found, result.size())
+                        + "\n" + activity.getString(R.string.j_nearby_credit));
+                list.removeAllViews();
+                for (Store store : result) {
+                    View row = activity.getLayoutInflater().inflate(R.layout.item_branch_row, list, false);
+                    ((TextView) row.findViewById(R.id.tv_branch_name)).setText(store.name);
+                    ((TextView) row.findViewById(R.id.tv_branch_meta)).setText(
+                            activity.getString(R.string.j_nearby_meta, Labels.of(activity, store.storeType), store.distance));
+                    row.setOnClickListener(v -> {
+                        onPicked.picked(store);
+                        scroll.setVisibility(View.GONE);
+                        status.setText(activity.getString(R.string.j_nearby_filled, store.name));
+                    });
+                    list.addView(row);
+                }
+                scroll.setVisibility(View.VISIBLE);
+            });
+        });
+    }
+
+    /**
+     * Overpass API 질문 → 가까운 순 매장 목록 (일꾼 스레드에서 실행)
+     * - shop=convenience(편의점) · supermarket(슈퍼) · department_store(백화점) · variety_store/discount(잡화 · 할인점)
+     * - 이름이나 브랜드에 '도키호테 / ドン・キホーテ / Don Quijote' 가 들어가면 돈키호테
+     */
+    private static List<Store> query(double lat, double lon) throws Exception {
+        String ql = String.format(Locale.US,
+                "[out:json][timeout:15];"
+                        + "nwr[\"shop\"~\"^(convenience|supermarket|department_store|variety_store|discount)$\"](around:%d,%.6f,%.6f);"
+                        + "out center 80;",
+                RADIUS, lat, lon);
+        HttpURLConnection conn = (HttpURLConnection) new URL(OVERPASS_URL).openConnection();
+        conn.setConnectTimeout(10000);
+        conn.setReadTimeout(20000);
+        conn.setRequestMethod("POST");
+        conn.setDoOutput(true);
+        conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
+        conn.setRequestProperty("User-Agent", "MazeMaze-student-app/1.0");
+        try (OutputStream out = conn.getOutputStream()) {
+            out.write(("data=" + URLEncoder.encode(ql, "UTF-8")).getBytes(StandardCharsets.UTF_8));
+        }
+        if (conn.getResponseCode() != 200) {
+            throw new IllegalStateException("Overpass HTTP " + conn.getResponseCode());
+        }
+        String body;
+        try (InputStream in = conn.getInputStream(); ByteArrayOutputStream buf = new ByteArrayOutputStream()) {
+            byte[] chunk = new byte[8192];
+            int n;
+            while ((n = in.read(chunk)) > 0) {
+                buf.write(chunk, 0, n);
+            }
+            body = buf.toString("UTF-8");
+        } finally {
+            conn.disconnect();
+        }
+
+        JSONArray elements = new JSONObject(body).optJSONArray("elements");
+        List<Store> stores = new ArrayList<>();
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        if (elements == null) {
+            return stores;
+        }
+        for (int i = 0; i < elements.length(); i++) {
+            JSONObject el = elements.getJSONObject(i);
+            JSONObject tags = el.optJSONObject("tags");
+            if (tags == null) {
+                continue;
+            }
+            String name = firstNonEmpty(tags.optString("name:ko"), tags.optString("name:ja"), tags.optString("name"));
+            if (name.isEmpty() || !seen.add(name)) {
+                continue;   // 이름 없는 매장 · 같은 이름(건물과 점이 둘 다 등록된 경우) 빼기
+            }
+            double sLat = el.has("lat") ? el.getDouble("lat") : el.optJSONObject("center") == null ? lat : el.getJSONObject("center").getDouble("lat");
+            double sLon = el.has("lon") ? el.getDouble("lon") : el.optJSONObject("center") == null ? lon : el.getJSONObject("center").getDouble("lon");
+            float[] meters = new float[1];
+            Location.distanceBetween(lat, lon, sLat, sLon, meters);
+            stores.add(new Store(storeTypeOf(tags, name), name, Math.round(meters[0])));
+        }
+        stores.sort((a, b) -> Integer.compare(a.distance, b.distance));
+        return stores.size() > MAX_RESULTS ? new ArrayList<>(stores.subList(0, MAX_RESULTS)) : stores;
+    }
+
+    /** OpenStreetMap 매장 분류 → 앱의 매장 종류 (한국어 저장 값) */
+    private static String storeTypeOf(JSONObject tags, String name) {
+        String brand = (tags.optString("brand") + " " + tags.optString("brand:en") + " " + name).toLowerCase(Locale.ROOT);
+        if (brand.contains("ドン・キホーテ") || brand.contains("ドンキ") || brand.contains("don quijote")
+                || brand.contains("donki") || brand.contains("돈키호테")) {
+            return "돈키호테";
+        }
+        switch (tags.optString("shop")) {
+            case "convenience":
+                return "편의점";
+            case "supermarket":
+                return "슈퍼마켓";
+            case "department_store":
+                return "백화점";
+            default:
+                return "기타";
+        }
+    }
+
+    private static String firstNonEmpty(String... values) {
+        for (String v : values) {
+            if (v != null && !v.trim().isEmpty()) {
+                return v.trim();
+            }
+        }
+        return "";
+    }
+}

@@ -322,4 +322,16 @@
     <string name="j_delete">削除</string>
     <string name="j_language_ko">韓国語</string>
     <string name="j_language_ja">日本語</string>
+
+    <!-- 근처 매장 찾기 (beta, NearbyStores) -->
+    <string name="j_nearby_locating">現在地を探しています…</string>
+    <string name="j_nearby_searching">近くのお店を探しています…</string>
+    <string name="j_nearby_found">近くのお店 %d件 · 押すと入力されます</string>
+    <string name="j_nearby_none">近く%dm以内にお店が見つかりませんでした。直接選んでください</string>
+    <string name="j_nearby_no_location">現在地がわかりません。位置情報(GPS)がオンか確認してください</string>
+    <string name="j_nearby_error">お店を探せませんでした。インターネット接続を確認してもう一度押してください</string>
+    <string name="j_nearby_permission">位置情報の許可をしてからもう一度押してください</string>
+    <string name="j_nearby_meta">%1$s · %2$dm</string>
+    <string name="j_nearby_filled">✓ %s を入力しました</string>
+    <string name="j_nearby_credit">地図情報 © OpenStreetMap contributors</string>
 </resources>

@@ -321,8 +321,6 @@ public final class StorePicker {
                                        String type, String branch, long boughtAt, OnPicked onPicked) {
         BottomSheetDialog dialog = Ui.bottomSheet(activity, R.layout.dialog_where_bought);
         dialog.findViewById(R.id.btn_where_close).setOnClickListener(v -> dialog.dismiss());
-        dialog.findViewById(R.id.btn_find_by_location).setOnClickListener(v ->
-                Ui.toast(activity, "현재 위치로 매장 찾기는 준비 중이에요 (beta)"));
 
         ((TextView) dialog.findViewById(R.id.tv_where_product)).setText(
                 productName == null || productName.isEmpty() ? activity.getString(R.string.j_new_product) : productName);
@@ -332,6 +330,15 @@ public final class StorePicker {
         RadioGroup group = dialog.findViewById(R.id.rg_where_store_type);
         EditText input = dialog.findViewById(R.id.et_where_branch);
         checkType(group, type);
+
+        // [beta] 현재 위치로 근처 매장 찾기 → 고르면 매장 종류 · 지점명 자동 채우기 (NearbyStores, OpenStreetMap)
+        dialog.findViewById(R.id.btn_find_by_location).setOnClickListener(v ->
+                NearbyStores.find(activity, dialog.findViewById(R.id.tv_nearby_status),
+                        dialog.findViewById(R.id.scroll_nearby), dialog.findViewById(R.id.list_nearby),
+                        dialog::isShowing, store -> {
+                            checkType(group, store.storeType);
+                            input.setText(store.name);
+                        }));
         if (branch != null) {
             input.setText(branch);
         }
