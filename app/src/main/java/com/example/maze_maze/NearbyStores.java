@@ -34,6 +34,7 @@ import java.util.concurrent.Executors;
  * 2. 휴대폰의 현재 위치 한 번 받기 (LocationManager.getCurrentLocation)
  * 3. OpenStreetMap 무료 검색 서버(Overpass API)에 "이 위치 반경 RADIUS m 안의 편의점 · 슈퍼 · 백화점 · 잡화점" 질문
  *    - API 키 · 결제가 필요 없음. 대신 공개 서버라 가끔 바쁘거나 응답이 없음 → 서버 여러 곳을 차례로 시도
+ *    - Overpass 서버가 모두 안 되면 OpenStreetMap 공식 장소 검색(Nominatim)으로 매장 종류별 검색 (예비)
  * 4. 결과를 가까운 순으로 목록에 보여 주고, 누르면 매장 종류 · 지점명을 채움
  *
  * 시연 팁: 에뮬레이터 ⋯(Extended controls) > Location 에서 시부야 좌표(35.6595, 139.7005)를 넣고 Set location
@@ -217,7 +218,105 @@ public final class NearbyStores {
                 last = e;
             }
         }
-        throw last;   // 모든 서버가 실패
+        // Overpass 서버가 모두 안 되면 마지막 예비: OpenStreetMap 공식 장소 검색(Nominatim)
+        try {
+            return nominatim(lat, lon);
+        } catch (Exception e) {
+            Log.w(TAG, "Nominatim 도 실패", e);
+            throw last != null ? last : e;   // 모든 서버가 실패
+        }
+    }
+
+    /**
+     * 예비 검색: OpenStreetMap 공식 장소 검색 서버(Nominatim)
+     * - Overpass 처럼 '반경 안 전부'는 못 물어봐서, 현재 위치 주변 네모 칸 안에서 매장 종류별로 따로 검색
+     *   (편의점 · 슈퍼 · 백화점 · 돈키호테 → 4번 질문, 서버 규칙에 따라 1초 간격)
+     * - 결과에서 반경 RADIUS m 안에 있는 것만 남김
+     */
+    private static List<Store> nominatim(double lat, double lon) throws Exception {
+        double dLat = RADIUS / 111000.0;                                   // 위도 1도 ≈ 111km
+        double dLon = RADIUS / (111000.0 * Math.cos(Math.toRadians(lat)));
+        String viewbox = String.format(Locale.US, "%.6f,%.6f,%.6f,%.6f", lon - dLon, lat + dLat, lon + dLon, lat - dLat);
+        String[][] searches = {
+                {"convenience store", "편의점"},
+                {"supermarket", "슈퍼마켓"},
+                {"department store", "백화점"},
+                {"ドン・キホーテ", "돈키호테"}
+        };
+        List<Store> stores = new ArrayList<>();
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        boolean anyOk = false;
+        for (int i = 0; i < searches.length; i++) {
+            if (i > 0) {
+                Thread.sleep(1100);   // Nominatim 이용 규칙: 1초에 1번까지
+            }
+            String url = "https://nominatim.openstreetmap.org/search?format=jsonv2&bounded=1&limit=20"
+                    + "&accept-language=ja&viewbox=" + viewbox + "&q=" + URLEncoder.encode(searches[i][0], "UTF-8");
+            String body;
+            try {
+                body = get(url);
+                anyOk = true;
+            } catch (Exception e) {
+                Log.w(TAG, "Nominatim 실패: " + searches[i][0] + " (" + e.getMessage() + ")");
+                continue;
+            }
+            JSONArray results = new JSONArray(body);
+            for (int j = 0; j < results.length(); j++) {
+                JSONObject r = results.getJSONObject(j);
+                String name = r.optString("name");
+                if (name.isEmpty() || !seen.add(name)) {
+                    continue;
+                }
+                float[] meters = new float[1];
+                Location.distanceBetween(lat, lon, Double.parseDouble(r.optString("lat", "0")),
+                        Double.parseDouble(r.optString("lon", "0")), meters);
+                if (meters[0] <= RADIUS) {
+                    String type = searches[i][1];
+                    String lower = name.toLowerCase(Locale.ROOT);
+                    if (lower.contains("ドン・キホーテ") || lower.contains("don quijote")) {
+                        type = "돈키호테";
+                    }
+                    stores.add(new Store(type, name, Math.round(meters[0])));
+                }
+            }
+        }
+        if (!anyOk) {
+            throw new IllegalStateException("Nominatim 응답 없음");
+        }
+        stores.sort((a, b) -> Integer.compare(a.distance, b.distance));
+        return stores.size() > MAX_RESULTS ? new ArrayList<>(stores.subList(0, MAX_RESULTS)) : stores;
+    }
+
+    /** 주소에 GET 요청을 보내고 응답 글자를 돌려줌 (200 이 아니면 서버 오류 내용과 함께 예외) */
+    private static String get(String url) throws Exception {
+        HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
+        conn.setConnectTimeout(6000);
+        conn.setReadTimeout(12000);
+        conn.setRequestMethod("GET");
+        conn.setRequestProperty("User-Agent", "MazeMaze/1.0 (Android student project; https://github.com/wt-Myauu/Maze_Maze)");
+        conn.setRequestProperty("Accept", "*/*");
+        try {
+            int code = conn.getResponseCode();
+            InputStream in = code == 200 ? conn.getInputStream() : conn.getErrorStream();
+            String text = "";
+            if (in != null) {
+                try (InputStream stream = in; ByteArrayOutputStream buf = new ByteArrayOutputStream()) {
+                    byte[] chunk = new byte[8192];
+                    int n;
+                    while ((n = stream.read(chunk)) > 0) {
+                        buf.write(chunk, 0, n);
+                    }
+                    text = buf.toString("UTF-8");
+                }
+            }
+            if (code != 200) {
+                String head = text.length() > 300 ? text.substring(0, 300) : text;
+                throw new IllegalStateException("HTTP " + code + " " + head.replaceAll("\\s+", " "));
+            }
+            return text;
+        } finally {
+            conn.disconnect();
+        }
     }
 
     /** 서버 한 곳에 질문 */
@@ -232,7 +331,7 @@ public final class NearbyStores {
         String url = serverUrl + "?data=" + URLEncoder.encode(ql, "UTF-8");
         HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
         conn.setConnectTimeout(6000);
-        conn.setReadTimeout(12000);   // 한 서버에서 오래 기다리지 않고 다음 서버로
+        conn.setReadTimeout(8000);   // 한 서버에서 오래 기다리지 않고 다음 서버로
         conn.setRequestMethod("GET");
         // 406(Not Acceptable) 방지:
         // - Accept 를 좁게(application/json) 적으면 서버가 '그 형식으로는 못 준다'며 406 을 낼 수 있어서 아무 형식(*/*)
