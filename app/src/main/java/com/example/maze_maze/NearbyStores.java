@@ -114,7 +114,7 @@ public final class NearbyStores {
             return;
         }
         try {
-            lm.getCurrentLocation(provider, new CancellationSignal(), activity.getMainExecutor(), location -> {
+            java.util.function.Consumer<android.location.Location> onLocation = location -> {
                 if (!isOpen.getAsBoolean()) {
                     return;
                 }
@@ -126,7 +126,14 @@ public final class NearbyStores {
                     return;
                 }
                 search(activity, location.getLatitude(), location.getLongitude(), status, scroll, list, isOpen, onPicked);
-            });
+            };
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+                // 안드로이드 11 이상: 현재 위치 한 번 받기
+                lm.getCurrentLocation(provider, new CancellationSignal(), activity.getMainExecutor(), onLocation::accept);
+            } else {
+                // 안드로이드 8 ~ 10: 예전 방식 (위치 한 번만 받고 끝)
+                lm.requestSingleUpdate(provider, onLocation::accept, android.os.Looper.getMainLooper());
+            }
         } catch (SecurityException e) {
             status.setText(activity.getString(R.string.j_nearby_permission));
         }

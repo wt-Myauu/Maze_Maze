@@ -14,7 +14,7 @@ android {
 
     defaultConfig {
         applicationId = "com.example.maze_maze"
-        minSdk = 35
+        minSdk = 26   // 안드로이드 8.0 이상 (35 였을 때는 안드로이드 15 폰에만 설치돼서 "패키지를 파싱하는 중 문제" 가 났음)
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
