@@ -71,7 +71,8 @@ public class ComboDetailActivity extends AppCompatActivity {
         findViewById(R.id.btn_detail_back).setOnClickListener(v -> finish());
 
         // 카드에서 넘겨받은 조합 (없으면 화면에 적힌 이름으로 예시 조합을 만듦)
-        SavedCombo combo = getIntent().getSerializableExtra(Ui.EXTRA_COMBO, SavedCombo.class);
+        // (클래스를 넘기는 getSerializableExtra(이름, 클래스) 는 안드로이드 13 이상 전용이라 예전 방식으로 → 12 이하에서 튕기던 문제)
+        SavedCombo combo = (SavedCombo) getIntent().getSerializableExtra(Ui.EXTRA_COMBO);
         TextView name = findViewById(R.id.tv_detail_name);
         if (combo != null) {
             name.setText(combo.title);

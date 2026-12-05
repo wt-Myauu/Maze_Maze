@@ -74,7 +74,9 @@ public class ProductInfoActivity extends AppCompatActivity {
         findViewById(R.id.btn_found_here).setOnClickListener(v -> Ui.requireLogin(this, this::showFoundStoreSheet));
         findViewById(R.id.btn_not_in_store).setOnClickListener(v -> Ui.requireLogin(this, this::checkAndReport));
 
-        HashMap<String, Object> product = getIntent().getSerializableExtra(EXTRA_PRODUCT, HashMap.class);
+        // (안드로이드 12 이하에서도 되도록 예전 방식)
+        @SuppressWarnings("unchecked")
+        HashMap<String, Object> product = (HashMap<String, Object>) getIntent().getSerializableExtra(EXTRA_PRODUCT);
         if (product == null) {
             return;   // 예시 화면: 레이아웃 그대로
         }

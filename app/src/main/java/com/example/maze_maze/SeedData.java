@@ -260,7 +260,14 @@ public final class SeedData {
     /** 앱 안 사진 파일 → 바이트 */
     private static byte[] readRaw(Context context, int res) {
         try (InputStream in = context.getResources().openRawResource(res)) {
-            return in.readAllBytes();
+            // (readAllBytes 는 안드로이드 13 이상 전용이라 직접 읽음)
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                out.write(buf, 0, n);
+            }
+            return out.toByteArray();
         } catch (IOException e) {
             throw new IllegalStateException("사진을 읽지 못했어요", e);
         }
