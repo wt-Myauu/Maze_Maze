@@ -2,8 +2,9 @@
 <!--
     [item_found_store.xml]  제품 정보 > '최근 10일 발견 매장'의 한 줄
     ┌────────────────────────────────────────┐
-    │ 📍 돈키호테 · 지점명                  11.05  │
+    │ 📍 돈키호테 · 지점명          제보 3건  11.05  │
     └────────────────────────────────────────┘
+    - 같은 매장 제보는 한 줄로 묶고, 2건 이상이면 '제보 N건'을 보여 줌 (날짜는 가장 최근 제보)
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/main"
@@ -24,6 +25,17 @@
         android:text="돈키호테 · 지점명"
         android:textColor="@color/text_main"
         android:textSize="14sp" />
+
+    <!-- 같은 매장 제보 수 (2건 이상일 때만 보임) -->
+    <TextView
+        android:id="@+id/tv_found_count"
+        style="@style/MazeCaption"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp"
+        android:text="제보 3건"
+        android:textColor="@color/green"
+        android:visibility="gone" />
 
     <!-- 제보된 날짜 -->
     <TextView

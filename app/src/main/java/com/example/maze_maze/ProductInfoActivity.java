@@ -44,6 +44,9 @@ public class ProductInfoActivity extends AppCompatActivity {
     /** 제품 정보(이름 · 사진 · 매장 · productId)를 Map 으로 넘길 때 쓰는 이름표 */
     public static final String EXTRA_PRODUCT = "product";
     /** 신고가 이만큼 쌓이면 '품절 많음' */
+    /** '최근 10일 발견 매장'에 보여 줄 매장 수 (같은 매장은 한 줄로 묶은 뒤) */
+    private static final int MAX_FOUND_STORES = 5;
+
     private static final int WARNING_COUNT = 3;
     private static final SimpleDateFormat DATE = new SimpleDateFormat("MM.dd", Locale.KOREA);
 
@@ -145,19 +148,42 @@ public class ProductInfoActivity extends AppCompatActivity {
             list.addView(row);
             return;
         }
+        // 같은 매장(종류 · 지점명)은 한 줄로 묶음. 최신순으로 받았으니 처음 나온 날짜가 그 매장의 최근 제보 날짜
+        java.util.LinkedHashMap<String, DocumentSnapshot> latest = new java.util.LinkedHashMap<>();
+        java.util.Map<String, Integer> counts = new java.util.HashMap<>();
         for (DocumentSnapshot doc : docs) {
-            View row = getLayoutInflater().inflate(R.layout.item_found_store, list, false);
-            String type = doc.getString("storeType");
-            String branch = doc.getString("branch");
-            String store = type == null ? "" : type;
-            if (branch != null && !branch.isEmpty()) {
-                store = store.isEmpty() ? branch : store + " · " + branch;
+            String store = storeText(doc);
+            String key = store.replaceAll("\\s+", "");
+            latest.putIfAbsent(key, doc);
+            counts.merge(key, 1, Integer::sum);
+        }
+        int shown = 0;
+        for (java.util.Map.Entry<String, DocumentSnapshot> entry : latest.entrySet()) {
+            if (shown++ >= MAX_FOUND_STORES) {
+                break;
             }
-            ((TextView) row.findViewById(R.id.tv_found_store)).setText(store);
+            DocumentSnapshot doc = entry.getValue();
+            View row = getLayoutInflater().inflate(R.layout.item_found_store, list, false);
+            ((TextView) row.findViewById(R.id.tv_found_store)).setText(storeText(doc));
+            int count = counts.get(entry.getKey());
+            TextView countView = row.findViewById(R.id.tv_found_count);
+            countView.setText("제보 " + count + "건");
+            countView.setVisibility(count > 1 ? View.VISIBLE : View.GONE);
             Timestamp createdAt = doc.getTimestamp("createdAt");
             ((TextView) row.findViewById(R.id.tv_found_date)).setText(createdAt == null ? "" : DATE.format(createdAt.toDate()));
             list.addView(row);
         }
+    }
+
+    /** "편의점 · 세븐일레븐 시부야점" (종류나 지점명이 없으면 있는 것만) */
+    private static String storeText(DocumentSnapshot doc) {
+        String type = doc.getString("storeType");
+        String branch = doc.getString("branch");
+        String store = type == null ? "" : type;
+        if (branch != null && !branch.isEmpty()) {
+            store = store.isEmpty() ? branch : store + " · " + branch;
+        }
+        return store;
     }
 
     /** 제품 id 가 없으면 제보 · 신고를 막음 */

@@ -238,7 +238,7 @@ public final class Db {
         return product(productId).collection(FOUND_STORES)
                 .whereGreaterThanOrEqualTo("createdAt", tenDaysAgo)
                 .orderBy("createdAt", Query.Direction.DESCENDING)
-                .limit(10)
+                .limit(50)   // 같은 매장 묶기용으로 넉넉히 받고, 화면에는 매장 5곳만 (ProductInfoActivity)
                 .get();
     }
 
