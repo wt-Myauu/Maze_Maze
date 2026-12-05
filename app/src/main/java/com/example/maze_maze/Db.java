@@ -232,11 +232,11 @@ public final class Db {
         return store().collection(PRODUCTS).document(productId);
     }
 
-    /** 이 제품에 들어온 제보 최근 50개 (기간 제한 없음) → 제보 창의 '이전에 제보된 지점' 칩 */
+    /** 이 제품에 들어온 제보 최근 300개 (기간 제한 없음) → 제보 창의 '이전에 제보된 지점' 칩 (제보 수 세기용) */
     public static Task<QuerySnapshot> foundStoreHistory(String productId) {
         return product(productId).collection(FOUND_STORES)
                 .orderBy("createdAt", Query.Direction.DESCENDING)
-                .limit(50)
+                .limit(300)
                 .get();
     }
 
