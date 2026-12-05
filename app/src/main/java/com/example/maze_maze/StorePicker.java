@@ -310,6 +310,35 @@ public final class StorePicker {
     }
 
     /**
+     * [beta] '현재 위치로 매장 찾기' 버튼 연결 ('어디서 샀나요?' · '여기서 봤어요' 시트 공통)
+     * - 짧게 누르기: 실제 현재 위치 주변 / 길게 누르기: 시연용 위치(시부야역) 주변
+     * - 목록에서 고르면 매장 종류 라디오와 지점명 칸을 채움
+     * - 시트 레이아웃에 btn_find_by_location · tv_nearby_status · scroll_nearby · list_nearby 가 있어야 함
+     */
+    public static void bindNearby(Activity activity, BottomSheetDialog dialog, RadioGroup group, EditText input) {
+        View findButton = dialog.findViewById(R.id.btn_find_by_location);
+        if (findButton == null) {
+            return;
+        }
+        NearbyStores.OnPicked fill = store -> {
+            checkType(group, store.storeType);
+            input.setText(store.name);
+        };
+        findButton.setOnClickListener(v ->
+                NearbyStores.find(activity, dialog.findViewById(R.id.tv_nearby_status),
+                        dialog.findViewById(R.id.scroll_nearby), dialog.findViewById(R.id.list_nearby),
+                        dialog::isShowing, fill));
+        // [시연용] 길게 누르면 실제 위치 대신 시부야역 주변에서 찾기 (한국에서 발표 · 에뮬레이터 위치가 안 바뀔 때)
+        findButton.setOnLongClickListener(v -> {
+            Ui.toast(activity, activity.getString(R.string.j_nearby_demo));
+            NearbyStores.findAtDemo(activity, dialog.findViewById(R.id.tv_nearby_status),
+                    dialog.findViewById(R.id.scroll_nearby), dialog.findViewById(R.id.list_nearby),
+                    dialog::isShowing, fill);
+            return true;
+        });
+    }
+
+    /**
      * '어디서 샀나요?' 바텀 시트 (dialog_where_bought.xml)
      * @param productName 시트 위에 보일 제품 이름 (없으면 "새 제품")
      * @param productId   추천 칩을 만들 제품 (새 제품이면 null → 칩 없음)
@@ -332,23 +361,7 @@ public final class StorePicker {
         checkType(group, type);
 
         // [beta] 현재 위치로 근처 매장 찾기 → 고르면 매장 종류 · 지점명 자동 채우기 (NearbyStores, OpenStreetMap)
-        NearbyStores.OnPicked fill = store -> {
-            checkType(group, store.storeType);
-            input.setText(store.name);
-        };
-        View findButton = dialog.findViewById(R.id.btn_find_by_location);
-        findButton.setOnClickListener(v ->
-                NearbyStores.find(activity, dialog.findViewById(R.id.tv_nearby_status),
-                        dialog.findViewById(R.id.scroll_nearby), dialog.findViewById(R.id.list_nearby),
-                        dialog::isShowing, fill));
-        // [시연용] 길게 누르면 실제 위치 대신 시부야역 주변에서 찾기 (한국에서 발표 · 에뮬레이터 위치가 안 바뀔 때)
-        findButton.setOnLongClickListener(v -> {
-            Ui.toast(activity, activity.getString(R.string.j_nearby_demo));
-            NearbyStores.findAtDemo(activity, dialog.findViewById(R.id.tv_nearby_status),
-                    dialog.findViewById(R.id.scroll_nearby), dialog.findViewById(R.id.list_nearby),
-                    dialog::isShowing, fill);
-            return true;
-        });
+        bindNearby(activity, dialog, group, input);
         if (branch != null) {
             input.setText(branch);
         }
