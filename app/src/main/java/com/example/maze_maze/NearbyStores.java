@@ -34,7 +34,7 @@ import java.util.concurrent.Executors;
  * 1. 위치 권한 확인 (없으면 요청하고, 허용한 뒤 다시 누르게 안내)
  * 2. 휴대폰의 현재 위치 한 번 받기 (LocationManager.getCurrentLocation)
  * 3. OpenStreetMap 무료 검색 서버(Overpass API)에 "이 위치 반경 RADIUS m 안의 편의점 · 슈퍼 · 백화점 · 잡화점" 질문
- *    - API 키 · 결제가 필요 없음. 대신 공개 서버라 가끔 느리거나 응답이 없을 수 있음
+ *    - API 키 · 결제가 필요 없음. 대신 공개 서버라 가끔 바쁘거나 응답이 없음 → 서버 여러 곳을 차례로 시도
  * 4. 결과를 가까운 순으로 목록에 보여 주고, 누르면 매장 종류 · 지점명을 채움
  *
  * 시연 팁: 에뮬레이터 ⋯(Extended controls) > Location 에서 시부야 좌표(35.6595, 139.7005)를 넣고 Set location
@@ -48,7 +48,17 @@ public final class NearbyStores {
     private static final int RADIUS = 600;
     /** 목록에 보여 줄 최대 개수 */
     private static final int MAX_RESULTS = 20;
-    private static final String OVERPASS_URL = "https://overpass-api.de/api/interpreter";
+    /**
+     * 같은 OpenStreetMap 데이터를 주는 공개 서버 여러 곳
+     * - 무료 공개 서버라 바쁠 때 502 · 503 · 504 · 429 오류를 내거나 응답이 늦을 수 있음
+     * - 앞 서버가 실패하면 다음 서버로 자동으로 넘어감
+     */
+    private static final String[] OVERPASS_URLS = {
+            "https://overpass-api.de/api/interpreter",
+            "https://overpass.kumi.systems/api/interpreter",
+            "https://overpass.private.coffee/api/interpreter",
+            "https://maps.mail.ru/osm/tools/overpass/api/interpreter"
+    };
     private static final String TAG = "MazeNearby";
 
     /** 인터넷 요청은 화면(메인) 스레드에서 할 수 없어서 따로 돌리는 일꾼 */
@@ -199,14 +209,28 @@ public final class NearbyStores {
      * - 이름이나 브랜드에 '도키호테 / ドン・キホーテ / Don Quijote' 가 들어가면 돈키호테
      */
     private static List<Store> query(double lat, double lon) throws Exception {
+        Exception last = null;
+        for (String url : OVERPASS_URLS) {
+            try {
+                return query(url, lat, lon);
+            } catch (Exception e) {
+                Log.w(TAG, "서버 실패, 다음 서버로: " + url + " (" + e.getMessage() + ")");
+                last = e;
+            }
+        }
+        throw last;   // 모든 서버가 실패
+    }
+
+    /** 서버 한 곳에 질문 */
+    private static List<Store> query(String serverUrl, double lat, double lon) throws Exception {
         String ql = String.format(Locale.US,
                 "[out:json][timeout:15];"
                         + "nwr[\"shop\"~\"^(convenience|supermarket|department_store|variety_store|discount)$\"](around:%d,%.6f,%.6f);"
                         + "out center 80;",
                 RADIUS, lat, lon);
-        HttpURLConnection conn = (HttpURLConnection) new URL(OVERPASS_URL).openConnection();
-        conn.setConnectTimeout(10000);
-        conn.setReadTimeout(20000);
+        HttpURLConnection conn = (HttpURLConnection) new URL(serverUrl).openConnection();
+        conn.setConnectTimeout(6000);
+        conn.setReadTimeout(12000);   // 한 서버에서 오래 기다리지 않고 다음 서버로
         conn.setRequestMethod("POST");
         conn.setDoOutput(true);
         conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
@@ -215,7 +239,9 @@ public final class NearbyStores {
             out.write(("data=" + URLEncoder.encode(ql, "UTF-8")).getBytes(StandardCharsets.UTF_8));
         }
         if (conn.getResponseCode() != 200) {
-            throw new IllegalStateException("Overpass HTTP " + conn.getResponseCode());
+            int code = conn.getResponseCode();
+            conn.disconnect();
+            throw new IllegalStateException("Overpass HTTP " + code);
         }
         String body;
         try (InputStream in = conn.getInputStream(); ByteArrayOutputStream buf = new ByteArrayOutputStream()) {
