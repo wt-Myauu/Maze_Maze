@@ -67,7 +67,7 @@ public class ProductInfoActivity extends AppCompatActivity {
 
         findViewById(R.id.btn_product_back).setOnClickListener(v -> finish());
         findViewById(R.id.btn_found_here).setOnClickListener(v -> Ui.requireLogin(this, this::showFoundStoreSheet));
-        findViewById(R.id.btn_not_in_store).setOnClickListener(v -> Ui.requireLogin(this, this::showReportDialog));
+        findViewById(R.id.btn_not_in_store).setOnClickListener(v -> Ui.requireLogin(this, this::checkAndReport));
 
         HashMap<String, Object> product = getIntent().getSerializableExtra(EXTRA_PRODUCT, HashMap.class);
         if (product == null) {
@@ -200,6 +200,22 @@ public class ProductInfoActivity extends AppCompatActivity {
     // 매장에 없어요
     // =====================================================================
 
+    /** 이미 신고한 제품이면 토스트만, 아니면 신고 창 열기 (1계정당 1제품 1번) */
+    private void checkAndReport() {
+        if (!canReport()) {
+            return;
+        }
+        Db.hasReported(productId)
+                .addOnSuccessListener(reported -> {
+                    if (reported) {
+                        Ui.toast(this, "이미 신고한 제품이에요");
+                    } else {
+                        showReportDialog();
+                    }
+                })
+                .addOnFailureListener(e -> showReportDialog());   // 확인 못 해도 신고할 때 한 번 더 막힘
+    }
+
     /** 단종 · 품절 신고 (가운데 대화상자, 수업 실습 7-3 방식) */
     private void showReportDialog() {
         if (!canReport()) {
@@ -237,9 +253,9 @@ public class ProductInfoActivity extends AppCompatActivity {
             String type = checked == R.id.rb_discontinued ? "discontinued" : "soldout";
             v.setEnabled(false);
             Db.reportMissing(productId, type, memo.getText().toString().trim())
-                    .addOnSuccessListener(unused -> {
+                    .addOnSuccessListener(accepted -> {
                         dialog.dismiss();
-                        Ui.toast(this, "신고가 접수됐어요");
+                        Ui.toast(this, accepted ? "신고가 접수됐어요" : "이미 신고한 제품이에요");
                         loadProduct();
                     })
                     .addOnFailureListener(e -> {

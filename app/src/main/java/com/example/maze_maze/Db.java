@@ -1,6 +1,7 @@
 package com.example.maze_maze;
 
 import com.google.android.gms.tasks.Task;
+import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.Timestamp;
 import com.google.firebase.firestore.CollectionReference;
 import com.google.firebase.firestore.DocumentReference;
@@ -12,6 +13,7 @@ import com.google.firebase.firestore.QuerySnapshot;
 import com.google.firebase.firestore.WriteBatch;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -263,25 +265,52 @@ public final class Db {
     }
 
     /**
-     * '매장에 없어요' 신고 (트랜잭션):
-     * ① products/{id}/reports/{uid} 쓰기 (계정당 하나, 다시 신고하면 내용만 바뀜)
-     * ② 처음 신고하는 사람일 때만 제품의 reportCount + 1
+     * 이 신고가 아직 '살아 있는' 신고인지
+     * - 신고한 뒤로 아무도 '여기서 봤어요'(lastSeenAt)를 누르지 않았으면 살아 있음 → 같은 계정은 다시 신고 불가
+     * - 그 뒤에 누가 매장에서 봤다고 제보했으면 신고 수가 0 으로 돌아가므로, 그때는 다시 신고할 수 있음
      */
-    public static Task<Void> reportMissing(String productId, String type, String memo) {
+    private static boolean isActiveReport(DocumentSnapshot report, DocumentSnapshot product) {
+        if (!report.exists()) {
+            return false;
+        }
+        Timestamp reportedAt = report.getTimestamp("createdAt");
+        Timestamp lastSeenAt = product.getTimestamp("lastSeenAt");
+        return reportedAt == null || lastSeenAt == null
+                || reportedAt.toDate().getTime() >= lastSeenAt.toDate().getTime();
+    }
+
+    /** 지금 로그인한 계정이 이 제품을 이미 신고했는지 (매장에 없어요 창을 열기 전 확인) */
+    public static Task<Boolean> hasReported(String productId) {
+        String uid = AppState.user().getUid();
+        DocumentReference productRef = product(productId);
+        Task<DocumentSnapshot> report = productRef.collection(REPORTS).document(uid).get();
+        Task<DocumentSnapshot> product = productRef.get();
+        return Tasks.whenAll(Arrays.asList(report, product))
+                .continueWith(t -> isActiveReport(report.getResult(), product.getResult()));
+    }
+
+    /**
+     * '매장에 없어요' 신고 (1계정당 1제품 1번): reports/{uid} 저장 + reportCount + 1
+     * - 이미 살아 있는 신고가 있으면 아무것도 쓰지 않고 false (화면에서 '이미 신고한 제품이에요')
+     * - 트랜잭션: 여러 사람이 동시에 신고해도 reportCount 가 정확히 늘어남
+     */
+    public static Task<Boolean> reportMissing(String productId, String type, String memo) {
         String uid = AppState.user().getUid();
         DocumentReference productRef = product(productId);
         DocumentReference reportRef = productRef.collection(REPORTS).document(uid);
         return store().runTransaction(transaction -> {
             DocumentSnapshot old = transaction.get(reportRef);
+            DocumentSnapshot productDoc = transaction.get(productRef);
+            if (isActiveReport(old, productDoc)) {
+                return false;
+            }
             Map<String, Object> report = new HashMap<>();
             report.put("type", type);
             report.put("memo", memo);
             report.put("createdAt", FieldValue.serverTimestamp());
             transaction.set(reportRef, report);
-            if (!old.exists()) {
-                transaction.update(productRef, "reportCount", FieldValue.increment(1));
-            }
-            return null;
+            transaction.update(productRef, "reportCount", FieldValue.increment(1));
+            return true;
         });
     }
 
