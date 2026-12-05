@@ -60,7 +60,21 @@ public class ComboDetailActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_combo_detail);
-        Ui.fitSystemBars(this, true);
+        // 아래쪽은 화면 끝까지 그려서 내용이 내비게이션 바 뒤까지 이어지게 하고,
+        // 떠 있는 평가하기 버튼과 스크롤 아래 여백만 내비게이션 바 높이만큼 올림
+        Ui.fitSystemBars(this, false);
+        View rate = findViewById(R.id.btn_detail_rate);
+        View scroll = findViewById(R.id.scroll_detail);
+        int margin = Math.round(12 * getResources().getDisplayMetrics().density);
+        int padding = Math.round(76 * getResources().getDisplayMetrics().density);
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(rate, (v, insets) -> {
+            int nav = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars()).bottom;
+            android.view.ViewGroup.MarginLayoutParams lp = (android.view.ViewGroup.MarginLayoutParams) v.getLayoutParams();
+            lp.bottomMargin = margin + nav;
+            v.setLayoutParams(lp);
+            scroll.setPadding(0, 0, 0, padding + nav);
+            return insets;
+        });
 
         findViewById(R.id.btn_detail_back).setOnClickListener(v -> finish());
 

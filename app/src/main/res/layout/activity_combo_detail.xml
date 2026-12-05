@@ -13,7 +13,7 @@
     │  필요한 제품 3     (제품 줄 3개, 누르면 제품 정보)    │
     │  조리 순서 3단계    (순서 1, 2, 3)                │
     │  평가 ★4.5 · 2개   (한 줄 평 2개) 평가 모두 보기 ›   │
-    │  [           ☆ 평가하기           ]  ← 항상 아래 고정 │
+    │  [           ☆ 평가하기           ]  ← 아래에 떠 있음 │
     └──────────────────────────────────────────────┘
     - 진입: 홈·검색의 조합 카드, 조합 등록 완료
     - 저장(🔖) · 평가 · 신고 · 제보는 로그인 필요 (로그인 안 했으면 로그인 화면으로)
@@ -55,11 +55,24 @@
             android:src="@drawable/ic_bookmark_border" />
     </LinearLayout>
 
-    <!-- 가운데 내용 (위아래 스크롤). 아래 고정 버튼을 뺀 나머지 공간을 모두 씀 -->
-    <ScrollView
+    <!--
+        가운데 내용 + 떠 있는 평가하기 버튼을 겹쳐 놓는 칸 (FrameLayout: 뒤에 넣은 것이 위에 그려짐)
+        - 내용은 버튼 뒤로도 스크롤되어 보이고, 버튼만 화면 아래에 떠 있음 (버튼 뒤 띠 배경 없음)
+        - 맨 아래 내용이 버튼에 가리지 않도록 스크롤 안쪽 아래 여백(paddingBottom)을 버튼 높이만큼 줌
+          clipToPadding="false": 여백 부분에도 내용이 그려져서 버튼 뒤로 지나가는 모습이 보임
+        - 아래 내비게이션 바(제스처 막대) 높이만큼의 여백은 ComboDetailActivity 에서 더함
+    -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
+
+    <ScrollView
+        android:id="@+id/scroll_detail"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingBottom="76dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -345,19 +358,17 @@
         </LinearLayout>
     </ScrollView>
 
-    <!-- ===================== ⑦ 아래 고정 버튼 ===================== -->
-    <!-- 스크롤과 상관없이 항상 화면 맨 아래에 보임 → 누르면 평가 창(dialog_rating) -->
-    <!-- 배경은 화면 바탕색과 같게 (아래 내비게이션 바 자리도 같은 색이라 한 덩어리로 보임) -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/background"
-        android:padding="12dp">
-
-        <Button
-            android:id="@+id/btn_detail_rate"
-            style="@style/MazeButtonPrimary"
-            android:text="☆  평가하기" />
-    </LinearLayout>
+    <!-- ===================== ⑦ 떠 있는 평가하기 버튼 ===================== -->
+    <!-- 스크롤과 상관없이 항상 화면 아래에 떠 있음 (뒤에 띠 배경 없음) → 누르면 평가 창(dialog_rating) -->
+    <Button
+        android:id="@+id/btn_detail_rate"
+        style="@style/MazeButtonPrimary"
+        android:layout_gravity="bottom"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginBottom="12dp"
+        android:elevation="4dp"
+        android:text="☆  평가하기" />
+    </FrameLayout>
 
 </LinearLayout>
