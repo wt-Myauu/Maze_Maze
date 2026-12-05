@@ -335,6 +335,28 @@ public final class Ui {
         Glide.with(view).load(url).centerCrop().into(view);
     }
 
+    /**
+     * 조합 안 제품의 사진: 조합에 복사해 둔 photoUrl 을 먼저 보여 주고,
+     * products/{productId} 원본에 더 새 사진이 있으면 그것으로 바꿔 보여 줌
+     * (조합에는 등록할 때의 제품 정보가 '복사'되어 있어서, 나중에 제품 사진을 넣어도 조합 쪽은 그대로이기 때문)
+     */
+    public static void loadProductPhoto(ImageView view, java.util.Map<String, Object> product) {
+        Object copied = product.get("photoUrl");
+        String copiedUrl = copied == null ? "" : copied.toString();
+        loadPhoto(view, copiedUrl);
+        Object id = product.get("productId");
+        if (id == null || id.toString().isEmpty()) {
+            return;
+        }
+        Db.product(id.toString()).get().addOnSuccessListener(doc -> {
+            String live = doc.getString("photoUrl");
+            if (live != null && !live.isEmpty() && !live.equals(copiedUrl) && view.isAttachedToWindow()) {
+                product.put("photoUrl", live);   // 제품 정보 화면으로 넘길 때도 새 사진으로
+                loadPhoto(view, live);
+            }
+        });
+    }
+
     private static String textOf(View card, int id) {
         TextView view = card.findViewById(id);
         return view == null ? "" : view.getText().toString();
