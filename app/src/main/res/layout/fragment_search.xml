@@ -6,9 +6,8 @@
     │  ‹  ( 🔍 제품명, 재료로 조합 검색 )               │
     │  최근 검색어                       전체 삭제     │
     │  [컵라면 ×] [푸딩 ×] [삼각김밥 ×]                │
-    │  맛 · 상황으로 찾기                             │
-    │  맛   [매운맛] [달달한 맛] ...                    │
-    │  상황 [활력 충전] [든든한 한 끼] ...               │
+    │  인기 태그                     모든 태그 보기 › │
+    │  [매운맛 12] [든든한 한 끼 9] ... (6개)          │
     └──────────────────────────────────────────────┘
     - 진입: 홈의 검색창, 하단 탭 '검색'
     - 태그를 누르면 검색창에 태그 칩으로 붙고(최대 3개), 검색어와 함께 키보드의 검색 키를 누르면
@@ -172,59 +171,42 @@
                 android:text="@string/search_3"
                 android:visibility="gone" />
 
-            <!-- ===================== ③ 맛 · 상황 · 조리 방법으로 찾기 (태그 옆 숫자 = 그 태그가 붙은 조합 수) ===================== -->
-            <TextView
-                style="@style/MazeSectionTitle"
-                android:layout_width="wrap_content"
+            <!--
+                ===================== ③ 인기 태그 =====================
+                - 조합이 많이 붙은 태그 6개 (태그 옆 숫자 = 그 태그가 붙은 조합 수)
+                - 태그를 누르면 바로 그 태그로 검색 결과 (검색창에 글자가 있으면 같이 검색)
+                - '모든 태그 보기 ›' → 맛 · 상황 · 조리 방법 30개가 있는 시트 (dialog_tag_picker)
+            -->
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="28dp"
-                android:text="@string/search_4" />
+                android:layout_marginBottom="10dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-            <!-- 맛 태그 (누르면 검색창에 태그 칩이 붙고, 한 번 더 누르면 빠짐) -->
-            <TextView
-                style="@style/MazeCaption"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:layout_marginBottom="6dp"
-                android:text="@string/combo_register_9" />
+                <TextView
+                    style="@style/MazeSectionTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/j_popular_tags" />
 
-            <!--
-                태그를 여러 줄로 놓기 위해 '가로 줄(LinearLayout)'을 두 개 쌓았습니다.
-                (강의에서 배운 LinearLayout 만으로 줄바꿈 효과를 낸 방법)
-            -->
-            <!-- 태그 칩은 Tags.java 목록으로 코드에서 채움 (Ui.fillTagChips), 줄이 넘치면 자동 줄바꿈 -->
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/group_search_taste"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
-
-            <!-- 상황 태그 -->
-            <TextView
-                style="@style/MazeCaption"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:layout_marginBottom="6dp"
-                android:text="@string/combo_register_10" />
-
-            <!-- 태그 칩은 Tags.java 목록으로 코드에서 채움 (Ui.fillTagChips), 줄이 넘치면 자동 줄바꿈 -->
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/group_search_situation"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
-
-            <!-- 조리 방법 (호텔 방에서 만들 수 있는지: 전자레인지 · 뜨거운 물 등) -->
-            <TextView
-                style="@style/MazeCaption"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:layout_marginBottom="6dp"
-                android:text="@string/j_tag_cooking" />
+                <TextView
+                    android:id="@+id/btn_all_tags"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:drawableEnd="@drawable/ic_chevron_right"
+                    android:drawableTint="@color/primary"
+                    android:gravity="center_vertical"
+                    android:padding="4dp"
+                    android:text="@string/j_all_tags"
+                    android:textColor="@color/primary"
+                    android:textSize="13sp" />
+            </LinearLayout>
 
             <com.google.android.material.chip.ChipGroup
-                android:id="@+id/group_search_cooking"
+                android:id="@+id/group_popular_tags"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content" />
 

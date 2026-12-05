@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ┌──────────────────────────────────────────────┐
+    │ [dialog_tag_picker.xml]  모든 태그 (아래에서 올라오는 창) │
+    │                     ───                      │
+    │  모든 태그                                  ×   │
+    │  맛      [매운맛 12] [달달한 맛 6] ...            │
+    │  상황    [든든한 한 끼 9] ...                     │
+    │  조리 방법 [전자레인지 4] ...                     │
+    └──────────────────────────────────────────────┘
+    - 검색 화면의 '모든 태그 보기 ›' 를 누르면 올라옴
+    - 태그를 누르면 창이 닫히고 바로 그 태그로 검색 결과 (SearchFragment.openTagSearch)
+    - 태그 옆 숫자 = 그 태그가 붙은 조합 수, 0개인 태그는 흐리게
+    - 태그가 많아서 창 안쪽을 위아래로 밀어서 봄
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_bottom_sheet"
+    android:orientation="vertical"
+    android:paddingStart="20dp"
+    android:paddingEnd="20dp"
+    android:paddingBottom="16dp">
+
+    <View
+        android:layout_width="36dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_sheet_handle" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/MazeTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/j_all_tags_title" />
+
+        <ImageButton
+            android:id="@+id/btn_tags_close"
+            style="@style/MazeIconButton"
+            android:contentDescription="닫기"
+            android:src="@drawable/ic_close" />
+    </LinearLayout>
+
+    <ScrollView
+        android:id="@+id/scroll_tags"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/MazeCaption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="6dp"
+                android:text="@string/combo_register_9" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/group_tags_taste"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                style="@style/MazeCaption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="6dp"
+                android:text="@string/combo_register_10" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/group_tags_situation"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                style="@style/MazeCaption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="6dp"
+                android:text="@string/j_tag_cooking" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/group_tags_cooking"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
