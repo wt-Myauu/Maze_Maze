@@ -127,10 +127,8 @@
         <!--
             프로필: (첫 글자) 닉네임 / 이메일
             - 동그라미 안 첫 글자: includeFontPadding="false" 로 글꼴 여백을 없애 동그라미 정중앙에 옴
-            - 닉네임 · 이메일 칸은 동그라미와 같은 높이(56dp)의 FrameLayout
-              · 닉네임: layout_gravity="center_vertical" → 동그라미의 세로 가운데와 같은 높이
-              · 이메일: layout_gravity="bottom" → 동그라미 아랫변에 맞춤
-            - 간격(3dp씩 줄임): 동그라미 → 닉네임 9dp, 프로필 → 숫자 상자 13dp, 숫자 상자 → 탭 9dp
+            - 닉네임 · 이메일은 세로 묶음 하나로 만들어 동그라미 가운데 높이에 맞춤
+              (전에는 닉네임은 가운데, 이메일은 아랫변에 따로 맞춰서 위아래 간격이 들쑥날쑥했음)
         -->
         <LinearLayout
             android:layout_width="match_parent"
@@ -153,23 +151,27 @@
                 android:textSize="22sp"
                 android:textStyle="bold" />
 
-            <FrameLayout
+            <!--
+                닉네임 · 이메일을 한 묶음으로 세로로 쌓고, 묶음 전체를 동그라미의 세로 가운데에 맞춤
+                (와이어프레임: 동그라미와 12dp 간격, 닉네임 17sp → 2dp → 이메일 12sp)
+            -->
+            <LinearLayout
                 android:layout_width="0dp"
-                android:layout_height="56dp"
-                android:layout_marginStart="9dp"
-                android:layout_weight="1">
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
 
                 <TextView
                     android:id="@+id/tv_my_nickname"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
                     android:ellipsize="end"
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:text="오사카먹방러"
                     android:textColor="@color/text_main"
-                    android:textSize="18sp"
+                    android:textSize="17sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -177,12 +179,12 @@
                     style="@style/MazeCaption"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="bottom"
+                    android:layout_marginTop="4dp"
                     android:ellipsize="end"
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:text="example@email.com" />
-            </FrameLayout>
+            </LinearLayout>
         </LinearLayout>
 
         <!-- 숫자 요약 상자: 올린 조합 | 저장 | 남긴 평가 (세 칸을 weight 1 씩 똑같이 나눔) -->
