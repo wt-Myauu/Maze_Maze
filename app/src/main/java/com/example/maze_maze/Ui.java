@@ -575,41 +575,77 @@ public final class Ui {
      */
     public static void showFilter(Context context, ComboFilter current, FilterCounter counter,
                                   java.util.function.Consumer<ComboFilter> onApply) {
+        showFilter(context, current, counter, onApply, null, null);
+    }
+
+    /** 검색 결과 화면용: 필터 시트에서 태그를 누르면 곧바로 검색창 태그 칩에 붙이기 / 빼기 */
+    public interface TagToggle {
+        /**
+         * @param recount 검색이 끝난 뒤 시트의 '조합 N개 보기' 숫자를 다시 셀 때 부름
+         * @return 받아들였으면 true (최대 개수라 못 붙이면 false → 칩 체크를 되돌림)
+         */
+        boolean toggle(String tag, boolean on, Runnable recount);
+    }
+
+    /**
+     * @param searchTags 검색창에 붙은 태그 (onTag 가 있을 때 이 태그들이 체크된 채로 열림)
+     * @param onTag      null 이 아니면 맛 · 상황 · 조리 방법 칩은 필터 조건이 아니라 검색창 태그로 바로 반영
+     */
+    public static void showFilter(Context context, ComboFilter current, FilterCounter counter,
+                                  java.util.function.Consumer<ComboFilter> onApply,
+                                  java.util.Collection<String> searchTags, TagToggle onTag) {
         BottomSheetDialog dialog = bottomSheet(context, R.layout.dialog_filter);
         TextView apply = dialog.findViewById(R.id.btn_filter_apply);
-        Runnable recount = () -> apply.setText(context.getString(R.string.j_filter_apply, counter.count(readFilter(dialog))));
+        boolean tagMode = onTag != null;
+        Runnable recount = () -> apply.setText(context.getString(R.string.j_filter_apply, counter.count(readFilter(dialog, tagMode))));
 
-        // 맛 · 상황 · 조리 방법 칩 만들기 + 지금 적용된 조건대로 체크
-        List<CheckBox> chips = new ArrayList<>();
-        for (TextView chip : fillTagChips(dialog.findViewById(R.id.group_filter_taste), Tags.TASTE, R.layout.item_tag_check)) {
-            ((CheckBox) chip).setChecked(current.tastes.contains(Labels.keyOf(chip)));
-            chips.add((CheckBox) chip);
+        // 맛 · 상황 · 조리 방법 칩 만들기 + 지금 적용된 조건(검색 결과에서는 검색창 태그)대로 체크
+        List<CheckBox> tagChips = new ArrayList<>();
+        int[] groups = {R.id.group_filter_taste, R.id.group_filter_situation, R.id.group_filter_cooking};
+        List<List<String>> lists = java.util.Arrays.asList(Tags.TASTE, Tags.SITUATION, Tags.COOKING);
+        java.util.Set<?>[] applied = {current.tastes, current.situations, current.cooking};
+        for (int i = 0; i < groups.length; i++) {
+            for (TextView chip : fillTagChips(dialog.findViewById(groups[i]), lists.get(i), R.layout.item_tag_check)) {
+                String key = Labels.keyOf(chip);
+                ((CheckBox) chip).setChecked(tagMode ? searchTags.contains(key) : applied[i].contains(key));
+                tagChips.add((CheckBox) chip);
+            }
         }
-        for (TextView chip : fillTagChips(dialog.findViewById(R.id.group_filter_situation), Tags.SITUATION, R.layout.item_tag_check)) {
-            ((CheckBox) chip).setChecked(current.situations.contains(Labels.keyOf(chip)));
-            chips.add((CheckBox) chip);
-        }
-        for (TextView chip : fillTagChips(dialog.findViewById(R.id.group_filter_cooking), Tags.COOKING, R.layout.item_tag_check)) {
-            ((CheckBox) chip).setChecked(current.cooking.contains(Labels.keyOf(chip)));
-            chips.add((CheckBox) chip);
-        }
+        List<CheckBox> chips = new ArrayList<>(tagChips);
         setChecked(dialog, STORE_IDS, current.stores);
         for (int id : STORE_IDS) {
             chips.add(dialog.findViewById(id));
         }
+        boolean[] reverting = {false};   // 못 붙여서 체크를 되돌리는 중이면 다시 부르지 않음
         for (CheckBox chip : chips) {
-            chip.setOnCheckedChangeListener((b, checked) -> recount.run());
+            if (tagMode && tagChips.contains(chip)) {
+                String key = Labels.keyOf(chip);
+                chip.setOnCheckedChangeListener((b, checked) -> {
+                    if (reverting[0]) {
+                        return;
+                    }
+                    if (!onTag.toggle(key, checked, recount)) {
+                        reverting[0] = true;
+                        b.setChecked(!checked);
+                        reverting[0] = false;
+                        return;
+                    }
+                    recount.run();
+                });
+            } else {
+                chip.setOnCheckedChangeListener((b, checked) -> recount.run());
+            }
         }
         recount.run();
 
         dialog.findViewById(R.id.btn_filter_close).setOnClickListener(v -> dialog.dismiss());
         dialog.findViewById(R.id.btn_filter_reset).setOnClickListener(v -> {
             for (CheckBox chip : chips) {
-                chip.setChecked(false);
+                chip.setChecked(false);   // 검색 결과에서는 검색창 태그도 같이 빠짐
             }
         });
         apply.setOnClickListener(v -> {
-            ComboFilter chosen = readFilter(dialog);
+            ComboFilter chosen = readFilter(dialog, tagMode);
             dialog.dismiss();
             onApply.accept(chosen);
         });
@@ -624,11 +660,13 @@ public final class Ui {
     }
 
     /** 시트에 체크된 칩 → ComboFilter */
-    private static ComboFilter readFilter(BottomSheetDialog dialog) {
+    private static ComboFilter readFilter(BottomSheetDialog dialog, boolean tagMode) {
         ComboFilter f = new ComboFilter();
-        f.tastes.addAll(checkedKeys(dialog.findViewById(R.id.group_filter_taste)));
-        f.situations.addAll(checkedKeys(dialog.findViewById(R.id.group_filter_situation)));
-        f.cooking.addAll(checkedKeys(dialog.findViewById(R.id.group_filter_cooking)));
+        if (!tagMode) {   // 검색 결과에서는 태그가 필터가 아니라 검색창 태그 (이미 결과에 반영됨)
+            f.tastes.addAll(checkedKeys(dialog.findViewById(R.id.group_filter_taste)));
+            f.situations.addAll(checkedKeys(dialog.findViewById(R.id.group_filter_situation)));
+            f.cooking.addAll(checkedKeys(dialog.findViewById(R.id.group_filter_cooking)));
+        }
         addChecked(dialog, STORE_IDS, f.stores);
         return f;
     }

@@ -38,6 +38,7 @@ import java.util.Map;
  * - 검색창의 태그 칩      → 그 태그를 빼고 다시 검색
  * - ⊗                 → 검색어 지우기
  * - 필터 · 인기순        → 홈과 같은 필터 시트 · 정렬 메뉴
+ *                        (필터 시트의 태그는 누르는 즉시 검색창 태그 칩으로 붙음 / 빠짐, 최대 5개)
  * - 조합 카드           → 조합 상세
  * - (결과 없음) 조합 등록하기 → 조합 등록 화면
  */
@@ -57,6 +58,9 @@ public class SearchResultFragment extends Fragment {
     private List<DocumentSnapshot> candidates;
     /** 글자 입력이 잠깐 멈추면 거르기 (한 글자마다 바로 하면 화면이 깜빡임) */
     private final Runnable liveFilter = this::filterCandidates;
+
+    /** 필터 시트에서 태그를 바꾼 뒤, 검색이 끝나면 시트 숫자를 다시 세는 일 */
+    private Runnable sheetRecount;
 
     /** 마지막 검색 결과 (정렬을 바꾸거나 상세에서 돌아왔을 때 다시 그리는 데 씀). null 이면 아직 검색 중 */
     private List<DocumentSnapshot> results;
@@ -143,12 +147,13 @@ public class SearchResultFragment extends Fragment {
         // 필터 · 정렬 (홈과 같은 시트 · 메뉴)
         TextView filterButton = view.findViewById(R.id.btn_result_filter);
         Ui.showFilterButton(filterButton, filter);
+        // 필터 시트의 맛 · 상황 · 조리 방법 태그는 누르는 즉시 검색창 태그 칩으로 붙음 / 빠짐 (다시 검색)
         filterButton.setOnClickListener(v -> Ui.showFilter(requireContext(), filter,
-                f -> results == null ? 0 : f.countIn(results), chosen -> {
+                this::countWith, chosen -> {
                     filter.setFrom(chosen);
                     Ui.showFilterButton(filterButton, filter);
                     render();
-                }));
+                }, tags, this::toggleSearchTag));
         TextView sort = view.findViewById(R.id.btn_result_sort);
         sort.setText(getString(sortLatest ? R.string.j_sort_latest : R.string.j_sort_popular));
         sort.setOnClickListener(v -> Ui.showSortMenu(v, sort, latest -> {
@@ -174,6 +179,41 @@ public class SearchResultFragment extends Fragment {
         if (results != null) {
             render();
         }
+    }
+
+    /** 필터 시트에서 태그를 눌렀을 때: 검색창 태그에 붙이기 / 빼기 → 다시 검색 */
+    private boolean toggleSearchTag(String tag, boolean on, Runnable recount) {
+        if (on == tags.contains(tag)) {
+            return true;
+        }
+        if (on && tags.size() >= Tags.MAX_PER_COMBO) {
+            // 조합 하나에 태그가 최대 5개라 그보다 많이 붙이면 결과가 늘 0개
+            Ui.toast(requireContext(), "검색 태그는 최대 " + Tags.MAX_PER_COMBO + "개까지 붙일 수 있어요");
+            return false;
+        }
+        if (on) {
+            tags.add(tag);
+        } else {
+            tags.remove(tag);
+        }
+        sheetRecount = recount;
+        renderTags();
+        runSearch();
+        return true;
+    }
+
+    /** 필터 시트의 '조합 N개 보기' 숫자: 받아 둔 후보 중 검색창 태그 · 검색어 · 고른 필터에 모두 맞는 수 */
+    private int countWith(ComboFilter f) {
+        if (candidates == null) {
+            return 0;
+        }
+        int n = 0;
+        for (DocumentSnapshot doc : candidates) {
+            if (hasAllTags(doc, tags) && SearchMatch.matches(doc, keyword) && f.matches(doc)) {
+                n++;
+            }
+        }
+        return n;
     }
 
     /** 검색창 안 태그 칩 (누르면 그 태그를 빼고 다시 검색) */
@@ -214,6 +254,10 @@ public class SearchResultFragment extends Fragment {
             }
             candidates = withTags;
             filterCandidates();
+            if (sheetRecount != null) {
+                sheetRecount.run();   // 필터 시트가 열려 있으면 숫자 다시 세기
+                sheetRecount = null;
+            }
         });
     }
 
