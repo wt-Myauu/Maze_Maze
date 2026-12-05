@@ -45,7 +45,7 @@
         android:layout_marginBottom="28dp"
         android:orientation="horizontal" />
 
-    <TextView
+    <Button
         android:id="@+id/btn_onboarding_next"
         style="@style/MazeButtonPrimary"
         android:layout_width="match_parent"
