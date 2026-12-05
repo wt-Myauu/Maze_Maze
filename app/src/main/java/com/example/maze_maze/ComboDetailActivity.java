@@ -207,7 +207,7 @@ public class ComboDetailActivity extends AppCompatActivity {
                 ((TextView) row.findViewById(R.id.tv_product_name_jp)).setText(textOf(p, "nameJp"));
                 String store = textOf(p, "storeName");
                 ((TextView) row.findViewById(R.id.tv_product_store)).setText(store.isEmpty() ? Labels.of(this, textOf(p, "storeType")) : store);
-                Ui.loadPhoto(row.findViewById(R.id.iv_product_photo), textOf(p, "photoUrl"));
+                Ui.loadProductPhoto(row.findViewById(R.id.iv_product_photo), p);
                 // 제품 줄 → 그 제품의 정보 · 발견 매장 화면
                 row.setOnClickListener(v -> ProductInfoActivity.open(this, p));
                 productList.addView(row);
