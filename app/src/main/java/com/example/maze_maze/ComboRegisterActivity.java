@@ -33,7 +33,7 @@ import java.util.Map;
  * [조합 등록 · 수정] activity_combo_register.xml  (와이어프레임: 조합 등록 흐름)
  *
  * - 로그인 안 한 상태로 들어오면   → '로그인이 필요해요' 대화상자 (나중에 → 닫기, 로그인 → 로그인 화면)
- * - 대표 사진 칸                 → 사진 추가 시트 → 카메라 촬영 / 갤러리 선택 (1~5장 필수, 첫 장이 대표)
+ * - 대표 사진 칸                 → 사진 추가 시트 → 카메라 촬영 / 갤러리 선택 (최대 5장, 첫 장이 대표)
  * - 순서의 사진 칸               → 같은 시트 → 그 순서의 사진 (1장)
  * - 제품 추가                    → 제품 추가 화면 → 결과를 받아 제품 줄 추가,  줄의 ✕ → 빼기
  * - 제품 줄 누르기               → '어디서 샀나요?' 시트 → 그 제품의 구매처만 바꿈
@@ -421,12 +421,6 @@ public class ComboRegisterActivity extends AppCompatActivity {
         if (title.isEmpty()) {
             etName.setError(getString(R.string.j_err_combo_name));
             etName.requestFocus();
-            return;
-        }
-        // 대표 사진은 1장 이상 꼭 (조합 둘러보기 · 상세가 사진 위주라서)
-        if (photos.isEmpty()) {
-            Ui.toast(this, getString(R.string.j_err_main_photo));
-            findViewById(R.id.btn_add_main_photo).performClick();   // 바로 사진 추가 창을 열어 줌
             return;
         }
         if (products.getChildCount() == 0) {
