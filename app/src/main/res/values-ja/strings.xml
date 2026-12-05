@@ -334,4 +334,5 @@
     <string name="j_nearby_meta">%1$s · %2$dm</string>
     <string name="j_nearby_filled">✓ %s を入力しました</string>
     <string name="j_nearby_credit">地図情報 © OpenStreetMap contributors</string>
+    <string name="j_nearby_demo">デモ用の位置（渋谷駅）の周辺で探します</string>
 </resources>

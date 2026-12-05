@@ -123,11 +123,27 @@ public final class NearbyStores {
                     status.setText(activity.getString(R.string.j_nearby_no_location));
                     return;
                 }
-                search(activity, location, status, scroll, list, isOpen, onPicked);
+                search(activity, location.getLatitude(), location.getLongitude(), status, scroll, list, isOpen, onPicked);
             });
         } catch (SecurityException e) {
             status.setText(activity.getString(R.string.j_nearby_permission));
         }
+    }
+
+    /** 시연용 위치: 시부야역 (한국에서 발표하거나 에뮬레이터 위치가 안 바뀔 때) */
+    public static final double DEMO_LAT = 35.6595;
+    public static final double DEMO_LON = 139.7005;
+
+    /**
+     * [시연용] 실제 위치 대신 시부야역 주변에서 찾기 → '현재 위치로 매장 찾기' 버튼을 길게 누르면
+     * - 위치 권한 · GPS 없이 바로 검색 (한국에서 시연해도 일본 매장이 나옴)
+     */
+    public static void findAtDemo(Activity activity, TextView status, View scroll, ViewGroup list,
+                                  java.util.function.BooleanSupplier isOpen, OnPicked onPicked) {
+        status.setVisibility(View.VISIBLE);
+        scroll.setVisibility(View.GONE);
+        Log.i(TAG, "시연용 위치(시부야역)로 찾기");
+        search(activity, DEMO_LAT, DEMO_LON, status, scroll, list, isOpen, onPicked);
     }
 
     /** 켜져 있는 위치 제공자: fused(여러 신호를 합친 것) → gps → network 순 */
@@ -157,11 +173,9 @@ public final class NearbyStores {
     }
 
     /** 3 · 4. OpenStreetMap 에서 근처 매장을 찾아 목록으로 */
-    private static void search(Activity activity, Location here, TextView status, View scroll, ViewGroup list,
+    private static void search(Activity activity, double lat, double lon, TextView status, View scroll, ViewGroup list,
                                java.util.function.BooleanSupplier isOpen, OnPicked onPicked) {
         status.setText(activity.getString(R.string.j_nearby_searching));
-        double lat = here.getLatitude();
-        double lon = here.getLongitude();
         WORKER.execute(() -> {
             List<Store> stores;
             try {

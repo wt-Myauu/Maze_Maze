@@ -332,13 +332,23 @@ public final class StorePicker {
         checkType(group, type);
 
         // [beta] 현재 위치로 근처 매장 찾기 → 고르면 매장 종류 · 지점명 자동 채우기 (NearbyStores, OpenStreetMap)
-        dialog.findViewById(R.id.btn_find_by_location).setOnClickListener(v ->
+        NearbyStores.OnPicked fill = store -> {
+            checkType(group, store.storeType);
+            input.setText(store.name);
+        };
+        View findButton = dialog.findViewById(R.id.btn_find_by_location);
+        findButton.setOnClickListener(v ->
                 NearbyStores.find(activity, dialog.findViewById(R.id.tv_nearby_status),
                         dialog.findViewById(R.id.scroll_nearby), dialog.findViewById(R.id.list_nearby),
-                        dialog::isShowing, store -> {
-                            checkType(group, store.storeType);
-                            input.setText(store.name);
-                        }));
+                        dialog::isShowing, fill));
+        // [시연용] 길게 누르면 실제 위치 대신 시부야역 주변에서 찾기 (한국에서 발표 · 에뮬레이터 위치가 안 바뀔 때)
+        findButton.setOnLongClickListener(v -> {
+            Ui.toast(activity, activity.getString(R.string.j_nearby_demo));
+            NearbyStores.findAtDemo(activity, dialog.findViewById(R.id.tv_nearby_status),
+                    dialog.findViewById(R.id.scroll_nearby), dialog.findViewById(R.id.list_nearby),
+                    dialog::isShowing, fill);
+            return true;
+        });
         if (branch != null) {
             input.setText(branch);
         }

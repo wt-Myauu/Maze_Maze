@@ -441,4 +441,5 @@
     <string name="j_nearby_meta">%1$s · %2$dm</string>
     <string name="j_nearby_filled">✓ %s 로 채웠어요</string>
     <string name="j_nearby_credit">지도 정보 © OpenStreetMap 기여자</string>
+    <string name="j_nearby_demo">시연용 위치(시부야역) 주변에서 찾아요</string>
 </resources>
