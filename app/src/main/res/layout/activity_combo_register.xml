@@ -234,6 +234,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="28dp"
                 android:layout_marginBottom="8dp"
+                android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <TextView
@@ -243,14 +244,18 @@
                     android:layout_weight="1"
                     android:text="@string/combo_register_7" />
 
-                <!-- 고른 개수 안내 (최대 5개, 넘으면 더 못 고르게 막음) -->
+                <!-- 모든 태그 보기 › : 맛 · 상황 · 조리 방법 30개 시트(dialog_tag_picker)에서 고르기 (최대 5개) -->
                 <TextView
-                    android:id="@+id/tv_tag_count"
+                    android:id="@+id/btn_reg_all_tags"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/combo_register_8"
+                    android:drawableEnd="@drawable/ic_chevron_right"
+                    android:drawableTint="@color/primary"
+                    android:gravity="center_vertical"
+                    android:padding="4dp"
+                    android:text="@string/j_all_tags"
                     android:textColor="@color/primary"
-                    android:textSize="12sp" />
+                    android:textSize="13sp" />
             </LinearLayout>
 
             <!--
@@ -273,17 +278,6 @@
                     android:layout_weight="1"
                     android:text="@string/j_popular_tags" />
 
-                <TextView
-                    android:id="@+id/btn_reg_all_tags"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:drawableEnd="@drawable/ic_chevron_right"
-                    android:drawableTint="@color/primary"
-                    android:gravity="center_vertical"
-                    android:padding="4dp"
-                    android:text="@string/j_all_tags"
-                    android:textColor="@color/primary"
-                    android:textSize="13sp" />
             </LinearLayout>
 
             <com.google.android.material.chip.ChipGroup

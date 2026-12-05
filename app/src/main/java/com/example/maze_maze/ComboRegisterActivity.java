@@ -418,7 +418,6 @@ public class ComboRegisterActivity extends AppCompatActivity {
     private void updateCounts() {
         ((TextView) findViewById(R.id.tv_photo_count)).setText(photos.size() + " / " + MAX_PHOTOS);
         ((TextView) findViewById(R.id.tv_register_product_count)).setText(getString(R.string.j_count_items, products.getChildCount()));
-        ((TextView) findViewById(R.id.tv_tag_count)).setText(getString(R.string.j_tag_count, MAX_TAGS, checkedTags().size()));
     }
 
     // =====================================================================
