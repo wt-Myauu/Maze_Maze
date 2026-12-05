@@ -51,7 +51,7 @@
     <string name="btn_ok">확인</string>
     <string name="btn_register">등록하기</string>
     <string name="btn_add">추가하기</string>
-    <string name="btn_rate">먹어봤어요 · 평가하기</string>
+    <string name="btn_rate">평가하기</string>
 
     <!-- 공통 안내 -->
     <string name="no_rating">아직 평가 없음</string>

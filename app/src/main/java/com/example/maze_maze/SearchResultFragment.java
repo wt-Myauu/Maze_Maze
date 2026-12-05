@@ -28,7 +28,8 @@ import java.util.Map;
  * 2. 앱에서 나머지 태그도 모두 들어 있는지 확인
  * 3. 검색어가 있으면 조합 이름(또는 들어간 제품 이름)에 검색어가 들어 있는지 확인
  *    - 띄어쓰기 · 대소문자는 무시 ("몽고 탄멘" = "몽고탄멘")
- * 4. 인기순(저장 수) / 최신순으로 정렬해서 카드로 보여 줌
+ * 4. 필터(ComboFilter)를 적용하고 인기순(저장 수) / 최신순으로 정렬해서 카드로 보여 줌
+ * 5. 결과 조합의 평가(ratings)를 다시 읽어 별점을 실제 값으로 맞춤
  *
  * 버튼 → 이동
  * - ‹ 뒤로             → 검색 화면 (뒤로 가기 기록에서 꺼냄, 고른 태그는 그대로)
@@ -47,6 +48,9 @@ public class SearchResultFragment extends Fragment {
     private String keyword = "";
     private ArrayList<String> tags = new ArrayList<>();
     private boolean sortLatest = false;
+    private final ComboFilter filter = new ComboFilter();
+    /** 조합 id → 평가에서 다시 계산한 {평균, 개수} */
+    private final java.util.Map<String, double[]> ratingCache = new java.util.HashMap<>();
 
     /** 마지막 검색 결과 (정렬을 바꾸거나 상세에서 돌아왔을 때 다시 그리는 데 씀). null 이면 아직 검색 중 */
     private List<DocumentSnapshot> results;
@@ -111,9 +115,17 @@ public class SearchResultFragment extends Fragment {
         view.findViewById(R.id.btn_result_clear).setOnClickListener(v -> search.setText(""));
 
         // 필터 · 정렬 (홈과 같은 시트 · 메뉴)
-        TextView filter = view.findViewById(R.id.btn_result_filter);
-        filter.setOnClickListener(v -> Ui.showFilter(requireContext(),
-                count -> filter.setText(count > 0 ? "필터 " + count : "필터")));
+        TextView filterButton = view.findViewById(R.id.btn_result_filter);
+        Ui.showFilterButton(filterButton, filter);
+        filterButton.setOnClickListener(v -> Ui.showFilter(requireContext(), filter,
+                f -> results == null ? 0 : f.countIn(results), chosen -> {
+                    filter.clear();
+                    filter.tastes.addAll(chosen.tastes);
+                    filter.situations.addAll(chosen.situations);
+                    filter.stores.addAll(chosen.stores);
+                    Ui.showFilterButton(filterButton, filter);
+                    render();
+                }));
         TextView sort = view.findViewById(R.id.btn_result_sort);
         sort.setText(sortLatest ? "최신순" : "인기순");
         sort.setOnClickListener(v -> Ui.showSortMenu(v, sort, latest -> {
@@ -132,6 +144,9 @@ public class SearchResultFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+        if (results != null) {
+            loadRatings(results, true);   // 상세에서 평가하고 돌아왔을 수 있으니 다시 읽음
+        }
         // 상세 화면에서 저장 · 평가하고 돌아와도 카드가 맞도록 다시 그림
         if (results != null) {
             render();
@@ -177,7 +192,26 @@ public class SearchResultFragment extends Fragment {
             }
             results = found;
             render();
+            loadRatings(found, false);
         });
+    }
+
+    /** 결과 조합의 평가를 읽어 별점을 맞춤 (요약과 다르면 카드를 다시 그리고 문서도 고쳐 둠) */
+    private void loadRatings(List<DocumentSnapshot> docs, boolean again) {
+        for (DocumentSnapshot doc : docs) {
+            if (!again && ratingCache.containsKey(doc.getId())) {
+                continue;
+            }
+            Db.ratingStats(doc.getId()).addOnSuccessListener(stats -> {
+                double[] old = ratingCache.put(doc.getId(), stats);
+                boolean changed = old == null ? Db.ratingDiffers(doc, stats)
+                        : old[0] != stats[0] || old[1] != stats[1];
+                Db.repairRating(doc, stats);   // 요약과 같으면 아무것도 안 함
+                if (changed && isAdded() && getView() != null) {
+                    render();
+                }
+            });
+        }
     }
 
     /** 조합의 tags 배열에 고른 태그가 모두 들어 있는지 */
@@ -219,7 +253,12 @@ public class SearchResultFragment extends Fragment {
         if (view == null || results == null) {
             return;
         }
-        List<DocumentSnapshot> sorted = new ArrayList<>(results);
+        List<DocumentSnapshot> sorted = new ArrayList<>();
+        for (DocumentSnapshot doc : results) {
+            if (filter.matches(doc)) {
+                sorted.add(doc);
+            }
+        }
         if (sortLatest) {
             sorted.sort((a, b) -> Long.compare(Db.createdMillis(b), Db.createdMillis(a)));
         } else {
@@ -230,13 +269,21 @@ public class SearchResultFragment extends Fragment {
         view.findViewById(R.id.layout_result).setVisibility(found ? View.VISIBLE : View.GONE);
         view.findViewById(R.id.layout_empty).setVisibility(found ? View.GONE : View.VISIBLE);
         ((TextView) view.findViewById(R.id.tv_result_count)).setText("조합 " + sorted.size() + "개");
-        ((TextView) view.findViewById(R.id.tv_empty_title)).setText(searchLabel() + "에 맞는 조합이 없어요");
+        ((TextView) view.findViewById(R.id.tv_empty_title)).setText(!results.isEmpty() && !filter.isEmpty()
+                ? "필터에 맞는 조합이 없어요"
+                : searchLabel() + "에 맞는 조합이 없어요");
 
         ViewGroup list = view.findViewById(R.id.list_result_combos);
         list.removeAllViews();
         for (DocumentSnapshot doc : sorted) {
             View card = getLayoutInflater().inflate(R.layout.item_combo_card, list, false);
-            Ui.fillComboCard(card, Db.cardOf(doc));
+            SavedCombo combo = Db.cardOf(doc);
+            double[] stats = ratingCache.get(doc.getId());
+            if (stats != null) {
+                combo.ratingAvg = stats[0];
+                combo.ratingCount = (int) stats[1];
+            }
+            Ui.fillComboCard(card, combo);
             list.addView(card);
         }
         Ui.bindComboCards(requireActivity(), list);

@@ -66,6 +66,6 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:gravity="center"
-            android:text="먹어 본 조합의 상세 화면에서\n'먹어봤어요 · 평가하기'를 눌러 보세요" />
+            android:text="먹어 본 조합의 상세 화면에서\n'평가하기'를 눌러 보세요" />
     </LinearLayout>
 </FrameLayout>

@@ -13,7 +13,7 @@
     │  필요한 제품 3     (제품 줄 3개, 누르면 제품 정보)    │
     │  조리 순서 3단계    (순서 1, 2, 3)                │
     │  평가 ★4.5 · 2개   (한 줄 평 2개) 평가 모두 보기 ›   │
-    │  [      ☆ 먹어봤어요 · 평가하기      ]  ← 항상 아래 고정 │
+    │  [           ☆ 평가하기           ]  ← 항상 아래 고정 │
     └──────────────────────────────────────────────┘
     - 진입: 홈·검색의 조합 카드, 조합 등록 완료
     - 저장(🔖) · 평가 · 신고 · 제보는 로그인 필요 (로그인 안 했으면 로그인 화면으로)
@@ -347,16 +347,17 @@
 
     <!-- ===================== ⑦ 아래 고정 버튼 ===================== -->
     <!-- 스크롤과 상관없이 항상 화면 맨 아래에 보임 → 누르면 평가 창(dialog_rating) -->
+    <!-- 배경은 화면 바탕색과 같게 (아래 내비게이션 바 자리도 같은 색이라 한 덩어리로 보임) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/white"
+        android:background="@color/background"
         android:padding="12dp">
 
         <Button
             android:id="@+id/btn_detail_rate"
             style="@style/MazeButtonPrimary"
-            android:text="☆  먹어봤어요 · 평가하기" />
+            android:text="☆  평가하기" />
     </LinearLayout>
 
 </LinearLayout>

@@ -308,6 +308,43 @@ public final class Db {
     }
 
     /**
+     * combos/{id}/ratings 를 모두 읽어 실제 평균 별점과 개수를 계산 → {평균(소수 첫째 자리), 개수}
+     * - 조합 문서의 ratingAvg · ratingCount 는 평가할 때마다 바꿔 두는 '요약'이라
+     *   예시 조합을 다시 등록하는 등으로 0 이 되어도 실제 평가(하위 컬렉션)는 남아 있음 → 이걸로 다시 맞춤
+     */
+    public static Task<double[]> ratingStats(String comboId) {
+        return combo(comboId).collection(RATINGS).get().continueWith(task -> {
+            QuerySnapshot snapshot = task.getResult();
+            long sum = 0;
+            int count = 0;
+            for (DocumentSnapshot doc : snapshot.getDocuments()) {
+                Long score = doc.getLong("score");
+                if (score != null) {
+                    sum += score;
+                    count++;
+                }
+            }
+            double avg = count == 0 ? 0 : Math.round((double) sum / count * 10) / 10.0;
+            return new double[]{avg, count};
+        });
+    }
+
+    /** 조합 문서의 요약(ratingAvg · ratingCount)이 실제 평가와 다른지 */
+    public static boolean ratingDiffers(DocumentSnapshot doc, double[] stats) {
+        Double avg = doc.getDouble("ratingAvg");
+        Long count = doc.getLong("ratingCount");
+        return (count == null ? 0 : count) != (long) stats[1]
+                || Math.abs((avg == null ? 0 : avg) - stats[0]) > 0.001;
+    }
+
+    /** 요약이 실제와 다르면 문서를 고쳐 둠 (규칙상 로그인한 사용자는 이 두 칸만 바꿀 수 있음) */
+    public static void repairRating(DocumentSnapshot doc, double[] stats) {
+        if (AppState.isLoggedIn() && ratingDiffers(doc, stats)) {
+            doc.getReference().update("ratingAvg", stats[0], "ratingCount", (long) stats[1]);
+        }
+    }
+
+    /**
      * 평가 저장 (트랜잭션: 아래 세 가지가 모두 되거나, 하나도 안 되거나)
      * ① combos/{comboId}/ratings/{uid}      평가 원본 (다시 평가하면 덮어씀 → 계정당 하나)
      * ② combos/{comboId} 의 ratingAvg · ratingCount 다시 계산

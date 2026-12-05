@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- [아이콘: 빈 별] '아직 평가 없음', '먹어봤어요 · 평가하기' 버튼 -->
+<!-- [아이콘: 빈 별] '아직 평가 없음', '평가하기' 버튼 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="14dp" android:height="14dp"
     android:viewportWidth="24" android:viewportHeight="24">

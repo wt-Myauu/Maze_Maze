@@ -8,6 +8,8 @@ import com.google.firebase.Timestamp;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.FieldValue;
+import com.google.firebase.firestore.SetOptions;
+import com.google.firebase.firestore.DocumentSnapshot;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -233,14 +235,26 @@ public final class SeedData {
                     combo.put("products", productList);
                     combo.put("steps", c.steps);
                     combo.put("tags", c.tags);
-                    combo.put("ratingAvg", 0);
-                    combo.put("ratingCount", 0);
-                    combo.put("saveCount", 0);
+                    // 별점 · 저장 수는 넣지 않음: merge 로 저장해서 다시 등록해도 기존 값이 그대로 남음
+                    // (처음 등록하는 조합은 아래 ensureCounters 에서 0 으로 채움)
                     // 최신순이 seed-1 → seed-5 순서로 보이도록 1분씩 차이를 둠
                     combo.put("createdAt", new Timestamp(new Date(now - (5 - c.order) * 60_000L)));
                     combo.put("updatedAt", FieldValue.serverTimestamp());
-                    return Db.combo(c.id).set(combo);
+                    return Db.combo(c.id).set(combo, SetOptions.merge())
+                            .continueWithTask(t -> Db.combo(c.id).get())
+                            .continueWithTask(t -> ensureCounters(t.getResult()));
                 });
+    }
+
+    /** 별점 · 저장 수 칸이 없는(처음 등록한) 조합이면 0 으로 채우기 */
+    private static Task<Void> ensureCounters(DocumentSnapshot doc) {
+        Map<String, Object> zero = new HashMap<>();
+        for (String field : new String[]{"ratingAvg", "ratingCount", "saveCount"}) {
+            if (!doc.contains(field)) {
+                zero.put(field, 0);
+            }
+        }
+        return zero.isEmpty() ? Tasks.<Void>forResult(null) : doc.getReference().update(zero);
     }
 
     /** 앱 안 사진 파일 → 바이트 */

@@ -272,13 +272,24 @@ public final class Ui {
 
     /** 화면 아래에서 올라오는 시트. 레이아웃에 둥근 흰 배경이 있으므로 시트 기본 배경은 투명하게 */
     public static BottomSheetDialog bottomSheet(Context context, int layoutRes) {
-        BottomSheetDialog dialog = new BottomSheetDialog(context);
+        BottomSheetDialog dialog = new BottomSheetDialog(context, R.style.ThemeOverlay_MazeMaze_BottomSheetDialog);
         dialog.setContentView(layoutRes);
         dialog.setOnShowListener(d -> {
             View sheet = dialog.findViewById(com.google.android.material.R.id.design_bottom_sheet);
-            if (sheet != null) {
-                sheet.setBackgroundColor(Color.TRANSPARENT);
+            if (sheet == null) {
+                return;
             }
+            // 시트가 휴대폰 바닥(제스처 막대 자리)까지 내려오게:
+            // 시트 바깥 상자에도 흰 배경을 깔고, 아래쪽 안쪽 여백을 내비게이션 바(키보드가 뜨면 키보드) 높이만큼 줌
+            // → 내용은 막대 위에 있고, 막대 뒤까지 흰색이 이어짐 (전에는 투명이라 어두운 배경이 비쳤음)
+            sheet.setBackgroundResource(R.drawable.bg_bottom_sheet);
+            ViewCompat.setOnApplyWindowInsetsListener(sheet, (v, insets) -> {
+                int nav = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom;
+                int ime = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom;
+                v.setPadding(0, 0, 0, Math.max(nav, ime));
+                return insets;
+            });
+            ViewCompat.requestApplyInsets(sheet);
         });
         return dialog;
     }
@@ -388,45 +399,91 @@ public final class Ui {
     // 4. 필터 · 정렬 (홈과 검색 결과에서 같이 씀)
     // =====================================================================
 
-    /** 필터를 적용했을 때 몇 개를 골랐는지 알려 주는 연결 고리 */
-    public interface OnFilterApplied {
-        void onApplied(int checkedCount);
-    }
-
-    /** 필터 칩 id 목록 (dialog_filter.xml) */
-    private static final int[] FILTER_IDS = {
-            R.id.filter_spicy, R.id.filter_sweet, R.id.filter_salty, R.id.filter_nutty, R.id.filter_light,
-            R.id.filter_energy, R.id.filter_meal, R.id.filter_snack, R.id.filter_hangover, R.id.filter_korean,
-            R.id.filter_store_cvs, R.id.filter_store_donki, R.id.filter_store_super, R.id.filter_store_department
+    /** 필터 칩 id 목록 (dialog_filter.xml): 맛 / 상황 / 구매처 */
+    private static final int[] TASTE_IDS = {
+            R.id.filter_spicy, R.id.filter_sweet, R.id.filter_salty, R.id.filter_nutty, R.id.filter_light
     };
+    private static final int[] SITUATION_IDS = {
+            R.id.filter_energy, R.id.filter_meal, R.id.filter_snack, R.id.filter_hangover, R.id.filter_korean
+    };
+    private static final int[] STORE_IDS = {
+            R.id.filter_store_cvs, R.id.filter_store_donki, R.id.filter_store_super,
+            R.id.filter_store_department, R.id.filter_store_etc
+    };
+
+    /** 필터 조건으로 맞는 조합 수를 세는 방법 (화면마다 가진 목록이 달라서 밖에서 넘겨받음) */
+    public interface FilterCounter {
+        int count(ComboFilter filter);
+    }
 
     /**
      * 필터 바텀 시트 (dialog_filter.xml)
-     * - 초기화 → 모든 칩 해제,  '조합 N개 보기' → 고른 개수를 알려 주고 닫기
+     * - 열 때 지금 적용된 조건대로 칩을 체크해 둠
+     * - 칩을 누를 때마다 '조합 N개 보기' 의 N 을 바로 다시 셈
+     * - 초기화 → 모든 칩 해제,  '조합 N개 보기' → 고른 조건을 onApply 로 넘기고 닫기
      */
-    public static void showFilter(Context context, OnFilterApplied listener) {
+    public static void showFilter(Context context, ComboFilter current, FilterCounter counter,
+                                  java.util.function.Consumer<ComboFilter> onApply) {
         BottomSheetDialog dialog = bottomSheet(context, R.layout.dialog_filter);
+        TextView apply = dialog.findViewById(R.id.btn_filter_apply);
+        Runnable recount = () -> apply.setText("조합 " + counter.count(readFilter(dialog)) + "개 보기");
+
+        setChecked(dialog, TASTE_IDS, current.tastes);
+        setChecked(dialog, SITUATION_IDS, current.situations);
+        setChecked(dialog, STORE_IDS, current.stores);
+        for (int[] ids : new int[][]{TASTE_IDS, SITUATION_IDS, STORE_IDS}) {
+            for (int id : ids) {
+                CheckBox chip = dialog.findViewById(id);
+                chip.setOnCheckedChangeListener((b, checked) -> recount.run());
+            }
+        }
+        recount.run();
+
         dialog.findViewById(R.id.btn_filter_close).setOnClickListener(v -> dialog.dismiss());
         dialog.findViewById(R.id.btn_filter_reset).setOnClickListener(v -> {
-            for (int id : FILTER_IDS) {
-                CheckBox chip = dialog.findViewById(id);
-                if (chip != null) {
-                    chip.setChecked(false);
-                }
+            for (int[] ids : new int[][]{TASTE_IDS, SITUATION_IDS, STORE_IDS}) {
+                setChecked(dialog, ids, java.util.Collections.emptySet());
             }
         });
-        dialog.findViewById(R.id.btn_filter_apply).setOnClickListener(v -> {
-            int count = 0;
-            for (int id : FILTER_IDS) {
-                CheckBox chip = dialog.findViewById(id);
-                if (chip != null && chip.isChecked()) {
-                    count++;
-                }
-            }
+        apply.setOnClickListener(v -> {
+            ComboFilter chosen = readFilter(dialog);
             dialog.dismiss();
-            listener.onApplied(count);
+            onApply.accept(chosen);
         });
         dialog.show();
+    }
+
+    private static void setChecked(BottomSheetDialog dialog, int[] ids, java.util.Set<String> on) {
+        for (int id : ids) {
+            CheckBox chip = dialog.findViewById(id);
+            chip.setChecked(on.contains(chip.getText().toString()));
+        }
+    }
+
+    /** 시트에 체크된 칩 → ComboFilter */
+    private static ComboFilter readFilter(BottomSheetDialog dialog) {
+        ComboFilter f = new ComboFilter();
+        addChecked(dialog, TASTE_IDS, f.tastes);
+        addChecked(dialog, SITUATION_IDS, f.situations);
+        addChecked(dialog, STORE_IDS, f.stores);
+        return f;
+    }
+
+    private static void addChecked(BottomSheetDialog dialog, int[] ids, java.util.Set<String> into) {
+        for (int id : ids) {
+            CheckBox chip = dialog.findViewById(id);
+            if (chip.isChecked()) {
+                into.add(chip.getText().toString());
+            }
+        }
+    }
+
+    /** [필터] 버튼 모양: 조건이 있으면 '필터 N' + 분홍 테두리, 없으면 원래대로 */
+    public static void showFilterButton(TextView button, ComboFilter filter) {
+        int n = filter.count();
+        button.setText(n > 0 ? "필터 " + n : "필터");
+        button.setBackgroundResource(n > 0 ? R.drawable.bg_pill_outline_primary : R.drawable.bg_pill_outline);
+        button.setTextColor(button.getContext().getColor(n > 0 ? R.color.primary : R.color.text_main));
     }
 
     /** '인기순 ⌄' 버튼 → 작은 목록(menu_sort.xml)에서 고르면 버튼 글자가 바뀜 */

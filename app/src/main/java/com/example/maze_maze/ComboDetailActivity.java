@@ -40,7 +40,7 @@ import java.util.Map;
  * - 대표 사진 누르기        → 다음 사진 (ViewFlipper, 수업 6장)
  * - 필요한 제품 한 줄       → 제품 정보 · 발견 매장 (ProductInfoActivity)
  * - 평가 모두 보기          → 평가 전체 불러오기
- * - 먹어봤어요 · 평가하기    → 로그인했으면 평가 바텀 시트 (내가 올린 조합은 평가 불가), 아니면 로그인 안내
+ * - 평가하기    → 로그인했으면 평가 바텀 시트 (내가 올린 조합은 평가 불가), 아니면 로그인 안내
  */
 public class ComboDetailActivity extends AppCompatActivity {
 
@@ -143,16 +143,17 @@ public class ComboDetailActivity extends AppCompatActivity {
         String date = createdAt == null ? "" : " · " + DATE.format(createdAt.toDate());
         ((TextView) findViewById(R.id.tv_detail_writer)).setText((writer == null ? "" : writer) + date);
 
-        TextView rating = findViewById(R.id.tv_detail_rating);
-        TextView reviewSummary = findViewById(R.id.tv_review_summary);
-        if (card.ratingCount > 0) {
-            rating.setText(Html.fromHtml(String.format(Locale.KOREA, "<b>%.1f</b> (%d)", card.ratingAvg, card.ratingCount),
-                    Html.FROM_HTML_MODE_LEGACY));
-            reviewSummary.setText(String.format(Locale.KOREA, "%.1f · %d개", card.ratingAvg, card.ratingCount));
-        } else {
-            rating.setText("아직 평가가 없어요");
-            reviewSummary.setText("첫 평가를 남겨 주세요");
-        }
+        showRatingSummary();
+        // 문서의 별점 요약이 실제 평가(ratings)와 다르면 실제 값으로 바꾸고 문서도 고쳐 둠
+        Db.ratingStats(current.comboId).addOnSuccessListener(stats -> {
+            if (Db.ratingDiffers(doc, stats) && !isFinishing()) {
+                current.ratingAvg = stats[0];
+                current.ratingCount = (int) stats[1];
+                showRatingSummary();
+                Db.repairRating(doc, stats);
+                loadReviews();   // '평가 모두 보기' 표시 여부도 다시 맞춤
+            }
+        });
         String[] tags = card.tags.isEmpty() ? new String[0] : card.tags.split(",");
         Ui.fillTags(findViewById(R.id.layout_detail_tags), tags);
 
@@ -254,6 +255,20 @@ public class ComboDetailActivity extends AppCompatActivity {
         findViewById(R.id.btn_all_reviews).setVisibility(more ? View.VISIBLE : View.GONE);
     }
 
+    /** 이름 아래 별점과 평가 칸 제목 (current 의 평균 · 개수로) */
+    private void showRatingSummary() {
+        TextView rating = findViewById(R.id.tv_detail_rating);
+        TextView reviewSummary = findViewById(R.id.tv_review_summary);
+        if (current.ratingCount > 0) {
+            rating.setText(Html.fromHtml(String.format(Locale.KOREA, "<b>%.1f</b> (%d)", current.ratingAvg, current.ratingCount),
+                    Html.FROM_HTML_MODE_LEGACY));
+            reviewSummary.setText(String.format(Locale.KOREA, "%.1f · %d개", current.ratingAvg, current.ratingCount));
+        } else {
+            rating.setText("아직 평가가 없어요");
+            reviewSummary.setText("첫 평가를 남겨 주세요");
+        }
+    }
+
     // =====================================================================
     // 평가하기
     // =====================================================================
@@ -275,7 +290,7 @@ public class ComboDetailActivity extends AppCompatActivity {
                 .addOnFailureListener(e -> showRatingSheet(null));
     }
 
-    /** 먹어봤어요 · 평가하기 바텀 시트 (dialog_rating.xml). mine: 이미 남긴 평가 (없으면 null) */
+    /** 평가하기 바텀 시트 (dialog_rating.xml). mine: 이미 남긴 평가 (없으면 null) */
     private void showRatingSheet(DocumentSnapshot mine) {
         BottomSheetDialog dialog = Ui.bottomSheet(this, R.layout.dialog_rating);
         dialog.findViewById(R.id.btn_rating_close).setOnClickListener(v -> dialog.dismiss());

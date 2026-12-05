@@ -305,4 +305,15 @@
         <item name="android:paddingEnd">12dp</item>
         <item name="android:background">?attr/selectableItemBackground</item>
     </style>
+
+    <!--
+        [바텀 시트 창 테마] Ui.bottomSheet 에서 사용
+        - enableEdgeToEdge + 투명 내비게이션 바: 시트가 화면 맨 아래(제스처 막대 자리)까지 내려옴
+        - windowLightNavigationBar: 흰 시트 위의 제스처 막대를 어두운 색으로
+    -->
+    <style name="ThemeOverlay.MazeMaze.BottomSheetDialog" parent="ThemeOverlay.MaterialComponents.BottomSheetDialog">
+        <item name="enableEdgeToEdge">true</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
 </resources>
