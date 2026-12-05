@@ -234,6 +234,14 @@ public final class Db {
                 .get();
     }
 
+    /**
+     * 제품 추가 화면의 검색 후보: 제품 전체 (최대 500개)
+     * → 앱 안에서 SearchMatch 로 이름 중간 글자 · 일본어 이름 · 초성까지 거름 (Firestore 는 '중간에 들어 있음' 검색을 못 함)
+     */
+    public static Task<QuerySnapshot> allProducts() {
+        return store().collection(PRODUCTS).limit(500).get();
+    }
+
     /** products 문서 → 조합에 넣을 제품 모양 (combos.products 배열의 원소) */
     public static Map<String, Object> productOf(DocumentSnapshot doc) {
         Map<String, Object> p = new HashMap<>();

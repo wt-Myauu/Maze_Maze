@@ -72,10 +72,18 @@ public final class Ui {
         float density = activity.getResources().getDisplayMetrics().density;
         int baseMargin = Math.round(baseMarginDp * density);
         int basePadding = scroll.getPaddingBottom();
+        boolean[] keyboardOpen = {false};
+        // 키보드가 떠 있는 채로 다른 칸을 누르면(한국어 이름 → 일본어 이름) 그 칸도 키보드 위로 올림
+        activity.getWindow().getDecorView().getViewTreeObserver().addOnGlobalFocusChangeListener((oldFocus, newFocus) -> {
+            if (keyboardOpen[0] && newFocus != null) {
+                scroll.post(() -> showAboveKeyboard(newFocus, density));
+            }
+        });
         ViewCompat.setOnApplyWindowInsetsListener(bar, (v, insets) -> {
             int nav = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom;
             int ime = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom;   // 키보드 높이 (안 올라왔으면 0)
             boolean typing = ime > 0;
+            keyboardOpen[0] = typing;
             ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
             lp.bottomMargin = baseMargin + nav;
             v.setLayoutParams(lp);
@@ -85,18 +93,21 @@ public final class Ui {
                     typing ? ime + baseMargin : basePadding + nav);
             if (typing) {
                 // 지금 입력 중인 칸이 키보드 위로 보이게 스크롤
-                scroll.post(() -> {
-                    View focused = activity.getCurrentFocus();
-                    if (focused != null) {
-                        android.graphics.Rect rect = new android.graphics.Rect();
-                        focused.getDrawingRect(rect);
-                        rect.bottom += Math.round(24 * density);   // 칸 아래로 조금 더 여유
-                        focused.requestRectangleOnScreen(rect, false);
-                    }
-                });
+                scroll.post(() -> showAboveKeyboard(activity.getCurrentFocus(), density));
             }
             return insets;
         });
+    }
+
+    /** 입력 칸이 키보드 위로 보이게 스크롤 (칸 아래로 24dp 여유) */
+    private static void showAboveKeyboard(View focused, float density) {
+        if (focused == null) {
+            return;
+        }
+        android.graphics.Rect rect = new android.graphics.Rect();
+        focused.getDrawingRect(rect);
+        rect.bottom += Math.round(24 * density);
+        focused.requestRectangleOnScreen(rect, false);
     }
 
     /** 화면 아래에 잠깐 떴다 사라지는 안내 글 (수업 7장 Toast) */

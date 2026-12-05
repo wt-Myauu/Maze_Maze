@@ -28,6 +28,32 @@ public final class SearchMatch {
         return text == null ? "" : text.replaceAll("\\s+", "").toLowerCase(Locale.ROOT);
     }
 
+    /**
+     * 글자 여러 개 중 하나라도 검색어가 들어 있으면 true (검색어가 없으면 true)
+     * 제품 추가의 '다른 사용자가 올린 제품에서 찾기' 에서 한국어 · 일본어 이름에 씀
+     */
+    public static boolean matchesAny(String keyword, String... texts) {
+        String key = normalize(keyword);
+        if (key.isEmpty()) {
+            return true;
+        }
+        boolean chosungOnly = isAllJamo(key);
+        if (!chosungOnly) {
+            while (!key.isEmpty() && isJamo(key.charAt(key.length() - 1))) {
+                key = key.substring(0, key.length() - 1);
+            }
+            if (key.isEmpty()) {
+                return true;
+            }
+        }
+        for (String text : texts) {
+            if (hit(text, key, chosungOnly)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** 검색어가 없으면 통과 */
     @SuppressWarnings("unchecked")
     public static boolean matches(DocumentSnapshot doc, String keyword) {

@@ -25,7 +25,9 @@ import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -126,7 +128,7 @@ public class AddProductActivity extends AppCompatActivity {
                 showSearchResult(!keyword.isEmpty());
                 findViewById(R.id.btn_product_search_clear).setVisibility(s.length() > 0 ? View.VISIBLE : View.GONE);
                 if (!keyword.isEmpty()) {
-                    searchProducts(keyword);
+                    searchProducts(keyword);   // 한 글자 칠 때마다 (받아 둔 제품 목록 안에서 거름)
                 }
             }
         });
@@ -137,6 +139,7 @@ public class AddProductActivity extends AppCompatActivity {
             search.setText("");
         });
         showSearchResult(false);
+        loadProductCandidates();
 
         // ----- 새 제품 직접 입력 -----
         findViewById(R.id.btn_new_product_photo).setOnClickListener(v -> Ui.showPhotoAdd(this, () -> {
@@ -169,30 +172,63 @@ public class AddProductActivity extends AppCompatActivity {
     // 다른 사용자가 올린 제품에서 찾기
     // =====================================================================
 
-    /** Firestore products 에서 이름이 keyword 로 시작하는 제품 찾기 */
-    private void searchProducts(String keyword) {
-        Db.searchProducts(keyword).addOnSuccessListener(snapshot -> {
-            // 결과가 오는 사이 검색어가 바뀌었으면 이 결과는 버림
-            if (!keyword.equals(search.getText().toString().trim())) {
-                return;
+    /** 검색 후보 제품 (화면에 들어올 때 한 번 받아 둠). null 이면 아직 받는 중 */
+    private List<DocumentSnapshot> productCandidates;
+
+    private void loadProductCandidates() {
+        Db.allProducts().addOnSuccessListener(snapshot -> {
+            productCandidates = snapshot.getDocuments();
+            String keyword = search.getText().toString().trim();
+            if (!keyword.isEmpty()) {
+                searchProducts(keyword);   // 받기 전에 쳐 둔 글자가 있으면 지금 거름
             }
-            results.removeAllViews();
-            for (DocumentSnapshot doc : snapshot.getDocuments()) {
-                View row = getLayoutInflater().inflate(R.layout.item_product_select, results, false);
-                Map<String, Object> product = Db.productOf(doc);
-                row.setTag(product);
-                ((TextView) row.findViewById(R.id.tv_select_product_name)).setText(String.valueOf(product.get("name")));
-                ((TextView) row.findViewById(R.id.tv_select_product_name_jp)).setText(text(product, "nameJp"));
-                ((TextView) row.findViewById(R.id.tv_select_product_used)).setText(storeText(text(product, "storeType"), text(product, "storeName")));
-                Ui.loadPhoto(row.findViewById(R.id.iv_select_product_photo), text(product, "photoUrl"));
-                RadioButton radio = row.findViewById(R.id.rb_select_product);
-                row.setOnClickListener(v -> pick(radio, product));
-                radio.setOnClickListener(v -> pick(radio, product));
-                results.addView(row);
-            }
-            ((TextView) findViewById(R.id.tv_product_result_count)).setText(getString(R.string.j_count_items, snapshot.size()));
-            results.setVisibility(snapshot.isEmpty() ? View.GONE : View.VISIBLE);
         });
+    }
+
+    /**
+     * 다른 사용자가 올린 제품에서 찾기 — 검색 화면과 같은 방식 (SearchMatch)
+     * - 한국어 이름 · 일본어 이름 어디에든 검색어가 들어 있으면 나옴 ("소바" → 페양구 야끼소바)
+     * - 띄어쓰기 · 대소문자 무시, 초성 검색("ㅍㅇㄱ"), 조합 중인 끝 자모는 빼고 찾음
+     * - 이름이 검색어로 시작하는 제품을 위로, 최대 30개
+     */
+    private void searchProducts(String keyword) {
+        if (productCandidates == null) {
+            return;   // 아직 받는 중 → 다 받으면 loadProductCandidates 가 다시 부름
+        }
+        String key = SearchMatch.normalize(keyword);
+        List<DocumentSnapshot> found = new ArrayList<>();
+        for (DocumentSnapshot doc : productCandidates) {
+            if (SearchMatch.matchesAny(keyword, doc.getString("name"), doc.getString("nameJp"))) {
+                found.add(doc);
+            }
+        }
+        found.sort((a, b) -> {
+            boolean aStart = SearchMatch.normalize(a.getString("name")).startsWith(key);
+            boolean bStart = SearchMatch.normalize(b.getString("name")).startsWith(key);
+            if (aStart != bStart) {
+                return aStart ? -1 : 1;
+            }
+            return String.valueOf(a.getString("name")).compareTo(String.valueOf(b.getString("name")));
+        });
+        if (found.size() > 30) {
+            found = found.subList(0, 30);
+        }
+        results.removeAllViews();
+        for (DocumentSnapshot doc : found) {
+            View row = getLayoutInflater().inflate(R.layout.item_product_select, results, false);
+            Map<String, Object> product = Db.productOf(doc);
+            row.setTag(product);
+            ((TextView) row.findViewById(R.id.tv_select_product_name)).setText(String.valueOf(product.get("name")));
+            ((TextView) row.findViewById(R.id.tv_select_product_name_jp)).setText(text(product, "nameJp"));
+            ((TextView) row.findViewById(R.id.tv_select_product_used)).setText(storeText(text(product, "storeType"), text(product, "storeName")));
+            Ui.loadPhoto(row.findViewById(R.id.iv_select_product_photo), text(product, "photoUrl"));
+            RadioButton radio = row.findViewById(R.id.rb_select_product);
+            row.setOnClickListener(v -> pick(radio, product));
+            radio.setOnClickListener(v -> pick(radio, product));
+            results.addView(row);
+        }
+        ((TextView) findViewById(R.id.tv_product_result_count)).setText(getString(R.string.j_count_items, found.size()));
+        results.setVisibility(found.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
     /**
