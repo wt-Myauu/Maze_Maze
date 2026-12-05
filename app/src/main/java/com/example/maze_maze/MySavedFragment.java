@@ -16,6 +16,7 @@ import java.util.List;
  * [마이 > 저장한 조합] fragment_my_saved.xml  (와이어프레임 ②, ②-1)
  *
  * - 목록은 SQLite saved_combos 에서 읽어서 item_combo_card 로 한 장씩 그림 (인터넷 없이도 보임)
+ * - 인터넷이 되면 조합 원본의 최신 내용으로 사본을 고치고 다시 그림 (AppState.refreshSavedCombos)
  * - 카드 누르기            → 조합 상세
  * - 책갈피 다시 누르기       → 저장 취소 → 목록에서 빠짐
  * - (비었을 때) 조합 둘러보기 → 홈 탭
@@ -40,6 +41,15 @@ public class MySavedFragment extends Fragment {
     public void onResume() {
         super.onResume();
         render();
+        // 저장한 뒤에 바뀐 내용(구매처 문구 · 별점 등)이 있으면 사본을 고치고 다시 그림
+        if (AppState.isLoggedIn()) {
+            AppState.refreshSavedCombos(requireContext(),
+                    LocalDb.get(requireContext()).getSavedCombos(AppState.user().getUid()), () -> {
+                        if (isAdded() && getView() != null) {
+                            render();
+                        }
+                    });
+        }
     }
 
     /** SQLite 에서 저장한 조합을 읽어 카드로 다시 그림 */

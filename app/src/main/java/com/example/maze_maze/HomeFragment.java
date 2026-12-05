@@ -142,6 +142,15 @@ public class HomeFragment extends Fragment {
         // 홈에 들어올 때마다 · 앱을 켤 때마다 평가를 새로 읽음
         ratingChecked.clear();
         loadCombos();
+        // '저장한 조합' 사본이 조합 원본과 달라졌으면(구매처 문구 · 별점 등) 고치고 다시 그림
+        if (AppState.isLoggedIn()) {
+            AppState.refreshSavedCombos(requireContext(),
+                    LocalDb.get(requireContext()).getSavedCombos(AppState.user().getUid()), () -> {
+                        if (isAdded() && getView() != null) {
+                            renderSaved();
+                        }
+                    });
+        }
     }
 
     @Override

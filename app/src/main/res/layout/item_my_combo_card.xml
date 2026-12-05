@@ -4,7 +4,7 @@
     │ [item_my_combo_card.xml]  내가 올린 조합 카드            │
     │                                               │
     │  ┌────┐ 조합 이름                      🔖        │
-    │  │사진 │ 제품 3개 · 편의점  ! 품절 많음            │
+    │  │사진 │ 재료 3개 · 편의점에서 모두 구매          │
     │  │    │ ★ 4.5 (3)                             │
     │  └────┘ [매운맛] [한국 맛 그리울 때]         🔖 12  │
     └───────────────────────────────────────────────┘
@@ -96,7 +96,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:includeFontPadding="false"
-                    android:text="제품 3개 · 편의점"
+                    android:text="재료 3개 · 편의점에서 모두 구매"
                     android:textColor="@color/text_sub"
                     android:textSize="14sp" />
 

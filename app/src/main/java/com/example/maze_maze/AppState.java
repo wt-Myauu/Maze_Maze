@@ -12,6 +12,8 @@ import com.google.firebase.auth.FirebaseAuthUserCollisionException;
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException;
 import com.google.firebase.auth.FirebaseUser;
 
+import java.util.List;
+
 /**
  * [로그인 상태] Firebase Authentication 이 기억하는 '지금 로그인한 사용자'를 여러 화면에서 쉽게 꺼내 쓰는 도우미
  *
@@ -63,6 +65,42 @@ public final class AppState {
             LocalDb.get(context).clearSavedCombos(user.getUid());
         }
         auth().signOut();
+    }
+
+    /**
+     * 저장한 조합 사본을 조합 원본(combos)의 최신 내용으로 고쳐 둠 → 마이 > 저장한 조합
+     * - 저장할 때 적어 둔 이름 · 구매처 문구 · 별점이 그 뒤에 바뀌었을 수 있음
+     * - 바뀐 조합만 SQLite 사본과 Firestore saved 원본을 함께 고치고(저장한 시각은 그대로) onChanged 실행
+     */
+    public static void refreshSavedCombos(Context context, List<SavedCombo> saved, Runnable onChanged) {
+        if (!isLoggedIn()) {
+            return;
+        }
+        String uid = user().getUid();
+        Context app = context.getApplicationContext();
+        for (SavedCombo old : saved) {
+            if (old.isDemo()) {
+                continue;
+            }
+            Db.combo(old.comboId).get().addOnSuccessListener(doc -> {
+                if (!doc.exists() || !isLoggedIn() || !uid.equals(user().getUid())) {
+                    return;
+                }
+                SavedCombo fresh = Db.cardOf(doc);
+                fresh.savedAt = old.savedAt;
+                boolean same = java.util.Objects.equals(fresh.title, old.title)
+                        && java.util.Objects.equals(fresh.info, old.info)
+                        && java.util.Objects.equals(fresh.tags, old.tags)
+                        && java.util.Objects.equals(fresh.photoUrl, old.photoUrl)
+                        && fresh.ratingAvg == old.ratingAvg && fresh.ratingCount == old.ratingCount;
+                if (same) {
+                    return;
+                }
+                LocalDb.get(app).saveCombo(uid, fresh);
+                Db.putSaved(uid, fresh);
+                onChanged.run();
+            });
+        }
     }
 
     /**

@@ -179,7 +179,7 @@ erDiagram
 |---|---|---|
 | `comboId` | string | 저장한 조합의 id → `combos` (문서 id와 같음) |
 | `title` | string | 조합 이름 |
-| `info` | string | "제품 3개 · 편의점" |
+| `info` | string | "재료 3개 · 편의점에서 모두 구매" (`Db.buyInfo`: 지점명 대신 매장 종류, '기타'는 "외 N곳"으로 셈) |
 | `tags` | string | 맛·상황 태그, 쉼표로 구분 |
 | `photoUrl` | string | 대표 사진 주소 |
 | `ratingAvg` | number | 저장할 때의 평균 별점 |
@@ -335,7 +335,7 @@ erDiagram
         TEXT uid "저장한 사람"
         TEXT combo_id "UNIQUE(uid, combo_id)"
         TEXT title "목록용 복사본"
-        TEXT info "제품 수 · 매장"
+        TEXT info "재료 수 · 어디서 사는지"
         TEXT tags "쉼표로 구분"
         TEXT photo_url
         REAL rating_avg
@@ -378,7 +378,7 @@ CREATE TABLE saved_combos (
     uid          TEXT NOT NULL,        -- 저장한 사람 (Firebase Auth uid)
     combo_id     TEXT NOT NULL,        -- Firestore combos 문서 id
     title        TEXT NOT NULL,
-    info         TEXT,                 -- "제품 3개 · 편의점"
+    info         TEXT,                 -- "재료 3개 · 편의점에서 모두 구매"
     tags         TEXT,                 -- "매콤,한국맛 그리울 때"
     photo_url    TEXT,
     rating_avg   REAL DEFAULT 0,
@@ -499,6 +499,7 @@ sequenceDiagram
 - 홈에 들어올 때마다(앱을 켤 때 포함) · 검색 결과 · 조합 상세에서 `ratings`를 읽어 실제 평균과 개수를 계산하고(`Db.ratingStats`), 요약과 다르면 화면을 실제 값으로 바꿉니다.
 - 로그인한 상태면 요약도 고쳐 둡니다(`Db.repairRating`, 규칙상 이 두 칸만 변경 가능).
 - 예시 조합을 다시 등록할 때도 별점 · 저장 수는 덮어쓰지 않습니다(`SetOptions.merge`).
+- 저장한 조합 사본(SQLite · Firestore `saved`)은 저장할 때의 이름 · 구매처 문구 · 별점을 적어 둔 것이라, 홈에 들어올 때와 마이 > 저장한 조합을 열 때 조합 원본과 비교해서 달라졌으면 함께 고칩니다(`AppState.refreshSavedCombos`, 저장한 시각은 그대로).
 
 ---
 

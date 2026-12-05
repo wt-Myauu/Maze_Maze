@@ -133,6 +133,52 @@ public final class Db {
         return urls;
     }
 
+    /**
+     * 카드의 '어디서 사는지' 한 줄 (지점명 대신 매장 종류로)
+     * - 모두 같은 종류       → "재료 3개 · 편의점에서 모두 구매"
+     * - 여러 종류            → "재료 3개 · 편의점, 돈키호테에서 구매"
+     * - '기타'가 섞임        → "재료 2개 · 편의점 외 1곳에서 구매" ('기타'는 이름 대신 곳 수로)
+     * - 모두 '기타'          → "재료 2개 · 매장 2곳에서 구매"
+     * - 구매처 정보 없음      → "재료 2개"
+     * 지점명은 조합 상세의 제품 줄에서 보여 줌
+     */
+    public static String buyInfo(List<Map<String, Object>> products) {
+        int count = products == null ? 0 : products.size();
+        String head = "재료 " + count + "개";
+        if (count == 0) {
+            return head;
+        }
+        java.util.LinkedHashSet<String> types = new java.util.LinkedHashSet<>();   // 이름 있는 매장 종류
+        java.util.HashSet<String> etcStores = new java.util.HashSet<>();         // '기타' 매장 (지점명으로 구분)
+        int withType = 0;
+        for (Map<String, Object> p : products) {
+            Object typeValue = p.get("storeType");
+            String type = typeValue == null ? "" : typeValue.toString().trim();
+            if (type.isEmpty()) {
+                continue;
+            }
+            withType++;
+            if (type.equals("기타")) {
+                Object name = p.get("storeName");
+                etcStores.add(name == null || name.toString().trim().isEmpty()
+                        ? "#" + etcStores.size() : name.toString().replaceAll("\\s+", ""));
+            } else {
+                types.add(type);
+            }
+        }
+        if (types.isEmpty() && etcStores.isEmpty()) {
+            return head;
+        }
+        String where;
+        if (types.isEmpty()) {
+            where = "매장 " + etcStores.size() + "곳";
+        } else {
+            where = String.join(", ", types) + (etcStores.isEmpty() ? "" : " 외 " + etcStores.size() + "곳");
+        }
+        boolean allOne = types.size() == 1 && etcStores.isEmpty() && withType == count;
+        return head + " · " + where + (allOne ? "에서 모두 구매" : "에서 구매");
+    }
+
     /** combos 문서 → 카드 한 장에 필요한 내용 (SavedCombo 모양) */
     @SuppressWarnings("unchecked")
     public static SavedCombo cardOf(DocumentSnapshot doc) {
@@ -145,14 +191,8 @@ public final class Db {
         combo.ratingCount = count == null ? 0 : count.intValue();
         combo.saveCount = saves == null ? 0 : saves;
 
-        // "제품 3개 · 세븐일레븐": 제품 수 + 첫 제품의 매장
         List<Map<String, Object>> products = (List<Map<String, Object>>) doc.get("products");
-        int productCount = products == null ? 0 : products.size();
-        String store = "";
-        if (productCount > 0 && products.get(0).get("storeName") != null) {
-            store = " · " + products.get(0).get("storeName");
-        }
-        combo.info = "제품 " + productCount + "개" + store;
+        combo.info = buyInfo(products);
 
         List<String> tags = (List<String>) doc.get("tags");
         combo.tags = tags == null ? "" : String.join(",", tags);

@@ -18,7 +18,7 @@ public class SavedCombo implements Serializable {
 
     public String comboId;      // Firestore combos 문서 id (예시 조합은 "demo:조합 이름")
     public String title;        // 조합 이름
-    public String info;         // "제품 3개 · 편의점"
+    public String info;         // "재료 3개 · 편의점에서 모두 구매" (Db.buyInfo)
     public String tags;         // 맛 · 상황 태그, 쉼표로 구분 ("매콤,한국맛 그리울 때")
     public String photoUrl;     // 대표 사진 주소 (Firebase Storage)
     public double ratingAvg;    // 평균 별점
