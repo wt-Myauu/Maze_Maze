@@ -20,6 +20,8 @@
         <item name="colorPrimary">@color/primary</item>
         <item name="colorPrimaryVariant">@color/primary</item>
         <item name="colorSecondary">@color/green</item>
+        <!-- 모든 화면: 키보드가 올라오면 그 높이를 앱에 알려 줌 (Ui.floatBottomBar 가 받아서 입력 칸을 키보드 위로 올림) -->
+        <item name="android:windowSoftInputMode">adjustResize</item>
         <item name="colorAccent">@color/primary</item>
         <item name="android:windowBackground">@color/background</item>
         <item name="android:statusBarColor">@color/background</item>

@@ -72,18 +72,18 @@ public final class Ui {
         float density = activity.getResources().getDisplayMetrics().density;
         int baseMargin = Math.round(baseMarginDp * density);
         int basePadding = scroll.getPaddingBottom();
-        boolean[] keyboardOpen = {false};
+        int[] keyboardHeight = {0};
         // 키보드가 떠 있는 채로 다른 칸을 누르면(한국어 이름 → 일본어 이름) 그 칸도 키보드 위로 올림
         activity.getWindow().getDecorView().getViewTreeObserver().addOnGlobalFocusChangeListener((oldFocus, newFocus) -> {
-            if (keyboardOpen[0] && newFocus != null) {
-                scroll.post(() -> showAboveKeyboard(newFocus, density));
+            if (keyboardHeight[0] > 0 && newFocus != null) {
+                scroll.postDelayed(() -> showAboveKeyboard(scroll, newFocus, keyboardHeight[0], density), 50);
             }
         });
         ViewCompat.setOnApplyWindowInsetsListener(bar, (v, insets) -> {
             int nav = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom;
             int ime = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom;   // 키보드 높이 (안 올라왔으면 0)
             boolean typing = ime > 0;
-            keyboardOpen[0] = typing;
+            keyboardHeight[0] = ime;
             ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
             lp.bottomMargin = baseMargin + nav;
             v.setLayoutParams(lp);
@@ -93,21 +93,34 @@ public final class Ui {
                     typing ? ime + baseMargin : basePadding + nav);
             if (typing) {
                 // 지금 입력 중인 칸이 키보드 위로 보이게 스크롤
-                scroll.post(() -> showAboveKeyboard(activity.getCurrentFocus(), density));
+                // 여백이 늘어난 뒤(다음 레이아웃) 계산해야 끝까지 올릴 수 있음
+                scroll.postDelayed(() -> showAboveKeyboard(scroll, activity.getCurrentFocus(), ime, density), 50);
             }
             return insets;
         });
     }
 
-    /** 입력 칸이 키보드 위로 보이게 스크롤 (칸 아래로 24dp 여유) */
-    private static void showAboveKeyboard(View focused, float density) {
-        if (focused == null) {
+    /**
+     * 입력 칸이 키보드 위로 보이게 스크롤
+     * - 화면에서 입력 칸 아래쪽 위치와 키보드 윗선(화면 높이 - 키보드 높이)을 비교해서, 가려진 만큼 스크롤을 내림
+     * - (ScrollView 는 키보드가 덮은 부분도 '보이는 곳'으로 알기 때문에 직접 계산함)
+     */
+    private static void showAboveKeyboard(View scroll, View focused, int keyboardHeight, float density) {
+        if (focused == null || keyboardHeight <= 0) {
             return;
         }
-        android.graphics.Rect rect = new android.graphics.Rect();
-        focused.getDrawingRect(rect);
-        rect.bottom += Math.round(24 * density);
-        focused.requestRectangleOnScreen(rect, false);
+        int[] field = new int[2];
+        focused.getLocationOnScreen(field);
+        int fieldBottom = field[1] + focused.getHeight() + Math.round(24 * density);   // 칸 아래로 24dp 여유
+        int keyboardTop = scroll.getRootView().getHeight() - keyboardHeight;
+        int hidden = fieldBottom - keyboardTop;
+        if (hidden > 0) {
+            if (scroll instanceof android.widget.ScrollView) {
+                ((android.widget.ScrollView) scroll).smoothScrollBy(0, hidden);
+            } else {
+                scroll.scrollBy(0, hidden);
+            }
+        }
     }
 
     /** 화면 아래에 잠깐 떴다 사라지는 안내 글 (수업 7장 Toast) */
