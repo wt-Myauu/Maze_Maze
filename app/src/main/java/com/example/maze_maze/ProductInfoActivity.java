@@ -111,8 +111,7 @@ public class ProductInfoActivity extends AppCompatActivity {
         Ui.loadPhoto(findViewById(R.id.iv_product_big), text(product, "photoUrl"));
 
         // 판매처: 매장 종류 · 매장 이름 알약
-        setPill(R.id.tv_info_store_type, text(product, "storeType"));
-        setPill(R.id.tv_info_store_name, text(product, "storeName"));
+        showStore(text(product, "storeType"), text(product, "storeName"));
 
         // 품절 · 단종 신고 경고
         TextView warning = findViewById(R.id.tv_info_warning);
@@ -120,10 +119,17 @@ public class ProductInfoActivity extends AppCompatActivity {
         warning.setText("! 품절 많음 · 신고 " + reportCount + "건");
     }
 
-    private void setPill(int id, String text) {
-        TextView pill = findViewById(id);
-        pill.setText(text);
-        pill.setVisibility(text.isEmpty() ? View.GONE : View.VISIBLE);
+    /** "처음 등록된 구매처 · 세븐일레븐 시부야점 (편의점)" 한 줄. 둘 다 없으면 숨김 */
+    private void showStore(String type, String name) {
+        TextView store = findViewById(R.id.tv_info_store);
+        String where;
+        if (!name.isEmpty() && !type.isEmpty()) {
+            where = name + " (" + type + ")";
+        } else {
+            where = name.isEmpty() ? type : name;
+        }
+        store.setText("처음 등록된 구매처 · " + where);
+        store.setVisibility(where.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
     /** 최근 10일 발견 매장 (item_found_store.xml). 없으면 안내 한 줄 */

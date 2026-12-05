@@ -8,7 +8,8 @@
     │  └──────────────────────────────┘            │
     │  제품 이름 2                                   │
     │  日本語の商品名                                 │
-    │  [! 품절 많음 · 신고 3건] [돈키호테] [편의점]       │
+    │  📍 처음 등록된 구매처 · 매장 이름 (편의점)        │
+    │  [! 품절 많음 · 신고 3건]                       │
     │  최근 10일 발견 매장  사용자 제보                  │
     │  ┌ 📍 돈키호테 · 지점명               11.05 ┐    │
     │  │ 📍 편의점 · 지점명                 11.02 │    │
@@ -98,7 +99,25 @@
                     android:text="日本語の商品名"
                     android:textSize="14sp" />
 
-                <!-- ③ 상태 배지 + 판매처 칩 -->
+                <!--
+                    ③ 처음 등록된 구매처 (이 제품을 처음 올린 사람이 산 곳)
+                    - 누를 수 있는 칩처럼 보이지 않도록 위치 아이콘 + 회색 글자 한 줄로만 보여 줌
+                    - 아래 '최근 10일 발견 매장'(다른 사용자 제보)과 구분하려고 '처음 등록된'을 붙임
+                -->
+                <TextView
+                    android:id="@+id/tv_info_store"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:drawableStart="@drawable/ic_place"
+                    android:drawablePadding="4dp"
+                    android:drawableTint="@color/text_sub"
+                    android:gravity="center_vertical"
+                    android:text="처음 등록된 구매처 · 세븐일레븐 시부야점 (편의점)"
+                    android:textColor="@color/text_sub"
+                    android:textSize="13sp" />
+
+                <!-- 상태 배지 (신고가 3건 이상 쌓였을 때만 보임) -->
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -119,30 +138,6 @@
                         android:paddingTop="2dp"
                         android:paddingBottom="2dp"
                         android:text="! 품절 많음 · 신고 3건"
-                        android:textSize="12sp" />
-
-                    <!--
-                        이 제품을 파는 매장 종류 (판매처)
-                        - includeFontPadding="false" : 글꼴 위아래 여분 공간 때문에 글자가 아래로 치우치지 않고
-                          알약 상자의 정가운데에 오도록 함
-                    -->
-                    <TextView
-                        android:id="@+id/tv_info_store_type"
-                        style="@style/MazePill"
-                        android:layout_height="26dp"
-                        android:layout_marginEnd="6dp"
-                        android:clickable="false"
-                        android:includeFontPadding="false"
-                        android:text="@string/store_donki"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:id="@+id/tv_info_store_name"
-                        style="@style/MazePill"
-                        android:layout_height="26dp"
-                        android:clickable="false"
-                        android:includeFontPadding="false"
-                        android:text="@string/store_cvs"
                         android:textSize="12sp" />
                 </LinearLayout>
 
