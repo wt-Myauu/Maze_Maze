@@ -209,7 +209,20 @@ public final class NearbyStores {
      * - 이름이나 브랜드에 '도키호테 / ドン・キホーテ / Don Quijote' 가 들어가면 돈키호테
      */
     private static List<Store> query(double lat, double lon) throws Exception {
+        Log.i(TAG, String.format(Locale.US, "현재 위치: %.6f, %.6f", lat, lon));
         Exception last = null;
+        // 1. OpenStreetMap 공식 장소 검색(Nominatim)을 먼저 (공개 Overpass 서버들이 자주 고장 · 혼잡)
+        try {
+            List<Store> found = nominatim(lat, lon);
+            if (!found.isEmpty()) {
+                return found;
+            }
+            Log.i(TAG, "Nominatim 결과 0곳 → Overpass 서버로");
+        } catch (Exception e) {
+            Log.w(TAG, "Nominatim 실패 → Overpass 서버로 (" + e.getMessage() + ")");
+            last = e;
+        }
+        // 2. 그래도 없으면 Overpass 서버들을 차례로 (반경 안 매장을 한 번에 물어볼 수 있음)
         for (String url : OVERPASS_URLS) {
             try {
                 List<Store> found = query(url, lat, lon);
@@ -220,13 +233,10 @@ public final class NearbyStores {
                 last = e;
             }
         }
-        // Overpass 서버가 모두 안 되면 마지막 예비: OpenStreetMap 공식 장소 검색(Nominatim)
-        try {
-            return nominatim(lat, lon);
-        } catch (Exception e) {
-            Log.w(TAG, "Nominatim 도 실패", e);
-            throw last != null ? last : e;   // 모든 서버가 실패
+        if (last == null) {
+            return new ArrayList<>();   // Nominatim 이 0곳이라고 답했고 Overpass 는 모두 실패 → 결과 없음
         }
+        throw last;
     }
 
     /**
@@ -239,10 +249,13 @@ public final class NearbyStores {
         double dLat = RADIUS / 111000.0;                                   // 위도 1도 ≈ 111km
         double dLon = RADIUS / (111000.0 * Math.cos(Math.toRadians(lat)));
         String viewbox = String.format(Locale.US, "%.6f,%.6f,%.6f,%.6f", lon - dLon, lat + dLat, lon + dLon, lat - dLat);
+        // 분류 이름(convenience store)으로만 찾으면 결과가 비는 경우가 있어서, 일본 주요 체인 이름으로도 찾음
         String[][] searches = {
                 {"convenience store", "편의점"},
+                {"セブン-イレブン", "편의점"},
+                {"ローソン", "편의점"},
+                {"ファミリーマート", "편의점"},
                 {"supermarket", "슈퍼마켓"},
-                {"department store", "백화점"},
                 {"ドン・キホーテ", "돈키호테"}
         };
         List<Store> stores = new ArrayList<>();
@@ -258,21 +271,30 @@ public final class NearbyStores {
             try {
                 body = get(url);
                 anyOk = true;
-                Log.i(TAG, "Nominatim '" + searches[i][0] + "' 응답 받음");
             } catch (Exception e) {
                 Log.w(TAG, "Nominatim 실패: " + searches[i][0] + " (" + e.getMessage() + ")");
                 continue;
             }
             JSONArray results = new JSONArray(body);
+            Log.i(TAG, "Nominatim '" + searches[i][0] + "' 결과 " + results.length() + "개"
+                    + (results.length() > 0 ? " (첫 결과: " + results.getJSONObject(0).optString("display_name") + ")" : ""));
             for (int j = 0; j < results.length(); j++) {
                 JSONObject r = results.getJSONObject(j);
                 String name = r.optString("name");
+                if (name.isEmpty()) {
+                    // 이름 칸이 비면 전체 주소의 첫 부분 (예: "セブン-イレブン 渋谷店, 道玄坂, ...")
+                    String display = r.optString("display_name");
+                    name = display.contains(",") ? display.substring(0, display.indexOf(',')).trim() : display;
+                }
                 if (name.isEmpty() || !seen.add(name)) {
                     continue;
                 }
                 float[] meters = new float[1];
                 Location.distanceBetween(lat, lon, Double.parseDouble(r.optString("lat", "0")),
                         Double.parseDouble(r.optString("lon", "0")), meters);
+                if (meters[0] > RADIUS) {
+                    Log.i(TAG, "  반경 밖이라 뺌: " + name + " (" + Math.round(meters[0]) + "m)");
+                }
                 if (meters[0] <= RADIUS) {
                     String type = searches[i][1];
                     String lower = name.toLowerCase(Locale.ROOT);

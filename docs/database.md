@@ -516,7 +516,7 @@ sequenceDiagram
 - OpenStreetMap의 무료 검색 서버(Overpass API)에서 반경 600m 안의 편의점 · 슈퍼 · 백화점 · 잡화 · 할인점을 찾아 가까운 순으로 최대 20곳을 보여 줍니다. API 키와 결제가 필요 없습니다.
 - 한 곳을 누르면 매장 종류(`shop` 분류, 이름 · 브랜드에 돈키호테가 있으면 돈키호테)와 지점명(`name:ko` → `name:ja` → `name`)이 채워집니다.
 - 우리 데이터베이스에는 저장하지 않고, 고른 결과만 지금까지처럼 `foundStores` · 조합 `products[]`에 들어갑니다.
-- 공개 Overpass 서버 4곳(overpass-api.de, kumi.systems, private.coffee, mail.ru)을 차례로 시도하고, 모두 실패하면 OpenStreetMap 공식 장소 검색(Nominatim)으로 매장 종류별(편의점 · 슈퍼 · 백화점 · 돈키호테) 검색을 1초 간격으로 해서 반경 안의 결과만 남깁니다.
+- 먼저 OpenStreetMap 공식 장소 검색(Nominatim)으로 현재 위치 주변 네모 칸 안에서 분류 이름(convenience store, supermarket)과 일본 주요 체인 이름(セブン-イレブン, ローソン, ファミリーマート, ドン・キホーテ)을 1초 간격으로 검색해 반경 안의 결과만 남깁니다. 결과가 없거나 실패하면 공개 Overpass 서버 4곳(overpass-api.de, kumi.systems, private.coffee, mail.ru)을 차례로 시도합니다.
 - 한계: 공개 서버라 가끔 느리거나 응답이 없고, OpenStreetMap에 등록되지 않은 매장은 나오지 않습니다. 화면에 OpenStreetMap 출처를 표시합니다.
 
 ### 언어 (한국어 / 일본어)
