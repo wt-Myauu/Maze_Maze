@@ -370,51 +370,6 @@
                     android:textSize="14sp" />
             </LinearLayout>
 
-            <!-- 평가 ↔ 비슷한 조합 사이 구분선 -->
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginStart="16dp"
-                android:layout_marginEnd="16dp"
-                android:background="@color/divider" />
-
-            <!--
-                ===================== ⑥-1 비슷한 조합 =====================
-                - 이 조합의 태그를 모두 가진 다른 조합만, 저장 많은 순으로 최대 3개 (ComboDetailActivity.loadSimilar)
-                - 없으면 '비슷한 조합이 아직 없어요' 문구
-            -->
-            <LinearLayout
-                android:id="@+id/layout_similar"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingStart="16dp"
-                android:paddingTop="20dp"
-                android:paddingEnd="16dp"
-                android:visibility="gone">
-
-                <TextView
-                    style="@style/MazeSectionTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="10dp"
-                    android:text="@string/j_similar_title" />
-
-                <LinearLayout
-                    android:id="@+id/list_similar"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical" />
-
-                <TextView
-                    android:id="@+id/tv_similar_empty"
-                    style="@style/MazeCaption"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/j_similar_empty"
-                    android:textSize="14sp"
-                    android:visibility="gone" />
-            </LinearLayout>
 
         </LinearLayout>
     </ScrollView>

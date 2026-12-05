@@ -192,7 +192,6 @@ public class ComboDetailActivity extends AppCompatActivity {
         });
         String[] tags = card.tags.isEmpty() ? new String[0] : card.tags.split(",");
         Ui.fillTags(findViewById(R.id.layout_detail_tags), tags);
-        loadSimilar(java.util.Arrays.asList(tags));
 
         // ----- 대표 사진 (여러 장이면 눌러서 넘겨 보기) -----
         showPhotos(Db.photoUrlsOf(doc));
@@ -237,51 +236,6 @@ public class ComboDetailActivity extends AppCompatActivity {
         }
         ((TextView) findViewById(R.id.tv_step_count)).setText(getString(R.string.j_steps, steps == null ? 0 : steps.size()));
         findViewById(R.id.tv_steps_empty).setVisibility(stepList.getChildCount() == 0 ? View.VISIBLE : View.GONE);
-    }
-
-    /**
-     * 비슷한 조합: 이 조합의 태그를 **모두** 가진 다른 조합만, 저장 많은 순으로 최대 3개 (item_combo_card)
-     * - Firestore 에서는 태그가 하나라도 겹치는 조합을 받아 오고(whereArrayContainsAny), 앱에서 모두 가진 것만 남김
-     * - 없으면(태그가 없는 조합 포함) '태그가 모두 같은 조합이 아직 없어요'
-     * - 카드를 누르면 그 조합 상세, 책갈피로 저장 (Ui.bindComboCards)
-     */
-    @SuppressWarnings("unchecked")
-    private void loadSimilar(List<String> tags) {
-        View section = findViewById(R.id.layout_similar);
-        ViewGroup list = findViewById(R.id.list_similar);
-        View empty = findViewById(R.id.tv_similar_empty);
-        section.setVisibility(View.VISIBLE);
-        list.removeAllViews();
-        if (tags.isEmpty()) {
-            empty.setVisibility(View.VISIBLE);
-            return;
-        }
-        empty.setVisibility(View.GONE);
-        Db.combosWithAnyTag(tags).addOnSuccessListener(snapshot -> {
-            if (isFinishing()) {
-                return;
-            }
-            List<DocumentSnapshot> matches = new java.util.ArrayList<>();
-            for (DocumentSnapshot doc : snapshot.getDocuments()) {
-                List<String> theirs = (List<String>) doc.get("tags");
-                if (!doc.getId().equals(current.comboId) && theirs != null && theirs.containsAll(tags)) {
-                    matches.add(doc);   // 자기 자신은 빼고, 내 태그를 모두 가진 조합만
-                }
-            }
-            matches.sort((a, b) -> {
-                Long sa = a.getLong("saveCount");
-                Long sb = b.getLong("saveCount");
-                return Long.compare(sb == null ? 0 : sb, sa == null ? 0 : sa);
-            });
-            list.removeAllViews();
-            for (int i = 0; i < Math.min(3, matches.size()); i++) {
-                View cardView = getLayoutInflater().inflate(R.layout.item_combo_card, list, false);
-                Ui.fillComboCard(cardView, Db.cardOf(matches.get(i)));
-                list.addView(cardView);
-            }
-            Ui.bindComboCards(this, list);
-            empty.setVisibility(matches.isEmpty() ? View.VISIBLE : View.GONE);
-        }).addOnFailureListener(e -> empty.setVisibility(View.VISIBLE));
     }
 
     /** ViewFlipper 칸을 사진 수만큼 맞추고 사진 불러오기 */

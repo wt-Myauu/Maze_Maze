@@ -338,7 +338,7 @@
     <string name="j_report_store_title">どのお店になかったですか？</string>
     <string name="j_viewer_hint">2本指で拡大 · ダブルタップで拡大 · タップで閉じる</string>
 
-    <!-- 태그 30개로 늘림 (Tags.java) · 비슷한 조합 -->
+    <!-- 태그 30개로 늘림 (Tags.java) -->
     <string name="taste_sour">酸っぱい</string>
     <string name="taste_plain">淡白</string>
     <string name="taste_rich">濃厚</string>
@@ -360,7 +360,6 @@
     <string name="cooking_no_knife">包丁・ハサミ不要</string>
     <string name="cooking_walk">食べ歩き</string>
     <string name="j_tag_cooking">作り方</string>
-    <string name="j_similar_title">似ている組み合わせ</string>
     <string name="j_tag_with_count">%1$s %2$d</string>
     <string name="j_tags_more">+%d</string>
     <string name="j_popular_tags">人気のタグ</string>
@@ -369,5 +368,4 @@
     <string name="j_err_keyword">検索語を入力するかタグを押してください</string>
     <string name="j_steps_empty">作り方はまだ登録されていません</string>
     <string name="j_reviews_empty">まだ評価がありません。食べたら最初の評価を書いてください</string>
-    <string name="j_similar_empty">タグがすべて同じ組み合わせはまだありません</string>
 </resources>

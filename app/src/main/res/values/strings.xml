@@ -445,7 +445,7 @@
     <string name="j_report_store_title">어느 매장에 없었나요?</string>
     <string name="j_viewer_hint">두 손가락으로 확대 · 두 번 톡톡 확대 · 한 번 톡 닫기</string>
 
-    <!-- 태그 30개로 늘림 (Tags.java) · 비슷한 조합 -->
+    <!-- 태그 30개로 늘림 (Tags.java) -->
     <string name="taste_sour">새콤한 맛</string>
     <string name="taste_plain">담백한 맛</string>
     <string name="taste_rich">진한 맛</string>
@@ -467,7 +467,6 @@
     <string name="cooking_no_knife">칼 · 가위 없이</string>
     <string name="cooking_walk">걸으면서 먹기</string>
     <string name="j_tag_cooking">조리 방법</string>
-    <string name="j_similar_title">비슷한 조합</string>
     <string name="j_tag_with_count">%1$s %2$d</string>
     <string name="j_tags_more">+%d</string>
     <string name="j_popular_tags">인기 태그</string>
@@ -476,5 +475,4 @@
     <string name="j_err_keyword">검색어를 입력하거나 태그를 눌러 주세요</string>
     <string name="j_steps_empty">등록된 조리 순서가 없어요</string>
     <string name="j_reviews_empty">아직 평가가 없어요. 먹어 봤다면 첫 평가를 남겨 주세요</string>
-    <string name="j_similar_empty">태그가 모두 같은 조합이 아직 없어요</string>
 </resources>
