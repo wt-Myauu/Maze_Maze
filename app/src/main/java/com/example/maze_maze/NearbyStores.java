@@ -279,7 +279,8 @@ public final class NearbyStores {
             if (i > 0) {
                 Thread.sleep(1100);   // Nominatim 이용 규칙: 1초에 1번까지
             }
-            String url = "https://nominatim.openstreetmap.org/search?format=jsonv2&bounded=1&limit=20"
+            // extratags: 지점명(branch) 등 추가 정보, addressdetails: 동네 이름 (지점명이 없을 때 구분용)
+            String url = "https://nominatim.openstreetmap.org/search?format=jsonv2&bounded=1&limit=20&extratags=1&addressdetails=1"
                     + "&accept-language=ja&viewbox=" + viewbox + "&q=" + URLEncoder.encode(searches[i][0], "UTF-8");
             String body;
             try {
@@ -300,12 +301,18 @@ public final class NearbyStores {
                     String display = r.optString("display_name");
                     name = display.contains(",") ? display.substring(0, display.indexOf(',')).trim() : display;
                 }
-                if (name.isEmpty() || !seen.add(name)) {
+                JSONObject extra = r.optJSONObject("extratags");
+                JSONObject address = r.optJSONObject("address");
+                name = withBranch(name, extra == null ? "" : extra.optString("branch"),
+                        address == null ? "" : firstNonEmpty(address.optString("quarter"),
+                                address.optString("neighbourhood"), address.optString("suburb")));
+                double sLat = Double.parseDouble(r.optString("lat", "0"));
+                double sLon = Double.parseDouble(r.optString("lon", "0"));
+                if (name.isEmpty() || !seen.add(dedupeKey(name, sLat, sLon))) {
                     continue;
                 }
                 float[] meters = new float[1];
-                Location.distanceBetween(lat, lon, Double.parseDouble(r.optString("lat", "0")),
-                        Double.parseDouble(r.optString("lon", "0")), meters);
+                Location.distanceBetween(lat, lon, sLat, sLon, meters);
                 if (meters[0] > RADIUS) {
                     Log.i(TAG, "  반경 밖이라 뺌: " + name + " (" + Math.round(meters[0]) + "m)");
                 }
@@ -423,11 +430,13 @@ public final class NearbyStores {
                 continue;
             }
             String name = firstNonEmpty(tags.optString("name:ko"), tags.optString("name:ja"), tags.optString("name"));
-            if (name.isEmpty() || !seen.add(name)) {
-                continue;   // 이름 없는 매장 · 같은 이름(건물과 점이 둘 다 등록된 경우) 빼기
-            }
+            name = withBranch(name, firstNonEmpty(tags.optString("branch:ja"), tags.optString("branch")),
+                    firstNonEmpty(tags.optString("addr:quarter"), tags.optString("addr:neighbourhood")));
             double sLat = el.has("lat") ? el.getDouble("lat") : el.optJSONObject("center") == null ? lat : el.getJSONObject("center").getDouble("lat");
             double sLon = el.has("lon") ? el.getDouble("lon") : el.optJSONObject("center") == null ? lon : el.getJSONObject("center").getDouble("lon");
+            if (name.isEmpty() || !seen.add(dedupeKey(name, sLat, sLon))) {
+                continue;   // 이름 없는 매장 · 같은 매장이 점과 건물로 두 번 등록된 경우 빼기
+            }
             float[] meters = new float[1];
             Location.distanceBetween(lat, lon, sLat, sLon, meters);
             stores.add(new Store(storeTypeOf(tags, name), name, Math.round(meters[0])));
@@ -453,6 +462,30 @@ public final class NearbyStores {
             default:
                 return "기타";
         }
+    }
+
+    /**
+     * 매장 이름 + 지점명
+     * - OpenStreetMap 은 일본 매장을 name=セブン-イレブン, branch=渋谷道玄坂店 처럼 나눠 저장하는 경우가 많음
+     *   → "セブン-イレブン 渋谷道玄坂店"
+     * - 지점명이 없으면 동네 이름을 괄호로 붙여 같은 체인끼리 구분 → "セブン-イレブン (道玄坂)"
+     */
+    private static String withBranch(String name, String branch, String area) {
+        if (name == null || name.isEmpty()) {
+            return "";
+        }
+        if (branch != null && !branch.isEmpty() && !name.contains(branch)) {
+            return name + " " + branch;
+        }
+        if ((branch == null || branch.isEmpty()) && area != null && !area.isEmpty() && !name.contains(area)) {
+            return name + " (" + area + ")";
+        }
+        return name;
+    }
+
+    /** 중복 판단: 같은 이름이고 100m 안쪽(좌표 소수 셋째 자리)이면 같은 매장으로 봄 */
+    private static String dedupeKey(String name, double lat, double lon) {
+        return name + "@" + Math.round(lat * 1000) + "," + Math.round(lon * 1000);
     }
 
     private static String firstNonEmpty(String... values) {
