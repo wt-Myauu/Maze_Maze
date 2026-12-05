@@ -429,19 +429,42 @@ public final class Db {
         Map<String, Object> data = new HashMap<>();
         data.put("photoUrl", photoUrl);
         Task<Void> userTask = user(uid).set(data, com.google.firebase.firestore.SetOptions.merge());
-        Task<Void> ratingsTask = myRatings(uid).continueWithTask(task -> {
+        return Tasks.whenAll(Arrays.asList(userTask, updateMyRatings(uid, "photoUrl", photoUrl)));
+    }
+
+    /**
+     * 닉네임을 바꾼 뒤: users/{uid}.nickname + 내가 올린 조합의 authorNickname + 내가 남긴 평가의 nickname 을 새 닉네임으로
+     * - 조합 · 평가에는 화면에 바로 보여 주려고 닉네임 복사본을 적어 두므로, 바꿀 때 함께 고쳐야 맞음
+     * - 규칙: 조합은 작성자 본인이, 평가는 쓴 사람 본인이 고칠 수 있음
+     */
+    public static Task<Void> updateNickname(String uid, String nickname) {
+        Task<Void> userTask = user(uid).update("nickname", nickname);
+        Task<Void> combosTask = myCombos(uid).continueWithTask(task -> {
+            List<Task<Void>> updates = new ArrayList<>();
+            for (DocumentSnapshot doc : task.getResult().getDocuments()) {
+                updates.add(doc.getReference().update("authorNickname", nickname));
+            }
+            return Tasks.whenAllComplete(updates).continueWith(t -> (Void) null);
+        });
+        return Tasks.whenAll(Arrays.asList(userTask, combosTask, updateMyRatings(uid, "nickname", nickname)));
+    }
+
+    /**
+     * 내가 남긴 평가들(users/{uid}/myRatings 로 찾음)의 combos/{id}/ratings/{uid} 한 칸을 value 로
+     * - 지워진 조합의 평가처럼 고칠 수 없는 것이 있어도 나머지는 그대로 진행 (실패로 치지 않음)
+     */
+    private static Task<Void> updateMyRatings(String uid, String field, Object value) {
+        return myRatings(uid).continueWithTask(task -> {
             List<Task<Void>> updates = new ArrayList<>();
             for (DocumentSnapshot mine : task.getResult().getDocuments()) {
                 String comboId = mine.getString("comboId");
                 if (comboId == null) {
                     comboId = mine.getId();
                 }
-                updates.add(combo(comboId).collection(RATINGS).document(uid).update("photoUrl", photoUrl));
+                updates.add(combo(comboId).collection(RATINGS).document(uid).update(field, value));
             }
-            // 지워진 조합의 평가처럼 고칠 수 없는 것이 있어도 나머지는 그대로 진행 (실패로 치지 않음)
             return Tasks.whenAllComplete(updates).continueWith(t -> (Void) null);
         });
-        return Tasks.whenAll(Arrays.asList(userTask, ratingsTask));
     }
 
     /** 조합 문서의 요약(ratingAvg · ratingCount)이 실제 평가와 다른지 */

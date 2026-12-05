@@ -57,7 +57,7 @@ flowchart LR
 |---|---|
 | 로그인 방법 | 이메일 / 비밀번호 (소셜 로그인은 사용하지 않음) |
 | 사용자 구분 키 | `uid`: Firebase가 만들어 주는 고유 id. Firestore `users` 문서 id로 그대로 사용 |
-| 닉네임 | 계정의 `displayName`과 Firestore `users/{uid}.nickname`에 함께 저장 |
+| 닉네임 | 계정의 `displayName`과 Firestore `users/{uid}.nickname`에 함께 저장. 설정에서 바꾸면 내가 올린 조합의 `authorNickname`과 내가 남긴 평가의 `nickname`(복사본)도 함께 고침 (`Db.updateNickname`) |
 | 프로필 사진 | 마이 탭 동그라미를 눌러 카메라 / 갤러리로 바꿈. 긴 변 512px로 줄여 Storage `profiles/{uid}/{시각}.jpg`에 올리고, 계정의 `photoUri` · `users/{uid}.photoUrl` · 내가 남긴 평가들의 `photoUrl`을 새 주소로 바꾼 뒤 예전 파일은 지움 |
 | 비밀번호 재설정 | `sendPasswordResetEmail`로 재설정 메일 발송 |
 

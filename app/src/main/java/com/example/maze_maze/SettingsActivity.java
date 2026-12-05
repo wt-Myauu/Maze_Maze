@@ -169,7 +169,7 @@ public class SettingsActivity extends AppCompatActivity {
         watcher.afterTextChanged(input.getText());
 
         view.findViewById(R.id.btn_nickname_cancel).setOnClickListener(v -> dialog.dismiss());
-        // 변경 → 계정(displayName)과 Firestore users/{uid} 의 nickname 을 같이 바꿈
+        // 변경 → 계정(displayName) + users/{uid} + 내가 올린 조합 · 남긴 평가에 적힌 닉네임까지 같이 바꿈
         change.setOnClickListener(v -> {
             FirebaseUser user = AppState.user();
             if (user == null) {
@@ -178,7 +178,7 @@ public class SettingsActivity extends AppCompatActivity {
             }
             String nickname = input.getText().toString().trim();
             change.setEnabled(false);
-            Db.user(user.getUid()).update("nickname", nickname);
+            Db.updateNickname(user.getUid(), nickname);   // 조합 · 평가의 닉네임도 (결과는 기다리지 않음)
             user.updateProfile(new UserProfileChangeRequest.Builder().setDisplayName(nickname).build())
                     .addOnSuccessListener(unused -> {
                         tvNickname.setText(nickname);
