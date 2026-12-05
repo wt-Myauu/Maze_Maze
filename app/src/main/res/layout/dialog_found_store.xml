@@ -150,4 +150,8 @@
         android:layout_marginTop="20dp"
         android:text="제보하기" />
 
+
+    <!-- 지점 고르기 화면 (지점명 칸을 누르면 이 시트 안에서 이 화면으로 바뀜, 처음엔 숨김) -->
+    <include layout="@layout/part_branch_picker" />
+
 </LinearLayout>

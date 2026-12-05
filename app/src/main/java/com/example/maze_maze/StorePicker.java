@@ -30,6 +30,8 @@ import java.util.Locale;
  *     · 칩을 누르면 매장 종류와 지점명이 그대로 채워짐 → 같은 매장을 같은 이름으로 기록
  * - suggestionsOf   : 그 제품이 팔렸던 매장 목록 (제품 추가 화면의 '이 제품을 판 곳' 칩에도 씀)
  * - 구매한 날: 오늘 / 날짜 선택(달력, 최근 30일 안) → OnPicked 로 함께 넘김
+ * - 지점 고르기 화면 (part_branch_picker): 제보된 지점이 있으면 지점명 칸을 눌렀을 때
+ *   시트를 겹쳐 띄우지 않고 같은 시트 안에서 '지점 고르기' 화면으로 바꿈 (검색 · 전체 목록 · 새 지점 입력)
  */
 public final class StorePicker {
 
@@ -52,6 +54,7 @@ public final class StorePicker {
         public final String branch;
         final String key;   // 띄어쓰기 없앤 지점명 (입력한 글자와 비교용)
         int count;          // 제보 수
+        long lastAt;        // 마지막 제보 시각 (밀리초, 모르면 0)
 
         Suggestion(String type, String branch) {
             this.type = type == null ? "" : type;
@@ -74,6 +77,8 @@ public final class StorePicker {
                 continue;
             }
             Suggestion item = new Suggestion(doc.getString("storeType"), branch.trim());
+            com.google.firebase.Timestamp at = doc.getTimestamp("createdAt");
+            item.lastAt = at == null ? 0 : at.toDate().getTime();   // 최신순이라 처음 나온 것이 마지막 제보
             Suggestion old = byKey.putIfAbsent(item.type + "|" + item.key, item);
             (old == null ? item : old).count++;
         }
@@ -139,6 +144,138 @@ public final class StorePicker {
             });
             group.setOnCheckedChangeListener((g, checkedId) -> render.run());
             render.run();
+            bindBranchList(activity, dialog, all, group, input);
+        });
+    }
+
+    // =====================================================================
+    // 지점 고르기 화면 (같은 시트 안)
+    // =====================================================================
+
+    /**
+     * 제보된 지점이 있으면 지점명 칸을 '누르면 지점 고르기 화면'으로 바꿈
+     * - 시트의 다른 내용(손잡이 막대 빼고)을 숨기고 part_branch_picker 만 보여 줌, 시트는 끝까지 펼침
+     * - ‹ · 뒤로 가기 → 앞 화면으로 (숨긴 내용을 원래대로)
+     */
+    private static void bindBranchList(Activity activity, BottomSheetDialog dialog, List<Suggestion> all,
+                                       RadioGroup group, EditText input) {
+        View picker = dialog.findViewById(R.id.layout_branch_picker);
+        if (picker == null || all.isEmpty()) {
+            return;   // 제보된 지점이 없으면 지금처럼 직접 입력
+        }
+        ViewGroup root = (ViewGroup) picker.getParent();
+        EditText search = dialog.findViewById(R.id.et_branch_search);
+        View scroll = dialog.findViewById(R.id.scroll_branch_list);
+        ViewGroup.LayoutParams lp = scroll.getLayoutParams();
+        lp.height = (int) (activity.getResources().getDisplayMetrics().heightPixels * 0.5f);
+        scroll.setLayoutParams(lp);
+
+        int[] saved = new int[root.getChildCount()];   // 숨기기 전 visibility
+        androidx.activity.OnBackPressedCallback back = new androidx.activity.OnBackPressedCallback(false) {
+            @Override
+            public void handleOnBackPressed() {
+                closeBranchList(activity, root, picker, saved, this, search);
+            }
+        };
+        dialog.getOnBackPressedDispatcher().addCallback(back);
+
+        Runnable render = () -> renderBranchList(activity, dialog, all, group, input, search,
+                () -> closeBranchList(activity, root, picker, saved, back, search));
+        search.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                render.run();
+            }
+        });
+        dialog.findViewById(R.id.btn_branch_back).setOnClickListener(v -> back.handleOnBackPressed());
+
+        // 지점명 칸: 직접 타이핑 대신 누르면 지점 고르기 화면 (새 지점은 그 화면에서 입력)
+        input.setFocusable(false);
+        input.setHint("눌러서 지점 고르기");
+        input.setOnClickListener(v -> {
+            for (int i = 0; i < root.getChildCount(); i++) {
+                View child = root.getChildAt(i);
+                saved[i] = child.getVisibility();
+                if (child != picker && i != 0) {   // 0번은 손잡이 막대
+                    child.setVisibility(View.GONE);
+                }
+            }
+            picker.setVisibility(View.VISIBLE);
+            search.setText("");
+            render.run();
+            back.setEnabled(true);
+            dialog.getBehavior().setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED);
+        });
+    }
+
+    /** 지점 고르기 화면 닫기 → 숨겼던 내용을 원래대로 */
+    private static void closeBranchList(Activity activity, ViewGroup root, View picker, int[] saved,
+                                        androidx.activity.OnBackPressedCallback back, EditText search) {
+        for (int i = 0; i < root.getChildCount() && i < saved.length; i++) {
+            View child = root.getChildAt(i);
+            if (child != picker) {
+                child.setVisibility(saved[i]);
+            }
+        }
+        picker.setVisibility(View.GONE);
+        back.setEnabled(false);
+        android.view.inputmethod.InputMethodManager imm =
+                (android.view.inputmethod.InputMethodManager) activity.getSystemService(android.content.Context.INPUT_METHOD_SERVICE);
+        if (imm != null) {
+            imm.hideSoftInputFromWindow(search.getWindowToken(), 0);
+        }
+    }
+
+    /** 고른 매장 종류 · 검색어에 맞는 지점 목록 + '새 지점으로 입력' */
+    private static void renderBranchList(Activity activity, BottomSheetDialog dialog, List<Suggestion> all,
+                                         RadioGroup group, EditText input, EditText search, Runnable close) {
+        RadioButton checked = group.findViewById(group.getCheckedRadioButtonId());
+        String type = checked == null ? "" : checked.getText().toString();
+        String raw = search.getText().toString().trim();
+        String query = normalize(raw);
+
+        ViewGroup list = dialog.findViewById(R.id.list_branches);
+        list.removeAllViews();
+        boolean exact = false;
+        for (Suggestion item : all) {
+            if (!type.isEmpty() && !item.type.isEmpty() && !type.equals(item.type)) {
+                continue;
+            }
+            if (!query.isEmpty() && !item.key.contains(query)) {
+                continue;
+            }
+            exact |= item.key.equals(query);
+            View row = activity.getLayoutInflater().inflate(R.layout.item_branch_row, list, false);
+            ((TextView) row.findViewById(R.id.tv_branch_name)).setText(item.branch);
+            String meta = "제보 " + item.count + (item.lastAt > 0 ? " · " + DAY.format(new Date(item.lastAt)) : "");
+            ((TextView) row.findViewById(R.id.tv_branch_meta)).setText(meta);
+            row.setOnClickListener(v -> {
+                input.setText(item.branch);
+                checkType(group, item.type);
+                close.run();
+            });
+            list.addView(row);
+        }
+        int n = list.getChildCount();
+        String label = type.isEmpty() ? "" : type + " ";
+        ((TextView) dialog.findViewById(R.id.tv_branch_count)).setText(query.isEmpty()
+                ? (n > 0 ? label + "지점 " + n + "곳" : label + "지점 제보가 아직 없어요. 검색칸에 지점명을 입력해 주세요")
+                : (n > 0 ? "검색 결과 " + n + "곳" : "검색 결과가 없어요"));
+
+        TextView add = dialog.findViewById(R.id.btn_branch_new);
+        add.setVisibility(!query.isEmpty() && !exact ? View.VISIBLE : View.GONE);
+        add.setText("'" + raw + "' 새 지점으로 입력");
+        add.setOnClickListener(v -> {
+            input.setText(raw);
+            close.run();
         });
     }
 
