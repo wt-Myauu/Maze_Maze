@@ -113,24 +113,45 @@ public final class Photos {
 
     /**
      * 갤러리 열기
-     * - 먼저 안드로이드 사진 선택기(Photo Picker)를 엶
-     * - 사진 선택기가 없는 기기 · 에뮬레이터면 ActivityNotFoundException 이 나서 앱이 꺼지므로,
-     *   그때는 예전 방식(ACTION_GET_CONTENT, 파일 앱에서 사진 고르기)으로 엶
+     * - 먼저 휴대폰의 갤러리 앱(삼성 갤러리 · 구글 포토 등)을 엶 (ACTION_PICK, PickFromGallery)
+     * - 갤러리 앱이 없는 기기 · 에뮬레이터면 안드로이드 사진 선택기(Photo Picker)로
      * - 둘 다 없으면 토스트만
      */
     public static void openGallery(Context context,
                                    androidx.activity.result.ActivityResultLauncher<androidx.activity.result.PickVisualMediaRequest> picker,
-                                   androidx.activity.result.ActivityResultLauncher<String> fallback) {
+                                   androidx.activity.result.ActivityResultLauncher<String> gallery) {
         try {
-            picker.launch(new androidx.activity.result.PickVisualMediaRequest.Builder()
-                    .setMediaType(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
-                    .build());
+            gallery.launch("image/*");
         } catch (android.content.ActivityNotFoundException e) {
             try {
-                fallback.launch("image/*");
+                picker.launch(new androidx.activity.result.PickVisualMediaRequest.Builder()
+                        .setMediaType(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                        .build());
             } catch (android.content.ActivityNotFoundException e2) {
                 Ui.toast(context, "사진을 고를 수 있는 앱이 없어요");
             }
+        }
+    }
+
+    /**
+     * 갤러리 앱에서 사진 한 장 고르기 (ActivityResultContract 직접 만들기)
+     * - ACTION_PICK + 사진 저장소 주소 → 휴대폰 기본 갤러리 앱이 열림 (파일 앱 · 문서 화면이 아니라)
+     * - 고른 사진 주소(Uri)를 돌려줌, 취소하면 null
+     * - 갤러리 앱이 준 주소는 그 사진만 읽을 수 있게 허락된 것이라 따로 저장소 권한이 필요 없음
+     */
+    public static class PickFromGallery
+            extends androidx.activity.result.contract.ActivityResultContract<String, android.net.Uri> {
+        @androidx.annotation.NonNull
+        @Override
+        public android.content.Intent createIntent(@androidx.annotation.NonNull Context context, String mimeType) {
+            return new android.content.Intent(android.content.Intent.ACTION_PICK)
+                    .setDataAndType(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                            mimeType == null ? "image/*" : mimeType);
+        }
+
+        @Override
+        public android.net.Uri parseResult(int resultCode, android.content.Intent intent) {
+            return resultCode == android.app.Activity.RESULT_OK && intent != null ? intent.getData() : null;
         }
     }
 }

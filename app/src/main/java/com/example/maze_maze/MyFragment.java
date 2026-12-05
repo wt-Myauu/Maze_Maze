@@ -61,9 +61,9 @@ public class MyFragment extends Fragment {
                 }
             });
 
-    /** 사진 선택기가 없는 기기용 예비 갤러리 (파일 앱에서 사진 고르기) → Photos.openGallery */
+    /** 휴대폰 갤러리 앱에서 사진 고르기 (먼저 이것으로 열고, 갤러리 앱이 없으면 사진 선택기) → Photos.openGallery */
     private final ActivityResultLauncher<String> pickGalleryFallback =
-            registerForActivityResult(new ActivityResultContracts.GetContent(), uri -> {
+            registerForActivityResult(new Photos.PickFromGallery(), uri -> {
                 if (uri != null) {
                     uploadProfilePhoto(uri);
                 }
