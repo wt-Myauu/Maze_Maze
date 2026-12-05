@@ -53,6 +53,12 @@ public final class AppState {
         return email.contains("@") ? email.substring(0, email.indexOf('@')) : email;
     }
 
+    /** 프로필 사진 주소 (Firebase Authentication 프로필에 저장, 없으면 "") */
+    public static String photoUrl() {
+        FirebaseUser user = user();
+        return user == null || user.getPhotoUrl() == null ? "" : user.getPhotoUrl().toString();
+    }
+
     public static String email() {
         FirebaseUser user = user();
         return user == null || user.getEmail() == null ? "" : user.getEmail();

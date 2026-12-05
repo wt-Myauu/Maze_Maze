@@ -239,6 +239,8 @@ public class ComboDetailActivity extends AppCompatActivity {
             String nickname = doc.getString("nickname");
             nickname = nickname == null || nickname.isEmpty() ? "익명" : nickname;
             ((TextView) row.findViewById(R.id.tv_review_initial)).setText(nickname.substring(0, 1));
+            Ui.loadProfilePhoto(row.findViewById(R.id.iv_review_photo), row.findViewById(R.id.tv_review_initial),
+                    doc.getString("photoUrl"));
             ((TextView) row.findViewById(R.id.tv_review_nickname)).setText(nickname);
             Timestamp createdAt = doc.getTimestamp("createdAt");
             ((TextView) row.findViewById(R.id.tv_review_date)).setText(createdAt == null ? "" : DATE.format(createdAt.toDate()));

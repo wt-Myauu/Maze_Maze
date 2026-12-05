@@ -58,6 +58,7 @@ flowchart LR
 | 로그인 방법 | 이메일 / 비밀번호 (소셜 로그인은 사용하지 않음) |
 | 사용자 구분 키 | `uid`: Firebase가 만들어 주는 고유 id. Firestore `users` 문서 id로 그대로 사용 |
 | 닉네임 | 계정의 `displayName`과 Firestore `users/{uid}.nickname`에 함께 저장 |
+| 프로필 사진 | 마이 탭 동그라미를 눌러 카메라 / 갤러리로 바꿈. 긴 변 512px로 줄여 Storage `profiles/{uid}/{시각}.jpg`에 올리고, 계정의 `photoUri` · `users/{uid}.photoUrl` · 내가 남긴 평가들의 `photoUrl`을 새 주소로 바꾼 뒤 예전 파일은 지움 |
 | 비밀번호 재설정 | `sendPasswordResetEmail`로 재설정 메일 발송 |
 
 ### 2-2. Firestore 컬렉션 구조
@@ -171,6 +172,7 @@ erDiagram
 | `nickname` | string | 닉네임 (2~10자). 조합과 평가에 함께 표시 |
 | `email` | string | 가입 이메일 |
 | `language` | string | 설정 > 언어 (`ko` / `ja`) |
+| `photoUrl` | string | 프로필 사진 주소 (없을 수 있음) |
 | `createdAt` | timestamp | 가입 시각 (서버 시간) |
 
 #### `users/{uid}/saved/{comboId}` 저장한 조합 (원본)
@@ -219,6 +221,7 @@ erDiagram
 | `score` | number | 별점 1~5 |
 | `comment` | string | 한 줄 평 (선택, 50자 이내) |
 | `nickname` | string | 평가한 사람 닉네임 (복사본) |
+| `photoUrl` | string | 평가한 사람 프로필 사진 (복사본). `users`는 로그인해야 읽을 수 있어서, 로그인 안 한 사람도 평가 목록에서 사진을 볼 수 있게 평가에 함께 적음. 사진을 바꾸면 내 평가들도 함께 고침 |
 | `createdAt` | timestamp | 평가 시각 |
 
 - 문서 id를 평가한 사람의 uid로 정했습니다. 같은 사람이 같은 조합에 다시 평가하면 새 문서가 생기지 않고 기존 평가가 고쳐집니다(계정당 하나).

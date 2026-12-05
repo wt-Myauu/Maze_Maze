@@ -139,17 +139,49 @@
             android:paddingStart="16dp"
             android:paddingEnd="16dp">
 
-            <TextView
-                android:id="@+id/tv_my_initial"
+            <!--
+                프로필 사진 (누르면 카메라 / 갤러리로 바꾸기)
+                - 사진이 없으면 분홍 동그라미 + 닉네임 첫 글자, 있으면 동그랗게 자른 사진
+                - 오른쪽 아래 작은 카메라 표시: 누를 수 있다는 뜻
+            -->
+            <FrameLayout
+                android:id="@+id/btn_my_photo"
                 android:layout_width="56dp"
                 android:layout_height="56dp"
-                android:background="@drawable/bg_circle_pink"
-                android:gravity="center"
-                android:includeFontPadding="false"
-                android:text="오"
-                android:textColor="@color/primary"
-                android:textSize="22sp"
-                android:textStyle="bold" />
+                android:clickable="true"
+                android:contentDescription="프로필 사진 바꾸기"
+                android:focusable="true">
+
+                <TextView
+                    android:id="@+id/tv_my_initial"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_circle_pink"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:text="오"
+                    android:textColor="@color/primary"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:id="@+id/iv_my_photo"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="프로필 사진"
+                    android:scaleType="centerCrop"
+                    android:visibility="gone" />
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_gravity="bottom|end"
+                    android:background="@drawable/bg_photo_badge"
+                    android:contentDescription="@null"
+                    android:padding="4dp"
+                    android:src="@drawable/ic_camera"
+                    android:tint="@color/white" />
+            </FrameLayout>
 
             <!--
                 닉네임 · 이메일을 한 묶음으로 세로로 쌓고, 묶음 전체를 동그라미의 세로 가운데에 맞춤

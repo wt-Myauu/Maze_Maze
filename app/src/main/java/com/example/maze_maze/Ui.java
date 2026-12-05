@@ -222,6 +222,19 @@ public final class Ui {
         });
     }
 
+    /**
+     * 프로필 사진: 주소가 있으면 동그랗게 잘라 보여 주고 첫 글자 동그라미(fallback)는 숨김,
+     * 없으면 사진 칸을 숨기고 첫 글자 동그라미를 보여 줌 → 마이 프로필 · 평가 목록
+     */
+    public static void loadProfilePhoto(ImageView photo, View fallback, String url) {
+        boolean has = url != null && !url.isEmpty();
+        photo.setVisibility(has ? View.VISIBLE : View.GONE);
+        fallback.setVisibility(has ? View.INVISIBLE : View.VISIBLE);
+        if (has) {
+            Glide.with(photo).load(url).circleCrop().into(photo);
+        }
+    }
+
     /** 인터넷 주소(Firebase Storage)의 사진을 ImageView 에 불러오기 (Glide). 주소가 없으면 회색 빈 칸 그대로 */
     public static void loadPhoto(ImageView view, String url) {
         if (view == null || url == null || url.isEmpty()) {

@@ -7,7 +7,8 @@
     │      치즈가 매운맛을 잡아줘서 딱 좋아요            │
     └────────────────────────────────────────┘
     - 동그라미 안 첫 글자: includeFontPadding="false" 로 글꼴 여백을 없애 동그라미 정중앙에 옴
-    - 닉네임 · 날짜 줄은 동그라미와 같은 높이(26dp) + 세로 가운데 정렬
+    - 프로필 동그라미 36dp (사진이 있으면 사진, 없으면 첫 글자)
+    - 닉네임 · 날짜 줄은 동그라미와 같은 높이(36dp) + 세로 가운데 정렬
       → 닉네임이 동그라미의 세로 가운데와 같은 높이에 옴. 별점 · 한 줄 평은 그 아래로
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -18,18 +19,31 @@
     android:paddingTop="10dp"
     android:paddingBottom="10dp">
 
-    <!-- 작성자 닉네임 첫 글자 동그라미 -->
-    <TextView
-        android:id="@+id/tv_review_initial"
-        android:layout_width="26dp"
-        android:layout_height="26dp"
-        android:background="@drawable/bg_circle_pink"
-        android:gravity="center"
-        android:includeFontPadding="false"
-        android:text="오"
-        android:textColor="@color/primary"
-        android:textSize="12sp"
-        android:textStyle="bold" />
+    <!-- 작성자 프로필: 사진이 있으면 동그란 사진, 없으면 닉네임 첫 글자 동그라미 (36dp) -->
+    <FrameLayout
+        android:layout_width="36dp"
+        android:layout_height="36dp">
+
+        <TextView
+            android:id="@+id/tv_review_initial"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_circle_pink"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:text="오"
+            android:textColor="@color/primary"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <ImageView
+            android:id="@+id/iv_review_photo"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="작성자 프로필 사진"
+            android:scaleType="centerCrop"
+            android:visibility="gone" />
+    </FrameLayout>
 
     <LinearLayout
         android:layout_width="0dp"
@@ -38,10 +52,10 @@
         android:layout_weight="1"
         android:orientation="vertical">
 
-        <!-- 닉네임 ............. 날짜 (동그라미와 같은 높이 26dp, 세로 가운데) -->
+        <!-- 닉네임 ............. 날짜 (동그라미와 같은 높이 36dp, 세로 가운데) -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="26dp"
+            android:layout_height="36dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 

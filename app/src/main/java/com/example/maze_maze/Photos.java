@@ -52,15 +52,20 @@ public final class Photos {
         }
     }
 
-    /** 카메라 · 갤러리 사진(uri) → 줄인 JPEG 바이트 */
+    /** 카메라 · 갤러리 사진(uri) → 줄인 JPEG 바이트 (긴 변 MAX_SIZE) */
     public static byte[] toJpeg(Context context, Uri uri) throws IOException {
+        return toJpeg(context, uri, MAX_SIZE);
+    }
+
+    /** 카메라 · 갤러리 사진(uri) → 긴 변이 maxSize 이하가 되게 줄인 JPEG 바이트 (프로필 사진은 512) */
+    public static byte[] toJpeg(Context context, Uri uri, int maxSize) throws IOException {
         ImageDecoder.Source source = ImageDecoder.createSource(context.getContentResolver(), uri);
         Bitmap bitmap = ImageDecoder.decodeBitmap(source, (decoder, info, src) -> {
             int w = info.getSize().getWidth();
             int h = info.getSize().getHeight();
             int longSide = Math.max(w, h);
-            if (longSide > MAX_SIZE) {
-                float scale = (float) MAX_SIZE / longSide;
+            if (longSide > maxSize) {
+                float scale = (float) maxSize / longSide;
                 decoder.setTargetSize(Math.round(w * scale), Math.round(h * scale));
             }
             decoder.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
@@ -92,5 +97,17 @@ public final class Photos {
                     return ref.getDownloadUrl();
                 })
                 .continueWith(task -> task.getResult().toString());
+    }
+
+    /** Storage 사진 주소로 그 파일 지우기 (주소가 없거나 지우지 못해도 그냥 넘어감) */
+    public static void deleteByUrl(String url) {
+        if (url == null || url.isEmpty()) {
+            return;
+        }
+        try {
+            com.google.firebase.storage.FirebaseStorage.getInstance().getReferenceFromUrl(url).delete();
+        } catch (IllegalArgumentException ignored) {
+            // Storage 주소가 아님
+        }
     }
 }

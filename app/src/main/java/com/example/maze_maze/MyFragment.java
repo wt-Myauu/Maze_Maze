@@ -2,17 +2,26 @@ package com.example.maze_maze;
 
 import android.content.Intent;
 import android.graphics.Typeface;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.PopupMenu;
 import android.widget.TextView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentPagerAdapter;
 import androidx.viewpager.widget.ViewPager;
+
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.auth.UserProfileChangeRequest;
+
+import java.io.IOException;
 
 /**
  * [마이 탭] fragment_my.xml  (와이어프레임: 마이페이지 흐름 ①, ⑦, ⑧, ⑭)
@@ -41,6 +50,24 @@ public class MyFragment extends Fragment {
         return fragment;
     }
 
+    // ----- 프로필 사진 바꾸기: 갤러리 / 카메라 → 줄여서 Storage 에 올림 -----
+    private Uri cameraUri;
+    private boolean uploadingPhoto;
+
+    private final ActivityResultLauncher<PickVisualMediaRequest> pickGallery =
+            registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), uri -> {
+                if (uri != null) {
+                    uploadProfilePhoto(uri);
+                }
+            });
+
+    private final ActivityResultLauncher<Uri> takePicture =
+            registerForActivityResult(new ActivityResultContracts.TakePicture(), saved -> {
+                if (saved && cameraUri != null) {
+                    uploadProfilePhoto(cameraUri);
+                }
+            });
+
     public MyFragment() {
         super(R.layout.fragment_my);
     }
@@ -55,6 +82,23 @@ public class MyFragment extends Fragment {
                 startActivity(new Intent(requireContext(), LoginActivity.class)));
         view.findViewById(R.id.btn_my_signup).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), SignupActivity.class)));
+
+        // ----- 프로필 사진 누르기 → 카메라 / 갤러리 -----
+        view.findViewById(R.id.btn_my_photo).setOnClickListener(v -> {
+            if (uploadingPhoto) {
+                return;
+            }
+            Ui.showPhotoAdd(requireContext(), () -> {
+                try {
+                    cameraUri = Photos.newCameraUri(requireContext());
+                    takePicture.launch(cameraUri);
+                } catch (IOException e) {
+                    Ui.toast(requireContext(), "카메라를 열 수 없어요");
+                }
+            }, () -> pickGallery.launch(new PickVisualMediaRequest.Builder()
+                    .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                    .build()));
+        });
 
         // ----- ⋮ 옵션 메뉴 (설정 / 로그아웃) -----
         view.findViewById(R.id.btn_my_more).setOnClickListener(this::showOptionMenu);
@@ -116,7 +160,63 @@ public class MyFragment extends Fragment {
             showCounts();
             String nickname = AppState.nickname();
             ((TextView) root.findViewById(R.id.tv_my_initial)).setText(nickname.isEmpty() ? "?" : nickname.substring(0, 1));
+            showProfilePhoto();
         }
+    }
+
+    /** 프로필 사진이 있으면 동그란 사진, 없으면 첫 글자 동그라미 */
+    private void showProfilePhoto() {
+        Ui.loadProfilePhoto(root.findViewById(R.id.iv_my_photo), root.findViewById(R.id.tv_my_initial), AppState.photoUrl());
+    }
+
+    /**
+     * 프로필 사진 바꾸기
+     * 1. 사진을 긴 변 512px JPEG 로 줄임
+     * 2. Storage profiles/{uid}/{시각}.jpg 에 올림 (매번 새 이름 → 예전 사진이 캐시에 남아 보이지 않음)
+     * 3. Firebase Authentication 프로필(photoUri) + users/{uid} + 내가 남긴 평가들의 photoUrl 을 새 주소로
+     * 4. 예전 사진 파일은 지움
+     */
+    private void uploadProfilePhoto(Uri uri) {
+        FirebaseUser user = AppState.user();
+        if (user == null) {
+            return;
+        }
+        byte[] bytes;
+        try {
+            bytes = Photos.toJpeg(requireContext(), uri, 512);
+        } catch (IOException e) {
+            Ui.toast(requireContext(), "사진을 불러오지 못했어요");
+            return;
+        }
+        uploadingPhoto = true;
+        Ui.toast(requireContext(), "프로필 사진을 올리는 중이에요…");
+        String uid = user.getUid();
+        String oldUrl = AppState.photoUrl();
+        android.content.Context app = requireContext().getApplicationContext();
+        Photos.upload("profiles/" + uid + "/" + System.currentTimeMillis() + ".jpg", bytes)
+                .continueWithTask(task -> {
+                    String url = task.getResult();
+                    return user.updateProfile(new UserProfileChangeRequest.Builder()
+                                    .setPhotoUri(Uri.parse(url)).build())
+                            .continueWithTask(t -> {
+                                if (!t.isSuccessful()) {
+                                    throw t.getException();
+                                }
+                                return Db.updateProfilePhoto(uid, url);
+                            });
+                })
+                .addOnCompleteListener(task -> {
+                    uploadingPhoto = false;
+                    if (!task.isSuccessful()) {
+                        Ui.toast(app, "프로필 사진을 바꾸지 못했어요. 잠시 후 다시 시도해 주세요");
+                        return;
+                    }
+                    Ui.toast(app, "프로필 사진을 바꿨어요");
+                    Photos.deleteByUrl(oldUrl);   // 예전 사진 파일 정리 (실패해도 괜찮음)
+                    if (isAdded() && getView() != null) {
+                        showProfilePhoto();
+                    }
+                });
     }
 
     /** 프로필 아래 숫자: 올린 조합(Firestore) · 저장한 조합(SQLite 사본) · 내 평가(Firestore myRatings) */

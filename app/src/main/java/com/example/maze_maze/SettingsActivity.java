@@ -92,6 +92,7 @@ public class SettingsActivity extends AppCompatActivity {
             return;
         }
         String uid = user.getUid();
+        Photos.deleteByUrl(AppState.photoUrl());   // 프로필 사진 파일도 지움 (실패해도 탈퇴는 진행)
         Db.fetchSaved(uid)
                 .continueWithTask(task -> {
                     List<Task<Void>> deletes = new ArrayList<>();

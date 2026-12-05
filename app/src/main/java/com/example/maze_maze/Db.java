@@ -420,6 +420,30 @@ public final class Db {
         });
     }
 
+    /**
+     * 프로필 사진을 바꾼 뒤: users/{uid}.photoUrl 과, 내가 남긴 평가(combos/{id}/ratings/{uid})의 photoUrl 을 새 주소로
+     * - 평가 문서에 사진 주소를 같이 적어 두는 까닭: 로그인 안 한 사람도 평가 목록에서 사진을 볼 수 있게
+     *   (users 문서는 로그인해야 읽을 수 있음)
+     */
+    public static Task<Void> updateProfilePhoto(String uid, String photoUrl) {
+        Map<String, Object> data = new HashMap<>();
+        data.put("photoUrl", photoUrl);
+        Task<Void> userTask = user(uid).set(data, com.google.firebase.firestore.SetOptions.merge());
+        Task<Void> ratingsTask = myRatings(uid).continueWithTask(task -> {
+            List<Task<Void>> updates = new ArrayList<>();
+            for (DocumentSnapshot mine : task.getResult().getDocuments()) {
+                String comboId = mine.getString("comboId");
+                if (comboId == null) {
+                    comboId = mine.getId();
+                }
+                updates.add(combo(comboId).collection(RATINGS).document(uid).update("photoUrl", photoUrl));
+            }
+            // 지워진 조합의 평가처럼 고칠 수 없는 것이 있어도 나머지는 그대로 진행 (실패로 치지 않음)
+            return Tasks.whenAllComplete(updates).continueWith(t -> (Void) null);
+        });
+        return Tasks.whenAll(Arrays.asList(userTask, ratingsTask));
+    }
+
     /** 조합 문서의 요약(ratingAvg · ratingCount)이 실제 평가와 다른지 */
     public static boolean ratingDiffers(DocumentSnapshot doc, double[] stats) {
         Double avg = doc.getDouble("ratingAvg");
@@ -469,6 +493,7 @@ public final class Db {
             Map<String, Object> rating = new HashMap<>();
             rating.put("uid", uid);
             rating.put("nickname", nickname);
+            rating.put("photoUrl", AppState.photoUrl());   // 평가 목록에 작성자 프로필 사진
             rating.put("score", score);
             rating.put("comment", comment);
             rating.put("createdAt", FieldValue.serverTimestamp());
