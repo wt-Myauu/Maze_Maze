@@ -208,6 +208,9 @@ public class ProductInfoActivity extends AppCompatActivity {
         }
         BottomSheetDialog dialog = Ui.bottomSheet(this, R.layout.dialog_found_store);
         dialog.findViewById(R.id.btn_found_close).setOnClickListener(v -> dialog.dismiss());
+        // [beta] 현재 위치로 근처 매장 찾기 → 매장 종류 · 지점명 자동 채우기 ('어디서 샀나요?' 와 같은 기능)
+        StorePicker.bindNearby(this, dialog, dialog.findViewById(R.id.rg_found_store_type),
+                dialog.findViewById(R.id.et_found_branch));
         // 이전에 제보된 지점명 칩 (입력 글자 · 매장 종류로 거르고, 제보 많은 순) → StorePicker
         StorePicker.bindSuggestions(this, dialog, productId,
                 dialog.findViewById(R.id.rg_found_store_type), dialog.findViewById(R.id.et_found_branch),
