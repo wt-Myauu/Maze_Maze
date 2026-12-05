@@ -268,6 +268,10 @@ public class ProductInfoActivity extends AppCompatActivity {
         AlertDialog dialog = Ui.centerDialog(this, view);
         ((TextView) view.findViewById(R.id.tv_report_product)).setText(getString(R.string.j_report_product, productName));
 
+        // 어느 매장에 없었나요? → 지금까지 제보된 매장 목록에서 하나 고르기 (선택, 스크롤)
+        StorePicker.Suggestion[] pickedStore = {null};
+        showReportStores(view, pickedStore);
+
         EditText memo = view.findViewById(R.id.et_report_memo);
         TextView counter = view.findViewById(R.id.tv_report_count);
         memo.addTextChangedListener(new TextWatcher() {
@@ -295,7 +299,9 @@ public class ProductInfoActivity extends AppCompatActivity {
             }
             String type = checked == R.id.rb_discontinued ? "discontinued" : "soldout";
             v.setEnabled(false);
-            Db.reportMissing(productId, type, memo.getText().toString().trim())
+            StorePicker.Suggestion store = pickedStore[0];
+            Db.reportMissing(productId, type, memo.getText().toString().trim(),
+                            store == null ? null : store.type, store == null ? null : store.branch)
                     .addOnSuccessListener(accepted -> {
                         dialog.dismiss();
                         Ui.toast(this, accepted ? "신고가 접수됐어요" : "이미 신고한 제품이에요");
@@ -307,6 +313,45 @@ public class ProductInfoActivity extends AppCompatActivity {
                     });
         });
         dialog.show();
+    }
+
+    /**
+     * '매장에 없어요' 대화상자의 매장 목록
+     * - 이 제품에 제보된 매장(발견 매장)을 같은 매장끼리 묶어 제보 많은 순으로 전부 (위아래로 밀어서 찾기)
+     * - 한 줄을 누르면 고르고(초록 테두리), 고른 줄을 다시 누르면 취소. 고른 매장은 picked[0]
+     * - 제보된 매장이 없으면 칸을 숨김
+     */
+    private void showReportStores(View dialogView, StorePicker.Suggestion[] picked) {
+        View section = dialogView.findViewById(R.id.layout_report_store);
+        ViewGroup list = dialogView.findViewById(R.id.list_report_store);
+        if (productId == null) {
+            return;
+        }
+        Db.foundStoreHistory(productId).addOnSuccessListener(snapshot -> {
+            if (isFinishing()) {
+                return;
+            }
+            java.util.List<StorePicker.Suggestion> stores = StorePicker.suggestionsOf(snapshot.getDocuments());
+            list.removeAllViews();
+            for (StorePicker.Suggestion store : stores) {
+                View row = getLayoutInflater().inflate(R.layout.item_branch_row, list, false);
+                row.setBackgroundResource(R.drawable.selector_store_row);
+                int side = Math.round(10 * getResources().getDisplayMetrics().density);   // 초록 테두리 안쪽 여백
+                row.setPadding(side, row.getPaddingTop(), side, row.getPaddingBottom());
+                ((TextView) row.findViewById(R.id.tv_branch_name)).setText(StorePicker.storeText(store.type, store.branch));
+                ((TextView) row.findViewById(R.id.tv_branch_meta)).setText(getString(R.string.j_branch_meta, store.count));
+                row.setOnClickListener(v -> {
+                    boolean select = picked[0] != store;
+                    for (int i = 0; i < list.getChildCount(); i++) {
+                        list.getChildAt(i).setSelected(false);
+                    }
+                    row.setSelected(select);
+                    picked[0] = select ? store : null;
+                });
+                list.addView(row);
+            }
+            section.setVisibility(stores.isEmpty() ? View.GONE : View.VISIBLE);
+        });
     }
 
     private static String text(Map<String, Object> map, String key) {

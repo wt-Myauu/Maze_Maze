@@ -361,6 +361,12 @@ public final class Db {
      * - 트랜잭션: 여러 사람이 동시에 신고해도 reportCount 가 정확히 늘어남
      */
     public static Task<Boolean> reportMissing(String productId, String type, String memo) {
+        return reportMissing(productId, type, memo, null, null);
+    }
+
+    /** storeType · branch: 어느 매장에 없었는지 (고르지 않았으면 null) */
+    public static Task<Boolean> reportMissing(String productId, String type, String memo,
+                                              String storeType, String branch) {
         String uid = AppState.user().getUid();
         DocumentReference productRef = product(productId);
         DocumentReference reportRef = productRef.collection(REPORTS).document(uid);
@@ -373,6 +379,10 @@ public final class Db {
             Map<String, Object> report = new HashMap<>();
             report.put("type", type);
             report.put("memo", memo);
+            if (branch != null && !branch.isEmpty()) {
+                report.put("storeType", storeType);   // 한국어 저장 값 (편의점 등)
+                report.put("branch", branch);
+            }
             report.put("createdAt", FieldValue.serverTimestamp());
             transaction.set(reportRef, report);
             transaction.update(productRef, "reportCount", FieldValue.increment(1));

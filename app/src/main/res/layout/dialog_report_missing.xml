@@ -6,6 +6,9 @@
     │  제품 이름 2의 상태를 알려주세요                    │
     │  ( ● 품절 같아요 (일시적으로 없음) )               │
     │  ( ○ 단종된 것 같아요            )               │
+    │  어느 매장에 없었나요? (선택)                      │
+    │  ┌ 📍 편의점 · 세븐일레븐 시부야점   제보 3 ┐ ← 스크롤 │
+    │  └ 📍 편의점 · 로손 신주쿠점        제보 1 ┘       │
     │  덧붙일 설명 (선택)                              │
     │  [ 예: 난바역점 진열대에 자리만 비어 있었어요 ]       │
     │                                     0 / 100  │
@@ -61,6 +64,57 @@
             style="@style/MazeOptionCard"
             android:text="@string/report_missing_4" />
     </RadioGroup>
+
+    <!--
+        어느 매장에 없었나요? (선택)
+        - 지금까지 이 제품이 제보된 매장(발견 매장)을 제보 많은 순으로 모두 보여 줌 → 위아래로 밀어서 찾고 하나를 고름
+        - 다시 누르면 고르기 취소. 목록에 없으면 아래 '덧붙일 설명'에 적으면 됨
+        - 제보된 매장이 하나도 없으면 이 칸 전체를 숨김
+    -->
+    <LinearLayout
+        android:id="@+id/layout_report_store"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/j_report_store_title"
+                android:textColor="@color/text_main"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                style="@style/MazeCaption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:text="@string/rating_4" />
+        </LinearLayout>
+
+        <ScrollView
+            android:id="@+id/scroll_report_store"
+            android:layout_width="match_parent"
+            android:layout_height="168dp"
+            android:background="@drawable/bg_card"
+            android:padding="4dp">
+
+            <LinearLayout
+                android:id="@+id/list_report_store"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </ScrollView>
+    </LinearLayout>
 
     <!-- 덧붙일 설명 (선택) -->
     <LinearLayout
