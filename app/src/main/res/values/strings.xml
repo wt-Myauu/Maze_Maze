@@ -93,7 +93,7 @@
 
     <!-- activity_combo_register.xml -->
     <string name="combo_register_1">조합 등록</string>
-    <string name="combo_register_2">완성된 조합 대표 사진을\n1장 이상 올려 주세요</string>
+    <string name="combo_register_2">완성된 조합 사진을 올리면\n더 눈에 띄어요 (선택)</string>
     <string name="combo_register_3">예: 매콤 치즈 컵라면</string>
     <string name="combo_register_4">2개</string>
     <string name="combo_register_5">+  제품 추가</string>
