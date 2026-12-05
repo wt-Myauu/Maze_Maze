@@ -66,6 +66,8 @@ public class SettingsActivity extends AppCompatActivity {
         darkMode.setOnCheckedChangeListener((button, isChecked) ->
                 Ui.toast(this, "다크 모드는 준비 중이에요 (beta)"));
 
+        findViewById(R.id.row_onboarding).setOnClickListener(v ->
+                startActivity(new android.content.Intent(this, OnboardingActivity.class)));
         findViewById(R.id.row_terms).setOnClickListener(v -> openWeb(WebActivity.DOC_TERMS));
         findViewById(R.id.row_privacy).setOnClickListener(v -> openWeb(WebActivity.DOC_PRIVACY));
 

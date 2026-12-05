@@ -27,6 +27,7 @@
             </intent-filter>
         </activity>
 
+        <activity android:name=".OnboardingActivity" />     <!-- activity_onboarding.xml (처음 켰을 때 앱 소개) -->
         <activity android:name=".LoginActivity" />          <!-- activity_login.xml -->
         <activity android:name=".SignupActivity" />         <!-- activity_signup.xml -->
         <activity android:name=".FindPasswordActivity" />   <!-- activity_find_password.xml -->

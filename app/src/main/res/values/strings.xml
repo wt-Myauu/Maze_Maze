@@ -475,4 +475,17 @@
     <string name="j_err_keyword">검색어를 입력하거나 태그를 눌러 주세요</string>
     <string name="j_steps_empty">등록된 조리 순서가 없어요</string>
     <string name="j_reviews_empty">아직 평가가 없어요. 먹어 봤다면 첫 평가를 남겨 주세요</string>
+    <!-- 앱 소개 (처음 켰을 때, OnboardingActivity) -->
+    <string name="onboarding_skip">건너뛰기</string>
+    <string name="onboarding_next">다음</string>
+    <string name="onboarding_start">시작하기</string>
+    <string name="onboarding_title_1">한·일 편의점 재료로\n나만의 조합을</string>
+    <string name="onboarding_body_1">마제마제는 한국과 일본 편의점 제품을\n섞어 먹는 조합을 나누는 앱이에요</string>
+    <string name="onboarding_title_2">태그와 검색으로 찾기</string>
+    <string name="onboarding_body_2">맛 · 상황 · 조리 방법 태그를 누르거나\n한 글자만 쳐도 바로 조합이 나와요 (초성도 OK)</string>
+    <string name="onboarding_title_3">조합 등록 · 매장 제보</string>
+    <string name="onboarding_body_3">아래 가운데 + 로 조합을 올리고\n제품을 어느 편의점에서 샀는지 알려 주세요</string>
+    <string name="onboarding_title_4">평가하고 저장하기</string>
+    <string name="onboarding_body_4">먹어 본 조합에 별점과 한 줄 평을 남기고\n마음에 드는 조합은 저장해 두세요</string>
+    <string name="settings_onboarding">앱 소개 다시 보기</string>
 </resources>

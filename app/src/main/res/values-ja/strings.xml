@@ -368,4 +368,17 @@
     <string name="j_err_keyword">検索語を入力するかタグを押してください</string>
     <string name="j_steps_empty">作り方はまだ登録されていません</string>
     <string name="j_reviews_empty">まだ評価がありません。食べたら最初の評価を書いてください</string>
+    <!-- アプリ紹介 -->
+    <string name="onboarding_skip">スキップ</string>
+    <string name="onboarding_next">次へ</string>
+    <string name="onboarding_start">はじめる</string>
+    <string name="onboarding_title_1">日韓コンビニの食材で\n自分だけの組み合わせを</string>
+    <string name="onboarding_body_1">マゼマゼは韓国と日本のコンビニ商品を\n混ぜて食べる組み合わせを共有するアプリです</string>
+    <string name="onboarding_title_2">タグと検索で探す</string>
+    <string name="onboarding_body_2">味・シーン・調理方法のタグを押すか\n1文字入力するだけですぐに組み合わせが出ます</string>
+    <string name="onboarding_title_3">組み合わせ投稿・店舗報告</string>
+    <string name="onboarding_body_3">下の真ん中の＋で組み合わせを投稿し\n商品をどのコンビニで買ったか教えてください</string>
+    <string name="onboarding_title_4">評価して保存する</string>
+    <string name="onboarding_body_4">食べた組み合わせに星とひとことを残し\n気に入った組み合わせは保存しましょう</string>
+    <string name="settings_onboarding">アプリ紹介をもう一度見る</string>
 </resources>

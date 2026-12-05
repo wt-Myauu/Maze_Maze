@@ -307,6 +307,33 @@
                 android:background="@drawable/bg_card"
                 android:orientation="vertical">
 
+                <!-- 앱 소개 다시 보기 → activity_onboarding -->
+                <LinearLayout
+                    android:id="@+id/row_onboarding"
+                    style="@style/MazeSettingRow"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/settings_onboarding"
+                        android:textColor="@color/text_main"
+                        android:textSize="14sp" />
+
+                    <ImageView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="이동"
+                        android:src="@drawable/ic_chevron_right" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/divider" />
+
                 <!-- 이용약관 → activity_web -->
                 <LinearLayout
                     android:id="@+id/row_terms"
