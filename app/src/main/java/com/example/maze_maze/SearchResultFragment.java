@@ -36,7 +36,7 @@ import java.util.Map;
  * - 검색어 입력          → 한 글자 칠 때마다 결과가 바로 바뀜 (엔터 필요 없음, 받아 둔 후보 안에서 거름)
  * - 키보드의 검색 키      → 최근 검색어에 남기고 키보드 닫기
  * - 검색창의 태그 칩      → 그 태그를 빼고 다시 검색
- * - ⊗                 → 검색어 지우기
+ * - ⊗                 → 검색어 + 검색창 태그 칩 모두 지우기 (전체 조합)
  * - 필터 · 인기순        → 홈과 같은 필터 시트 · 정렬 메뉴
  *                        (필터 시트의 태그는 누르는 즉시 검색창 태그 칩으로 붙음 / 빠짐, 최대 5개)
  * - 조합 카드           → 조합 상세
@@ -142,7 +142,20 @@ public class SearchResultFragment extends Fragment {
                 search.postDelayed(liveFilter, 150);
             }
         });
-        view.findViewById(R.id.btn_result_clear).setOnClickListener(v -> search.setText(""));
+        // ⊗ : 검색어와 검색창 태그 칩을 모두 지우고 전체 조합 다시 보기
+        view.findViewById(R.id.btn_result_clear).setOnClickListener(v -> {
+            search.removeCallbacks(liveFilter);
+            keyword = "";
+            search.setText("");
+            boolean hadTags = !tags.isEmpty();
+            tags.clear();
+            renderTags();
+            if (hadTags) {
+                runSearch();   // 태그로 거른 후보였으니 다시 받아 옴
+            } else {
+                filterCandidates();
+            }
+        });
 
         // 필터 · 정렬 (홈과 같은 시트 · 메뉴)
         TextView filterButton = view.findViewById(R.id.btn_result_filter);
