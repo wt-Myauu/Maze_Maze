@@ -59,6 +59,27 @@ public final class Ui {
         });
     }
 
+    /**
+     * 아래에 떠 있는 버튼 (조합 상세 · 조합 등록 · 제품 추가 · 제품 정보 공통)
+     * - 화면 아래쪽은 끝까지 그리고(fitSystemBars(activity, false)), 내용은 버튼 뒤로 스크롤되어 지나감
+     * - 버튼(또는 버튼을 담은 칸)만 내비게이션 바(제스처 막대) 높이 + baseMarginDp 만큼 올림
+     * - 스크롤 아래 여백 = 레이아웃에 적어 둔 여백 + 내비게이션 바 높이 → 맨 아래 내용이 버튼에 가리지 않음
+     */
+    public static void floatBottomBar(Activity activity, View bar, View scroll, int baseMarginDp) {
+        fitSystemBars(activity, false);
+        float density = activity.getResources().getDisplayMetrics().density;
+        int baseMargin = Math.round(baseMarginDp * density);
+        int basePadding = scroll.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(bar, (v, insets) -> {
+            int nav = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom;
+            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
+            lp.bottomMargin = baseMargin + nav;
+            v.setLayoutParams(lp);
+            scroll.setPadding(scroll.getPaddingLeft(), scroll.getPaddingTop(), scroll.getPaddingRight(), basePadding + nav);
+            return insets;
+        });
+    }
+
     /** 화면 아래에 잠깐 떴다 사라지는 안내 글 (수업 7장 Toast) */
     public static void toast(Context context, String message) {
         Toast.makeText(context, message, Toast.LENGTH_SHORT).show();

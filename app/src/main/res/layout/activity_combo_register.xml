@@ -13,7 +13,7 @@
     │   [ + 순서 추가 ]                               │
     │  태그  최대 3개 · 2개 선택                        │
     │   맛 [✓매운맛] ...  상황 [✓한국 맛 그리울 때] ...    │
-    │  [               등록하기               ]  ← 아래 고정 │
+    │  [               등록하기               ]  ← 아래에 떠 있음 │
     └──────────────────────────────────────────────┘
     - 진입: 하단 탭 '등록', 검색 결과 없음의 [조합 등록하기]
     - 로그인 안 했으면 먼저 로그인 유도 팝업(dialog_login_required)
@@ -52,10 +52,22 @@
             android:text="조합 등록" />
     </LinearLayout>
 
-    <ScrollView
+    <!--
+        내용 + 아래에 떠 있는 버튼을 겹쳐 놓는 칸 (Ui.floatBottomBar)
+        - 버튼 뒤에 띠 배경이 없고, 내용이 버튼 뒤로 스크롤되어 지나감
+        - 맨 아래 내용이 버튼에 가리지 않도록 스크롤 아래 여백 + clipToPadding="false"
+    -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
+
+    <ScrollView
+        android:id="@+id/scroll_register"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingBottom="76dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -336,17 +348,21 @@
         </LinearLayout>
     </ScrollView>
 
-    <!-- ===================== 아래 고정: 등록하기 ===================== -->
+    <!-- ===================== 아래에 떠 있는 버튼: 등록하기 ===================== -->
     <LinearLayout
+        android:id="@+id/bar_register"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/background"
+        android:layout_gravity="bottom"
         android:padding="12dp">
 
         <Button
             android:id="@+id/btn_register_submit"
+            android:elevation="4dp"
             style="@style/MazeButtonPrimary"
             android:text="@string/btn_register" />
     </LinearLayout>
+
+    </FrameLayout>
 
 </LinearLayout>

@@ -95,10 +95,22 @@
             android:padding="5dp" />
     </LinearLayout>
 
-    <ScrollView
+    <!--
+        내용 + 아래에 떠 있는 버튼을 겹쳐 놓는 칸 (Ui.floatBottomBar)
+        - 버튼 뒤에 띠 배경이 없고, 내용이 버튼 뒤로 스크롤되어 지나감
+        - 맨 아래 내용이 버튼에 가리지 않도록 스크롤 아래 여백 + clipToPadding="false"
+    -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
+
+    <ScrollView
+        android:id="@+id/scroll_add_product"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingBottom="76dp">
 
         <!-- 아래 두 부분(새 제품 입력 / 검색 결과) 중 하나만 보이게 바꿔 씀 -->
         <LinearLayout
@@ -347,17 +359,21 @@
         </LinearLayout>
     </ScrollView>
 
-    <!-- 아래 고정: 추가하기 → 조합 등록 화면의 '필요한 제품'에 추가하고 돌아감 -->
+    <!-- 아래에 떠 있는 버튼: 추가하기 → 조합 등록 화면의 '필요한 제품'에 추가하고 돌아감 -->
     <LinearLayout
+        android:id="@+id/bar_add_product"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/background"
+        android:layout_gravity="bottom"
         android:padding="12dp">
 
         <Button
             android:id="@+id/btn_add_product_submit"
+            android:elevation="4dp"
             style="@style/MazeButtonPrimary"
             android:text="@string/btn_add" />
     </LinearLayout>
+
+    </FrameLayout>
 
 </LinearLayout>

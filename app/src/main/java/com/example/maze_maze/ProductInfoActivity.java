@@ -67,7 +67,8 @@ public class ProductInfoActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_product_info);
-        Ui.fitSystemBars(this, true);
+        // 아래 버튼만 떠 있고, 내용은 버튼 뒤로 스크롤되어 지나감
+        Ui.floatBottomBar(this, findViewById(R.id.bar_product_info), findViewById(R.id.scroll_product_info), 0);
 
         findViewById(R.id.btn_product_back).setOnClickListener(v -> finish());
         findViewById(R.id.btn_found_here).setOnClickListener(v -> Ui.requireLogin(this, this::showFoundStoreSheet));

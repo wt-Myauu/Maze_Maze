@@ -105,7 +105,8 @@ public class ComboRegisterActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_combo_register);
-        Ui.fitSystemBars(this, true);
+        // 아래 버튼만 떠 있고, 내용은 버튼 뒤로 스크롤되어 지나감
+        Ui.floatBottomBar(this, findViewById(R.id.bar_register), findViewById(R.id.scroll_register), 0);
 
         etName = findViewById(R.id.et_combo_name);
         photoList = findViewById(R.id.list_main_photos);
