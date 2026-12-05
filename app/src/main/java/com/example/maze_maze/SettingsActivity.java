@@ -15,15 +15,10 @@ import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.android.gms.tasks.Task;
-import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.UserProfileChangeRequest;
-import com.google.firebase.firestore.DocumentSnapshot;
 
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * [설정] activity_settings.xml  (와이어프레임: 마이페이지 흐름 ⑨ ~ ⑬)
@@ -80,11 +75,12 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     /**
-     * 회원 탈퇴: ① 저장한 조합(users/{uid}/saved) · 내 평가 사본(myRatings) 삭제 → ② users/{uid} 문서 삭제 → ③ Firebase 계정 삭제
-     *          → ④ 이 휴대폰의 SQLite 사본 삭제 → 홈
-     * (Firestore 를 먼저 지우는 이유: 계정을 먼저 지우면 로그인이 풀려서 보안 규칙상 문서를 지울 수 없음.
-     *  하위 컬렉션 saved 는 users 문서를 지워도 자동으로 지워지지 않아서 하나씩 지움)
-     * 로그인한 지 오래됐으면 Firebase 가 계정 삭제를 거절하므로 다시 로그인하도록 안내
+     * 회원 탈퇴: ① 내가 남긴 평가(원본 · 사본) 삭제 + 그 조합들 평균 별점 다시 계산 → ② 내가 올린 조합(사진 포함) 삭제
+     *          → ③ 저장한 조합 원본 삭제 → ④ users/{uid} 문서 삭제 (①~④ Db.deleteAllMyData) → ⑤ Firebase 계정 삭제
+     *          → ⑥ 이 휴대폰의 SQLite 사본 삭제 → 홈
+     * (Firestore 를 먼저 지우는 이유: 계정을 먼저 지우면 로그인이 풀려서 보안 규칙상 문서를 지울 수 없음)
+     * Firebase 는 로그인한 지 오래된 계정의 삭제를 거절함 → 데이터만 지워지고 계정이 남는 일이 없도록,
+     * 로그인한 지 5분이 지났으면 아무것도 지우기 전에 다시 로그인하도록 안내
      */
     private void withdraw() {
         FirebaseUser user = AppState.user();
@@ -93,29 +89,17 @@ public class SettingsActivity extends AppCompatActivity {
             return;
         }
         String uid = user.getUid();
+        long lastSignIn = user.getMetadata() == null ? 0 : user.getMetadata().getLastSignInTimestamp();
+        if (System.currentTimeMillis() - lastSignIn > 5 * 60 * 1000L) {
+            Ui.toast(this, "보안을 위해 다시 로그인한 뒤 탈퇴해 주세요");
+            AppState.logout(this);
+            startActivity(new Intent(this, LoginActivity.class));
+            finish();
+            return;
+        }
         Photos.deleteByUrl(AppState.photoUrl());   // 프로필 사진 파일도 지움 (실패해도 탈퇴는 진행)
-        Db.fetchSaved(uid)
-                .continueWithTask(task -> {
-                    List<Task<Void>> deletes = new ArrayList<>();
-                    if (task.isSuccessful()) {
-                        for (SavedCombo combo : task.getResult()) {
-                            deletes.add(Db.deleteSaved(uid, combo.comboId));
-                        }
-                    }
-                    return Tasks.whenAll(deletes);
-                })
-                // 내 평가 사본(users/{uid}/myRatings)도 하나씩 지움 (조합에 남긴 평가 원본은 다른 사람이 보는 내용이라 그대로 둠)
-                .continueWithTask(task -> Db.myRatings(uid))
-                .continueWithTask(task -> {
-                    List<Task<Void>> deletes = new ArrayList<>();
-                    if (task.isSuccessful()) {
-                        for (DocumentSnapshot doc : task.getResult().getDocuments()) {
-                            deletes.add(doc.getReference().delete());
-                        }
-                    }
-                    return Tasks.whenAll(deletes);
-                })
-                .continueWithTask(task -> Db.user(uid).delete())
+        // 평가 원본 · 올린 조합(사진 포함) · 저장 목록 · 회원 정보를 지운 뒤 계정 삭제 (Db.deleteAllMyData)
+        Db.deleteAllMyData(uid)
                 .continueWithTask(task -> user.delete())
                 .addOnSuccessListener(unused -> {
                     LocalDb.get(this).clearSavedCombos(uid);

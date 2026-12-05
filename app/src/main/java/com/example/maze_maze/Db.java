@@ -471,6 +471,76 @@ public final class Db {
         });
     }
 
+    /**
+     * 조합 하나를 사진까지 지우기 (마이 > 올린 조합의 삭제 · 회원 탈퇴)
+     * - combos/{id} 문서를 지운 뒤 대표 사진(photoUrls · mainPhotoUrl)과 조리 순서 사진 파일도 Storage 에서 지움
+     * - 다른 사람이 이 조합에 남긴 평가(ratings)는 그 사람 것이라 규칙상 지울 수 없음 → 조합이 없어져 화면에는 안 보임
+     */
+    @SuppressWarnings("unchecked")
+    public static Task<Void> deleteComboWithPhotos(DocumentSnapshot doc) {
+        List<String> urls = new ArrayList<>(photoUrlsOf(doc));
+        List<Map<String, Object>> steps = (List<Map<String, Object>>) doc.get("steps");
+        if (steps != null) {
+            for (Map<String, Object> step : steps) {
+                Object url = step.get("photoUrl");
+                if (url != null) {
+                    urls.add(url.toString());
+                }
+            }
+        }
+        return doc.getReference().delete().addOnSuccessListener(unused -> {
+            for (String url : urls) {
+                Photos.deleteByUrl(url);   // 사진 파일 정리 (실패해도 괜찮음)
+            }
+        });
+    }
+
+    /**
+     * 회원 탈퇴 전에 내 데이터를 모두 지우기 (계정을 지우기 전에 해야 함: 로그인이 풀리면 규칙상 못 지움)
+     * 1. 내가 남긴 평가: 조합의 평가 원본(combos/{id}/ratings/{uid}) 삭제 → 그 조합의 평균 별점 다시 계산 → 내 평가 사본 삭제
+     * 2. 내가 올린 조합: 문서 + 사진 삭제
+     * 3. 저장한 조합 원본(users/{uid}/saved) 삭제
+     * 4. users/{uid} 문서 삭제
+     * - 일부가 실패해도(이미 지워진 조합 등) 나머지는 계속 진행
+     * - 제품 정보와 매장 제보는 다른 사용자도 함께 쓰는 정보라 남김 (닉네임 없이 uid 만 남음)
+     */
+    public static Task<Void> deleteAllMyData(String uid) {
+        Task<Void> ratings = myRatings(uid).continueWithTask(task -> {
+            List<Task<?>> jobs = new ArrayList<>();
+            for (DocumentSnapshot mine : task.getResult().getDocuments()) {
+                String comboId = mine.getString("comboId");
+                String id = comboId == null ? mine.getId() : comboId;
+                DocumentReference comboRef = combo(id);
+                jobs.add(comboRef.collection(RATINGS).document(uid).delete()
+                        .continueWithTask(t -> ratingStats(id))
+                        .continueWithTask(t -> {
+                            if (!t.isSuccessful()) {
+                                return Tasks.<Void>forResult(null);
+                            }
+                            double[] stats = t.getResult();
+                            return comboRef.update("ratingAvg", stats[0], "ratingCount", (long) stats[1]);
+                        })
+                        .continueWithTask(t -> mine.getReference().delete()));
+            }
+            return Tasks.whenAllComplete(jobs).continueWith(t -> (Void) null);
+        });
+        Task<Void> combos = ratings.continueWithTask(t -> myCombos(uid)).continueWithTask(task -> {
+            List<Task<?>> jobs = new ArrayList<>();
+            for (DocumentSnapshot doc : task.getResult().getDocuments()) {
+                jobs.add(deleteComboWithPhotos(doc));
+            }
+            return Tasks.whenAllComplete(jobs).continueWith(t -> (Void) null);
+        });
+        Task<Void> saved = combos.continueWithTask(t -> savedOf(uid).get()).continueWithTask(task -> {
+            List<Task<?>> jobs = new ArrayList<>();
+            for (DocumentSnapshot doc : task.getResult().getDocuments()) {
+                jobs.add(doc.getReference().delete());
+            }
+            return Tasks.whenAllComplete(jobs).continueWith(t -> (Void) null);
+        });
+        return saved.continueWithTask(t -> user(uid).delete());
+    }
+
     /** 조합 문서의 요약(ratingAvg · ratingCount)이 실제 평가와 다른지 */
     public static boolean ratingDiffers(DocumentSnapshot doc, double[] stats) {
         Double avg = doc.getDouble("ratingAvg");

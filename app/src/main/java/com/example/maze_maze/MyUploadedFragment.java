@@ -12,7 +12,6 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.google.firebase.firestore.DocumentSnapshot;
-import com.google.firebase.storage.FirebaseStorage;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -124,9 +123,10 @@ public class MyUploadedFragment extends Fragment {
 
     /** Firestore 문서 삭제 → 성공하면 Storage 대표 사진도 지우고 카드 제거 */
     private void delete(View card, SavedCombo combo) {
-        Db.combo(combo.comboId).delete()
+        // 문서를 읽어 사진 주소를 알아낸 뒤 문서 + 사진(대표 사진 여러 장 · 조리 순서 사진)을 지움
+        Db.combo(combo.comboId).get()
+                .continueWithTask(task -> Db.deleteComboWithPhotos(task.getResult()))
                 .addOnSuccessListener(unused -> {
-                    FirebaseStorage.getInstance().getReference("combos/" + combo.comboId + "/main.jpg").delete();
                     list.removeView(card);
                     updateEmptyState();
                     Ui.toast(requireContext(), "조합을 삭제했어요");
