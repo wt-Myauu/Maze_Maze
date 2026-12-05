@@ -17,7 +17,6 @@ import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
@@ -228,20 +227,29 @@ public final class NearbyStores {
                         + "nwr[\"shop\"~\"^(convenience|supermarket|department_store|variety_store|discount)$\"](around:%d,%.6f,%.6f);"
                         + "out center 80;",
                 RADIUS, lat, lon);
-        HttpURLConnection conn = (HttpURLConnection) new URL(serverUrl).openConnection();
+        // 질문을 주소 뒤 ?data= 에 붙여 GET 으로 보냄 (POST 본문은 일부 환경에서 빈 값으로 전달돼
+        // 서버가 "Your input contains only whitespace" 오류를 냈음)
+        String url = serverUrl + "?data=" + URLEncoder.encode(ql, "UTF-8");
+        HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
         conn.setConnectTimeout(6000);
         conn.setReadTimeout(12000);   // 한 서버에서 오래 기다리지 않고 다음 서버로
-        conn.setRequestMethod("POST");
-        conn.setDoOutput(true);
-        conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
+        conn.setRequestMethod("GET");
         conn.setRequestProperty("User-Agent", "MazeMaze-student-app/1.0");
-        try (OutputStream out = conn.getOutputStream()) {
-            out.write(("data=" + URLEncoder.encode(ql, "UTF-8")).getBytes(StandardCharsets.UTF_8));
-        }
+        conn.setRequestProperty("Accept", "application/json");
         if (conn.getResponseCode() != 200) {
             int code = conn.getResponseCode();
+            String detail = "";
+            try (InputStream err = conn.getErrorStream()) {   // 서버가 알려 준 오류 내용 앞부분 (Logcat 확인용)
+                if (err != null) {
+                    byte[] head = new byte[300];
+                    int n = err.read(head);
+                    detail = n > 0 ? new String(head, 0, n, StandardCharsets.UTF_8).replaceAll("\\s+", " ") : "";
+                }
+            } catch (Exception ignored) {
+                // 오류 내용은 못 읽어도 괜찮음
+            }
             conn.disconnect();
-            throw new IllegalStateException("Overpass HTTP " + code);
+            throw new IllegalStateException("Overpass HTTP " + code + " " + detail);
         }
         String body;
         try (InputStream in = conn.getInputStream(); ByteArrayOutputStream buf = new ByteArrayOutputStream()) {
